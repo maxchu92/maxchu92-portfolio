@@ -1,4 +1,5 @@
-import { Person } from 'schema-dts';
+import type { ProfilePage, WithContext } from 'schema-dts';
+import contacts from '@/data/contacts.json';
 import profile from '@/data/profile.json';
 import projects from '@/data/projects.json';
 import techs from '@/data/techs.json';
@@ -14,15 +15,52 @@ import Contact from '@/components/ai/contact';
 
 const SINCE = 2014;
 
-const jsonLd: Person = {
-  '@type': 'Person',
-  name: profile.fullName,
-  jobTitle: profile.position,
-  worksFor: { '@type': 'Organization', name: profile.company },
-  disambiguatingDescription: `Malaysian ${profile.position}`,
-  description: profile.shortDescription,
-  birthDate: profile.birthDate,
-  award: awards.map((a) => `${a.position}, ${a.event}`),
+const SITE = 'https://maxchu92-portfolio.vercel.app';
+
+const jsonLd: WithContext<ProfilePage> = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: `${SITE}/ai`,
+  name: 'Max Chu - AI-first Portfolio',
+  description:
+    'Max Chu, CTO at FatHopes Energy: 12 years shipping web and mobile products by hand, now building AI-native products.',
+  inLanguage: 'en',
+  isPartOf: { '@type': 'WebSite', name: 'Max Chu Portfolio', url: SITE },
+  mainEntity: {
+    '@type': 'Person',
+    '@id': `${SITE}/#person`,
+    name: profile.fullName,
+    alternateName: 'maxchu92',
+    url: SITE,
+    image: `${SITE}/images/profile_pic.jpg`,
+    jobTitle: profile.position,
+    worksFor: { '@type': 'Organization', name: profile.company },
+    disambiguatingDescription: `Malaysian ${profile.position}`,
+    description: profile.shortDescription,
+    birthDate: profile.birthDate,
+    nationality: 'Malaysian',
+    knowsLanguage: languages,
+    knowsAbout: [
+      'Artificial intelligence',
+      'AI agents',
+      'AI copilots',
+      'AI automation',
+      'AI product development',
+      'Technology leadership',
+      'Research and development',
+      'Software architecture',
+      'Next.js',
+      'React',
+      'Flutter',
+      '.NET MAUI',
+      'ASP.NET Core',
+      'Microsoft SQL Server',
+    ],
+    award: awards.map((a) => `${a.position}, ${a.event}`),
+    sameAs: contacts
+      .filter((c) => ['linkedin', 'github', 'instagram', 'facebook'].includes(c.key))
+      .map((c) => c.url),
+  },
 };
 
 const techNames = techs as Record<string, { name: string }>;

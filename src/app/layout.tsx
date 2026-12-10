@@ -11,6 +11,8 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://maxchu92-portfolio.vercel.app'),
+  alternates: { canonical: '/' },
   title: {
     template: '%s | Max Chu - CTO @ FatHopes Energy | Portfolio',
     default: 'Max Chu - CTO @ FatHopes Energy | Portfolio',
