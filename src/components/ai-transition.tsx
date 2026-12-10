@@ -86,9 +86,14 @@ export function AiifyButton({ className }: { className?: string }) {
       <button
         type="button"
         onClick={start}
-        className={cn('ai-ify-btn group relative rounded-full p-px transition-transform hover:scale-[1.03]', className)}
+        className={cn(
+          'ai-ify-btn group relative rounded-full p-[1.5px] shadow-2xl transition-transform hover:scale-105 active:scale-100',
+          className
+        )}
       >
-        <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-background px-3 py-1 text-xs font-medium md:text-sm">
+        {/* soft halo behind the pill */}
+        <span aria-hidden className="ai-ify-btn absolute inset-0 -z-10 rounded-full opacity-60 blur-lg transition-opacity group-hover:opacity-90" />
+        <span className="flex items-center gap-2 whitespace-nowrap rounded-full bg-background px-5 py-2.5 text-sm font-medium md:px-6 md:py-3 md:text-base">
           <span aria-hidden className="ai-ify-text">✦</span>
           <span className="ai-ify-text">AI-ified this portfolio</span>
         </span>

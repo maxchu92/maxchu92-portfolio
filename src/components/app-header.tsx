@@ -12,7 +12,6 @@ import {
 } from '@/components/ui/navigation-menu';
 import { ThemeModeMenu } from './theme-mode-menu';
 import AppDrawer from './app-drawer';
-import { AiifyButton } from './ai-transition';
 import Link from 'next/link';
 import Image from 'next/image';
 import menus from '@/data/menus.json';
@@ -117,10 +116,7 @@ export default function AppHeader() {
               </NavigationMenuList>
             </NavigationMenu>
           </div>
-          <div className="flex items-center gap-2">
-            <AiifyButton className="animate-in fade-in duration-1000" />
-            <AppDrawer className="md:hidden" />
-          </div>
+          <AppDrawer className="md:hidden" />
           <div className="hidden md:flex gap-2 items-center">
             {/* <Button type="button" variant="outline" size="icon" asChild>
               <Link
