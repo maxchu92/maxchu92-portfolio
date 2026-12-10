@@ -116,7 +116,15 @@ export default function AppHeader() {
               </NavigationMenuList>
             </NavigationMenu>
           </div>
-          <AppDrawer className="md:hidden" />
+          <div className="flex items-center gap-2">
+            <Link
+              href="/ai"
+              className="whitespace-nowrap rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-sm text-primary transition-colors hover:bg-primary hover:text-primary-foreground animate-in fade-in duration-1000"
+            >
+              ✦ AI version
+            </Link>
+            <AppDrawer className="md:hidden" />
+          </div>
           <div className="hidden md:flex gap-2 items-center">
             {/* <Button type="button" variant="outline" size="icon" asChild>
               <Link

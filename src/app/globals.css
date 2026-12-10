@@ -127,3 +127,39 @@ body {
     --chart-5: 340 75% 55%;
   }
 }
+
+/* ---------- AI version (/ai) — scoped to .ai-site ---------- */
+html:has(.ai-site),
+body:has(.ai-site) {
+  background: #0d0d0c;
+  color-scheme: dark;
+}
+html:has(.ai-site) {
+  scroll-behavior: smooth;
+}
+.ai-site ::selection {
+  background: #f2601c;
+  color: #0d0d0c;
+}
+.ai-site .display {
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  font-weight: 400;
+}
+.ai-site .eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+.ai-site .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.1, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.ai-site .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.ai-site) { scroll-behavior: auto; }
+  .ai-site .reveal { opacity: 1; transform: none; transition: none; }
+}
