@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import awards from '@/data/awards.json';
 import { cn } from '@/lib/utils';
 import copy from '@/data/ai-page.json';
@@ -12,16 +12,29 @@ const DURATION = copy.awards.durationMs;
 export default function Awards() {
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  // autoplay only runs while the awards section is on screen
+  const [inView, setInView] = useState(false);
+  const ref = useRef<HTMLElement>(null);
   const a = awards[idx];
+  const running = inView && !paused;
 
   useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!running || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = setTimeout(() => setIdx((i) => (i + 1) % awards.length), DURATION);
     return () => clearTimeout(id);
-  }, [idx, paused]);
+  }, [idx, running]);
 
   return (
     <section
+      ref={ref}
       id="awards"
       className="tone-light bg-paper px-4 pb-16 pt-28 text-ink md:px-8 md:pt-40"
       onMouseEnter={() => setPaused(true)}
@@ -65,13 +78,14 @@ export default function Awards() {
           >
             <span className="block h-0.5 w-full overflow-hidden bg-paper-line">
               <span
-                key={i === idx ? `run-${idx}-${paused}` : 'idle'}
+                key={i === idx ? `run-${idx}-${running}` : 'idle'}
                 className={cn('block h-full bg-flame', i < idx ? 'w-full' : 'w-0')}
                 style={
                   i === idx
                     ? {
-                        animation: paused ? 'none' : `award-progress ${DURATION}ms linear forwards`,
-                        width: paused ? '100%' : undefined,
+                        // running: fill over the slide's duration; hovered: hold full; off screen: wait empty
+                        animation: running ? `award-progress ${DURATION}ms linear forwards` : 'none',
+                        width: running ? undefined : paused ? '100%' : '0%',
                       }
                     : undefined
                 }
