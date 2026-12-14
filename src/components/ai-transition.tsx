@@ -106,7 +106,7 @@ export function AiifyButton({ className }: { className?: string }) {
   );
 }
 
-/** AI site: if we arrived through the button, let the glow recede from the edges. */
+/** AI site: after the button's glow (transition out), let it recede while the page drafts itself in. */
 export function AiArrivalGlow() {
   const [phase, setPhase] = useState<'none' | 'full' | 'out'>('none');
 
@@ -131,5 +131,5 @@ export function AiArrivalGlow() {
   }, [phase]);
 
   if (phase === 'none') return null;
-  return <EdgeGlow on={phase === 'full'} duration={1300} />;
+  return <EdgeGlow on={phase === 'full'} duration={GROW_MS} />;
 }

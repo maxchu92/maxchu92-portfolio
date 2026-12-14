@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
 import MultiProvider from '@/components/multi-provider';
+import { BlueprintHistory } from '@/components/blueprint-transition';
 //import profile from '@/data/profile.json';
 
 const poppins = Poppins({
@@ -94,6 +95,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${poppins.className} antialiased min-h-screen`}>
+        <BlueprintHistory />
         <MultiProvider>{children}</MultiProvider>
         <Analytics />
       </body>
