@@ -129,10 +129,46 @@ body {
 }
 
 /* ---------- AI version (/ai) — scoped to .ai-site ---------- */
+/*
+ * The AI site alternates dark "ink" sections (.tone-dark) and light "paper" sections (.tone-light).
+ * Each theme flips the sections that don't match it, so dark = all dark and light = all light,
+ * with a slightly different shade on flipped sections to keep the rhythm.
+ */
+:root {
+  --ink: 13 13 12;
+  --ink-2: 26 26 24;
+  --ink-line: 42 42 39;
+  --paper: 233 230 223;
+  --paper-2: 222 218 209;
+  --paper-line: 201 197 187;
+}
+html.dark .ai-site .tone-light,
+html.dark .tone-light.ai-float {
+  --paper: 22 22 20;
+  --paper-2: 32 32 29;
+  --paper-line: 50 50 46;
+  --ink: 233 230 223;
+  --ink-2: 222 218 209;
+  --ink-line: 201 197 187;
+}
+html:not(.dark) .ai-site .tone-dark,
+html:not(.dark) .tone-dark.ai-float {
+  --ink: 243 241 236;
+  --ink-2: 233 230 223;
+  --ink-line: 214 210 201;
+  --paper: 13 13 12;
+  --paper-2: 26 26 24;
+  --paper-line: 42 42 39;
+}
 html:has(.ai-site),
 body:has(.ai-site) {
   background: #0d0d0c;
   color-scheme: dark;
+}
+html:not(.dark):has(.ai-site),
+html:not(.dark) body:has(.ai-site) {
+  background: #f3f1ec;
+  color-scheme: light;
 }
 html:has(.ai-site) {
   scroll-behavior: smooth;
@@ -244,3 +280,128 @@ html:has(.ai-site) {
     animation: none;
   }
 }
+
+/* ---------- blueprint transition (AI site → classic site) ----------
+   Black and white, in the classic site's own background/foreground colours for the active theme,
+   so when the sheet lifts it hands over to the real page without a colour jump. */
+.blueprint-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 9998; /* just under the classic→AI edge glow, so the glow frames the sheet */
+  overflow: hidden;
+  pointer-events: none;
+  color: hsl(var(--foreground));
+}
+.bp-bg {
+  position: absolute;
+  inset: 0;
+  background-color: hsl(var(--background));
+  animation: bp-in 300ms ease-out both;
+  transition: opacity 750ms ease;
+}
+@keyframes bp-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.bp-grid {
+  position: absolute;
+  inset: 0;
+  --g1: color-mix(in srgb, currentColor 11%, transparent);
+  --g2: color-mix(in srgb, currentColor 5%, transparent);
+  background-image:
+    linear-gradient(var(--g1) 1px, transparent 1px),
+    linear-gradient(90deg, var(--g1) 1px, transparent 1px),
+    linear-gradient(var(--g2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--g2) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  animation: bp-in 400ms 100ms ease-out both;
+  transition: opacity 500ms ease;
+}
+.bp-frame {
+  position: absolute;
+  inset: 12px;
+  border: 1.5px solid currentColor;
+  outline: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: -7px;
+  clip-path: inset(0 100% 100% 0);
+  animation: bp-frame 450ms 120ms ease-out forwards;
+  transition: opacity 450ms ease;
+}
+@keyframes bp-frame {
+  to { clip-path: inset(0 0 0 0); }
+}
+.bp-title {
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  min-width: 280px;
+  border: 1.5px solid currentColor;
+  background-color: hsl(var(--background));
+  opacity: 0;
+  animation: bp-in 350ms 300ms forwards;
+  transition: opacity 400ms ease;
+}
+.bp-title {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.bp-title__name {
+  padding: 8px 16px 6px;
+  font-size: 26px;
+  line-height: 1.1;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 60%, transparent);
+}
+.bp-title__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 5px 16px;
+  font-size: 12px;
+}
+.bp-title__row + .bp-title__row {
+  border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.bp-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bp-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: bp-draw 460ms cubic-bezier(0.6, 0.05, 0.3, 1) forwards;
+}
+.bp-guide { stroke-width: 0.75; opacity: 0.45; }
+.bp-base { stroke-width: 1.5; }
+.bp-faint { stroke-width: 0.75; opacity: 0.3; }
+@keyframes bp-draw {
+  to { stroke-dashoffset: 0; }
+}
+/* hand-over: the whole drawing fades out as one, so the classic site fades in underneath */
+.blueprint-sheet {
+  transition: opacity 900ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.blueprint-sheet.is-revealing { opacity: 0; }
+@media (max-width: 640px) {
+  .bp-title { right: 20px; bottom: 20px; min-width: 0; }
+  .bp-title__name { font-size: 20px; }
+  .bp-title__row { font-size: 11px; }
+}
+
+/* classic → AI: the sheet takes the AI site's own colours (its hero is ink in dark, cream in light) */
+.blueprint-sheet--ai { color: rgb(233 230 223); }
+.blueprint-sheet--ai .bp-bg,
+.blueprint-sheet--ai .bp-title { background-color: rgb(13 13 12); }
+html:not(.dark) .blueprint-sheet--ai { color: rgb(13 13 12); }
+html:not(.dark) .blueprint-sheet--ai .bp-bg,
+html:not(.dark) .blueprint-sheet--ai .bp-title { background-color: rgb(243 241 236); }
+.bp-art {
+  position: absolute;
+  overflow: visible;
+}
+.bp-art .bp-line { stroke-width: 1.25; vector-effect: non-scaling-stroke; }

@@ -12,6 +12,13 @@ export function ThemeModeToggles(props: { className?: string }) {
     <div className={props.className}>
       <ToggleGroup type="single" defaultValue={theme}>
         <ToggleGroupItem
+          value="system"
+          aria-label="Toggle system"
+          onClick={() => setTheme('system')}
+        >
+          <SunMoon className="h-4 w-4" /> System
+        </ToggleGroupItem>
+        <ToggleGroupItem
           value="light"
           aria-label="Toggle light"
           onClick={() => setTheme('light')}
@@ -24,13 +31,6 @@ export function ThemeModeToggles(props: { className?: string }) {
           onClick={() => setTheme('dark')}
         >
           <Moon className="h-4 w-4" /> Dark
-        </ToggleGroupItem>
-        <ToggleGroupItem
-          value="system"
-          aria-label="Toggle system"
-          onClick={() => setTheme('system')}
-        >
-          <SunMoon className="h-4 w-4" /> System
         </ToggleGroupItem>
       </ToggleGroup>
     </div>

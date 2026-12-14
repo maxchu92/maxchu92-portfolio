@@ -1,6 +1,9 @@
 import { ImageResponse } from 'next/og';
+import copy from '@/data/ai-page.json';
 
-export const alt = 'Max Chu: Built by hand. Now, with AI.';
+const share = copy.seo.shareImage;
+
+export const alt = share.alt;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -38,20 +41,20 @@ export default function OpengraphImage() {
           />
         ))}
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 28, opacity: 0.75 }}>
-          <span>Max Chu · CTO, FatHopes Energy</span>
+          <span>{share.byline}</span>
           <span style={{ display: 'flex', alignItems: 'center', color: '#f2601c' }}>
             <span style={{ width: 14, height: 14, borderRadius: 7, background: '#f2601c', marginRight: 12 }} />
-            AI-first engineering
+            {share.badge}
           </span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', fontSize: 120, letterSpacing: -5, lineHeight: 1 }}>
-          <span style={{ opacity: 0.4 }}>Built by hand.</span>
+          <span style={{ opacity: 0.4 }}>{share.line1}</span>
           <span style={{ display: 'flex' }}>
-            Now, with&nbsp;<span style={{ color: '#f2601c' }}>AI.</span>
+            {share.line2}&nbsp;<span style={{ color: '#f2601c' }}>{share.highlight}</span>
           </span>
         </div>
         <div style={{ display: 'flex', fontSize: 26, opacity: 0.55 }}>
-          maxchu92-portfolio.vercel.app/ai
+          {share.url}
         </div>
       </div>
     ),

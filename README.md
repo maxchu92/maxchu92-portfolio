@@ -1,6 +1,15 @@
 # 👋 Hi, I'm Max Chu!
 
-I'm a passionate **leader** from Kuala Lumpur, Malaysia, dedicated to exploring innovative solutions and driving technological advancements. This website was coded without the AI or vibe-coding.
+I'm a passionate **leader** from Kuala Lumpur, Malaysia, dedicated to exploring innovative solutions and driving technological advancements.
+
+## ✍️ Built by hand. Now, with AI.
+
+This portfolio is two sites in one, and the story of how I build software today.
+
+- 🛠️ **[The classic site](https://maxchu92-portfolio.vercel.app/)**: built from scratch by hand, line by line, before AI joined the team. It's the foundation: every component, layout and data file first written the old-fashioned way.
+- ✨ **[The AI site](https://maxchu92-portfolio.vercel.app/ai)**: the same story with a twist, designed and built together with AI. An editorial layout, a scroll-driven 3D mark, light and dark themes, and copy driven entirely by JSON.
+
+Both sites read from the same data files, so a new project shows up on both at once. Press **✦ AI-ified this portfolio** on the classic site to step into the AI version, and **Back to Classic Site** to return the long way: a hand-drafted blueprint of the classic page that turns back into the real thing.
 
 Things I code with
 
@@ -56,10 +65,10 @@ Things I code with
 - 🔬 **Technical Expertise**: Experience in Flutter, Dart, C#, VB.NET, .NET MAUI, DevExpress, and database management with MSSQL.
 - 🌐 **Web Services & APIs**: Hands-on with HMAC signature-based authorization and secure web integrations.
 
-## 📫 Let's Connect!
+## 📫 Let's connect!
 
 - 🌍 [Website](https://maxchu92-portfolio.vercel.app/)
-- 📧 [Email](mailto:maxchu92@hotmail.com)
+- 📧 [Email](mailto:maxchu92@gmail.com)
 - 💼 [LinkedIn](https://www.linkedin.com/in/maxchu92/)
 
 **Always exploring, learning, and innovating! 🚀**

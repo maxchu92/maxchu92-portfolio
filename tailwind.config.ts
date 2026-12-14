@@ -12,10 +12,20 @@ export default {
     extend: {
       fontFamily: {
         ai: ['var(--font-archivo)', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        script: ['var(--font-script)', 'cursive'],
       },
       colors: {
-        ink: { DEFAULT: '#0d0d0c', 2: '#1a1a18', line: '#2a2a27' },
-        paper: { DEFAULT: '#e9e6df', 2: '#dedad1', line: '#c9c5bb' },
+        // AI site palette: CSS variables so light/dark themes can swap them (see globals.css)
+        ink: {
+          DEFAULT: 'rgb(var(--ink) / <alpha-value>)',
+          2: 'rgb(var(--ink-2) / <alpha-value>)',
+          line: 'rgb(var(--ink-line) / <alpha-value>)',
+        },
+        paper: {
+          DEFAULT: 'rgb(var(--paper) / <alpha-value>)',
+          2: 'rgb(var(--paper-2) / <alpha-value>)',
+          line: 'rgb(var(--paper-line) / <alpha-value>)',
+        },
         flame: { DEFAULT: '#f2601c', soft: '#ff8a4c' },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',

@@ -47,8 +47,8 @@ export default function WorkExperiencesSection() {
             </AnimationOnScroll>
             */}
 
-          {workExperiences
-            .sort((n1, n2) => +n2.yearTo - +n1.yearTo)
+          {[...workExperiences]
+            .sort((n1, n2) => (n2.yearTo === 'Present' ? Infinity : +n2.yearTo) - (n1.yearTo === 'Present' ? Infinity : +n1.yearTo))
             .map((we, i) => (
               <AnimationOnScroll
                 key={`we_${i}`}

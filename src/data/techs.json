@@ -253,5 +253,155 @@
     "icon": "icons/postman.png",
     "name": "Postman",
     "badge": "https://img.shields.io/badge/Postman-FF6C37?style=flat&logo=postman&logoColor=white"
+  },
+  "claudeAi": {
+    "icon": "icons/claudeAi.svg",
+    "name": "Claude AI",
+    "badge": "https://img.shields.io/badge/Claude%20AI-D97757?style=flat&logo=claude&logoColor=white"
+  },
+  "swift": {
+    "icon": "icons/swift.svg",
+    "name": "Swift",
+    "badge": "https://img.shields.io/badge/Swift-F05138?style=flat&logo=swift&logoColor=white"
+  },
+  "swiftUi": {
+    "icon": "icons/swiftUi.svg",
+    "name": "SwiftUI",
+    "badge": "https://img.shields.io/badge/SwiftUI-0D96F6?style=flat&logo=swift&logoColor=white"
+  },
+  "appKit": {
+    "icon": "icons/appKit.svg",
+    "name": "AppKit",
+    "badge": "https://img.shields.io/badge/AppKit-000000?style=flat&logo=apple&logoColor=white"
+  },
+  "rust": {
+    "icon": "icons/rust.svg",
+    "name": "Rust",
+    "badge": "https://img.shields.io/badge/Rust-000000?style=flat&logo=rust&logoColor=white"
+  },
+  "tauri": {
+    "icon": "icons/tauri.svg",
+    "name": "Tauri",
+    "badge": "https://img.shields.io/badge/Tauri-24C8DB?style=flat&logo=tauri&logoColor=white"
+  },
+  "electron": {
+    "icon": "icons/electron.svg",
+    "name": "Electron",
+    "badge": "https://img.shields.io/badge/Electron-47848F?style=flat&logo=electron&logoColor=white"
+  },
+  "nodeJs": {
+    "icon": "icons/nodeJs.svg",
+    "name": "Node.js",
+    "badge": "https://img.shields.io/badge/Node.js-5FA04E?style=flat&logo=nodedotjs&logoColor=white"
+  },
+  "chromeExtension": {
+    "icon": "icons/chromeExtension.svg",
+    "name": "Chrome Extension",
+    "badge": "https://img.shields.io/badge/Chrome%20Extension-4285F4?style=flat&logo=googlechrome&logoColor=white"
+  },
+  "vite": {
+    "icon": "icons/vite.svg",
+    "name": "Vite",
+    "badge": "https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white"
+  },
+  "nitro": {
+    "icon": "icons/nitro.svg",
+    "name": "Nitro",
+    "badge": "https://img.shields.io/badge/Nitro-18181B?style=flat"
+  },
+  "prisma": {
+    "icon": "icons/prisma.svg",
+    "name": "Prisma",
+    "badge": "https://img.shields.io/badge/Prisma-2D3748?style=flat&logo=prisma&logoColor=white"
+  },
+  "graphqlYoga": {
+    "icon": "icons/graphqlYoga.svg",
+    "name": "GraphQL Yoga",
+    "badge": "https://img.shields.io/badge/GraphQL%20Yoga-E10098?style=flat&logo=graphql&logoColor=white"
+  },
+  "nestJs": {
+    "icon": "icons/nestJs.svg",
+    "name": "NestJS",
+    "badge": "https://img.shields.io/badge/NestJS-E0234E?style=flat&logo=nestjs&logoColor=white"
+  },
+  "socketIo": {
+    "icon": "icons/socketIo.svg",
+    "name": "Socket.IO",
+    "badge": "https://img.shields.io/badge/Socket.IO-010101?style=flat&logo=socketdotio&logoColor=white"
+  },
+  "postgreSql": {
+    "icon": "icons/postgreSql.svg",
+    "name": "PostgreSQL",
+    "badge": "https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white"
+  },
+  "neon": {
+    "icon": "icons/neon.svg",
+    "name": "Neon",
+    "badge": "https://img.shields.io/badge/Neon-00E599?style=flat"
+  },
+  "redis": {
+    "icon": "icons/redis.svg",
+    "name": "Redis",
+    "badge": "https://img.shields.io/badge/Redis-FF4438?style=flat&logo=redis&logoColor=white"
+  },
+  "turborepo": {
+    "icon": "icons/turborepo.svg",
+    "name": "Turborepo",
+    "badge": "https://img.shields.io/badge/Turborepo-EF4444?style=flat&logo=turborepo&logoColor=white"
+  },
+  "reactNative": {
+    "icon": "icons/reactNative.svg",
+    "name": "React Native",
+    "badge": "https://img.shields.io/badge/React%20Native-61DAFB?style=flat&logo=react&logoColor=black"
+  },
+  "riverpod": {
+    "icon": "icons/riverpod.svg",
+    "name": "Riverpod",
+    "badge": "https://img.shields.io/badge/Riverpod-0553B1?style=flat"
+  },
+  "vercelAiSdk": {
+    "icon": "icons/vercelAiSdk.svg",
+    "name": "Vercel AI SDK",
+    "badge": "https://img.shields.io/badge/Vercel%20AI%20SDK-000000?style=flat&logo=vercel&logoColor=white"
+  },
+  "azureBlobStorage": {
+    "icon": "icons/azureBlobStorage.svg",
+    "name": "Azure Blob Storage",
+    "badge": "https://img.shields.io/badge/Azure%20Blob%20Storage-0078D4?style=flat"
+  },
+  "vercelBlob": {
+    "icon": "icons/vercelBlob.svg",
+    "name": "Vercel Blob",
+    "badge": "https://img.shields.io/badge/Vercel%20Blob-000000?style=flat&logo=vercel&logoColor=white"
+  },
+  "sentry": {
+    "icon": "icons/sentry.svg",
+    "name": "Sentry",
+    "badge": "https://img.shields.io/badge/Sentry-362D59?style=flat&logo=sentry&logoColor=white"
+  },
+  "playwright": {
+    "icon": "icons/playwright.svg",
+    "name": "Playwright",
+    "badge": "https://img.shields.io/badge/Playwright-2EAD33?style=flat"
+  },
+  "mdx": {
+    "icon": "icons/mdx.svg",
+    "name": "MDX",
+    "badge": "https://img.shields.io/badge/MDX-1B1F24?style=flat&logo=mdx&logoColor=white"
+  },
+  "googleMlKit": {
+    "icon": "icons/googleMlKit.svg",
+    "name": "Google ML Kit",
+    "badge": "https://img.shields.io/badge/Google%20ML%20Kit-4285F4?style=flat&logo=google&logoColor=white"
+  },
+  "liveKit": {
+    "icon": "icons/liveKit.svg",
+    "name": "LiveKit",
+    "badge": "https://img.shields.io/badge/LiveKit-1F1F1F?style=flat&logo=livekit&logoColor=white"
+  },
+  "mapLibre": {
+    "icon": "icons/mapLibre.svg",
+    "name": "MapLibre",
+    "badge": "https://img.shields.io/badge/MapLibre-396CB2?style=flat&logo=maplibre&logoColor=white"
   }
 }

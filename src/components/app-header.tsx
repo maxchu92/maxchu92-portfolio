@@ -16,6 +16,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import menus from '@/data/menus.json';
 import projects from '@/data/projects.json';
+import hobbyProjects from '@/data/hobby-projects.json';
 import { ScrollArea } from './ui/scroll-area';
 
 export default function AppHeader() {
@@ -30,7 +31,7 @@ export default function AppHeader() {
             <NavigationMenu className="hidden md:block animate-in fade-in slide-in-from-left duration-1000">
               <NavigationMenuList>
                 <NavigationMenuItem>
-                  <NavigationMenuTrigger>Nagivate</NavigationMenuTrigger>
+                  <NavigationMenuTrigger>Navigate</NavigationMenuTrigger>
                   <NavigationMenuContent>
                     <ScrollArea
                       type="always"
@@ -69,20 +70,43 @@ export default function AppHeader() {
                   </NavigationMenuContent>
                 </NavigationMenuItem>
                 <NavigationMenuItem>
-                  <NavigationMenuTrigger>Projects</NavigationMenuTrigger>
+                  <NavigationMenuTrigger>Works</NavigationMenuTrigger>
                   <NavigationMenuContent>
                     <ScrollArea
                       type="always"
                       className="max-h-[70vh] overflow-y-auto"
                     >
                       <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] ">
-                        {projects
+                        {[...projects]
                           .sort((n1, n2) => +n1.yearFrom - +n2.yearFrom)
                           .map((pr, i) => (
                             <ListItem
                               key={`pr_${i}`}
                               title={pr.name}
                               href={`#proj-${pr.key}`}
+                            >
+                              {pr.description}
+                            </ListItem>
+                          ))}
+                      </ul>
+                    </ScrollArea>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+                <NavigationMenuItem>
+                  <NavigationMenuTrigger>Hobby</NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <ScrollArea
+                      type="always"
+                      className="max-h-[70vh] overflow-y-auto"
+                    >
+                      <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] ">
+                        {[...hobbyProjects]
+                          .sort((n1, n2) => +n1.yearFrom - +n2.yearFrom)
+                          .map((pr, i) => (
+                            <ListItem
+                              key={`hb_${i}`}
+                              title={pr.name}
+                              href={`#hobby-${pr.key}`}
                             >
                               {pr.description}
                             </ListItem>
@@ -102,7 +126,7 @@ export default function AppHeader() {
                       target="_blank"
                       className={navigationMenuTriggerStyle()}
                     >
-                      Available on GitHub
+                      GitHub
                       <Image
                         className="dark:invert ml-2"
                         height={20}

@@ -1,0 +1,234 @@
+{
+  "since": 2014,
+  "siteUrl": "https://maxchu92-portfolio.vercel.app",
+  "seo": {
+    "title": "Max Chu - CTO @ FatHopes Energy | AI-first Portfolio",
+    "description": "Max Chu, CTO at FatHopes Energy in Malaysia: {years} years shipping web and mobile products by hand, now leading the move to AI-native products, agents and automation.",
+    "pageName": "Max Chu - AI-first Portfolio",
+    "pageDescription": "Max Chu, CTO at FatHopes Energy: {years} years shipping web and mobile products by hand, now building AI-native products.",
+    "siteName": "Max Chu Portfolio",
+    "keywords": [
+      "Max Chu",
+      "maxchu92",
+      "CTO",
+      "Chief Technology Officer",
+      "FatHopes Energy",
+      "AI",
+      "AI-first engineering",
+      "AI-native products",
+      "AI agents",
+      "AI copilots",
+      "AI automation",
+      "generative AI",
+      "LLM applications",
+      "AI product development",
+      "technology leadership",
+      "Malaysia",
+      "Kuala Lumpur",
+      "Next.js",
+      "React",
+      "Flutter",
+      ".NET",
+      "portfolio"
+    ],
+    "knowsAbout": [
+      "Artificial intelligence",
+      "AI agents",
+      "AI copilots",
+      "AI automation",
+      "AI product development",
+      "Technology leadership",
+      "Research and development",
+      "Software architecture",
+      "Next.js",
+      "React",
+      "Flutter",
+      ".NET MAUI",
+      "ASP.NET Core",
+      "Microsoft SQL Server"
+    ],
+    "shareImage": {
+      "alt": "Max Chu: Built by hand. Now, with AI.",
+      "byline": "Max Chu · CTO, FatHopes Energy",
+      "badge": "AI-first engineering",
+      "line1": "Built by hand.",
+      "line2": "Now, with",
+      "highlight": "AI.",
+      "url": "maxchu92-portfolio.vercel.app/ai"
+    }
+  },
+  "nav": {
+    "links": [
+      {
+        "href": "#work",
+        "label": "Work"
+      },
+      {
+        "href": "#hobby",
+        "label": "Hobby"
+      },
+      {
+        "href": "#journey",
+        "label": "Journey"
+      },
+      {
+        "href": "#awards",
+        "label": "Awards"
+      },
+      {
+        "href": "#contact",
+        "label": "Contact"
+      }
+    ],
+    "initials": "MC",
+    "name": "max chu",
+    "homeLabel": "Max Chu, back to top",
+    "edition": "Portfolio 2026",
+    "classicSite": "Back to Classic Site",
+    "classicSiteTitle": "View the hand-coded classic site",
+    "menu": "Menu",
+    "close": "Close",
+    "blueprint": {
+      "title": "Max Chu",
+      "sheet": "Classic site",
+      "rev": "Rev. 2014",
+      "drawn": "Drawn by hand",
+      "scale": "Scale 1:1"
+    },
+    "theme": {
+      "label": "Theme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "blueprintAi": {
+      "title": "Max Chu",
+      "sheet": "AI site",
+      "rev": "Rev. 2026",
+      "drawn": "Built with AI",
+      "scale": "Scale 1:1"
+    }
+  },
+  "hero": {
+    "tagline": "From hand-written code to AI-native products",
+    "title": "Max Chu, Chief Technology Officer.",
+    "company": "FatHopes Energy",
+    "status": "Now · AI-first engineering",
+    "location": "Malaysia",
+    "headlineLeft": "Built\nby hand.",
+    "headlineRight": "Now,\nwith *AI.*",
+    "intro": "{years} years shipping web and mobile products by hand, from junior engineer to CTO. Now I'm taking that experience into AI: agents, copilots and automation built for production, not demos.",
+    "footnote": "Building since {since} · {projects} projects shipped · Next: AI-native products",
+    "cta": "Get in touch"
+  },
+  "work": {
+    "labels": {
+      "appStore": "App Store",
+      "playStore": "Google Play",
+      "webApp": "Web app",
+      "website": "Website",
+      "stackCount": 4,
+      "stackExclude": [
+        "adobeXd",
+        "redgateToolbelt"
+      ]
+    },
+    "corporate": {
+      "id": "work",
+      "eyebrow": "01 · Corporate projects",
+      "title": "Scoped, then shipped.",
+      "intro": "Inventory systems, e-commerce, warehouse kiosks and store apps. Most of them I analysed, designed, built and maintained end to end.",
+      "summary": "{count} corporate projects since {since}"
+    },
+    "hobby": {
+      "id": "hobby",
+      "eyebrow": "02 · Hobby projects",
+      "title": "Built after hours.",
+      "intro": "Side projects I design and vibe-code with Claude AI: desktop apps and a browser extension for my own workflow.",
+      "summary": "{count} hobby projects since {since}"
+    }
+  },
+  "journey": {
+    "eyebrow": "03 · Journey",
+    "title": "Junior engineer\n*to the C-suite.*",
+    "intro": "A decade at Meteorsoft, from VB.NET and WinForms to heading research and development, then a move to lead technology at FatHopes Energy.",
+    "lead": {
+      "title": "Lead",
+      "note": "Before the build · {count}",
+      "prefix": "l",
+      "items": [
+        "Research & development",
+        "Project scoping",
+        "Analysis & design",
+        "UI/UX design",
+        "Team coaching"
+      ]
+    },
+    "build": {
+      "title": "Build",
+      "note": "{count} · Hands on the code",
+      "prefix": "b",
+      "items": [
+        "Flutter",
+        "React & Next.js",
+        ".NET MAUI",
+        "ASP.NET Core",
+        "SQL Server & data"
+      ]
+    },
+    "foundations": {
+      "eyebrow": "Foundations",
+      "title": "Asia Pacific University"
+    }
+  },
+  "awards": {
+    "eyebrow": "04 · Awards & podiums",
+    "durationMs": 7000,
+    "showLabel": "Show {position}, {event}"
+  },
+  "stats": {
+    "items": [
+      {
+        "metric": "years",
+        "suffix": "+",
+        "label": "Years building",
+        "note": "Since {since}"
+      },
+      {
+        "metric": "projects",
+        "label": "Projects shipped",
+        "note": "Web, mobile & desktop"
+      },
+      {
+        "metric": "awards",
+        "label": "Awards & podiums",
+        "note": "Hackathons to team races"
+      },
+      {
+        "metric": "languages",
+        "label": "Languages",
+        "note": "{languages}"
+      }
+    ],
+    "activities": {
+      "eyebrow": "05 · Off the clock",
+      "title": "Ropes, rallies\n*and certificates.*"
+    }
+  },
+  "contact": {
+    "status": "Open to conversations about building things",
+    "location": "Malaysia",
+    "title": "Got a problem\n*worth solving?*",
+    "elsewhere": "Elsewhere",
+    "call": "Call",
+    "socialNames": {
+      "Linkedin": "LinkedIn",
+      "Github": "GitHub"
+    },
+    "downloads": "Take it with you",
+    "owner": "Max Chu",
+    "builtWith": "Built with Next.js, Tailwind CSS and AI",
+    "classicSite": "See the hand-coded classic site",
+    "backToTop": "Back to top"
+  }
+}

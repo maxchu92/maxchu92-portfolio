@@ -1,6 +1,7 @@
 import { ScrollArea } from '@/components/ui/scroll-area';
 import AppHeader from '@/components/app-header';
 import { AiifyButton } from '@/components/ai-transition';
+import { BlueprintArrival } from '@/components/blueprint-transition';
 import AppFooter from '@/components/app-footer';
 import HeroSection from './hero-section';
 import AboutMeSection from './about-me-section';
@@ -8,6 +9,7 @@ import PersonalSkillsSection from './personal-skills-section';
 import WorkExperiencesSection from './work-experiences-section';
 import EducationsSection from './educations-section';
 import ProjectsSection from './projects-section';
+import HobbyProjectsSection from './hobby-projects-section';
 import AwardsSection from './awards-section';
 import ActivitiesSection from './activities-section';
 import BuiltWithSection from './built-with-section';
@@ -30,6 +32,7 @@ const jsonLd: Person = {
 export default function Page() {
   return (
     <main className="h-dvh" id="home">
+      <BlueprintArrival target="/" />
       {' '}
       <script
         type="application/ld+json"
@@ -46,6 +49,7 @@ export default function Page() {
         <WorkExperiencesSection />
         <EducationsSection />
         <ProjectsSection />
+        <HobbyProjectsSection />
         <AwardsSection />
         <ActivitiesSection />
         <BuiltWithSection />

@@ -4,8 +4,10 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import awards from '@/data/awards.json';
 import { cn } from '@/lib/utils';
+import copy from '@/data/ai-page.json';
+import { fill } from './rich-text';
 
-const DURATION = 7000;
+const DURATION = copy.awards.durationMs;
 
 export default function Awards() {
   const [idx, setIdx] = useState(0);
@@ -21,11 +23,11 @@ export default function Awards() {
   return (
     <section
       id="awards"
-      className="bg-paper px-4 pb-16 pt-28 text-ink md:px-8 md:pt-40"
+      className="tone-light bg-paper px-4 pb-16 pt-28 text-ink md:px-8 md:pt-40"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <p className="eyebrow mb-10 text-ink/50">03 · Awards & podiums</p>
+      <p className="eyebrow mb-10 text-ink/50">{copy.awards.eyebrow}</p>
 
       <div className="grid min-h-[30rem] gap-10 md:grid-cols-12" aria-live="polite">
         <div key={`h-${idx}`} className="animate-in fade-in slide-in-from-bottom-4 duration-700 md:col-span-7">
@@ -58,7 +60,7 @@ export default function Awards() {
             type="button"
             onClick={() => setIdx(i)}
             className="group text-left"
-            aria-label={`Show ${w.position}, ${w.event}`}
+            aria-label={fill(copy.awards.showLabel, { position: w.position, event: w.event })}
             aria-current={i === idx}
           >
             <span className="block h-0.5 w-full overflow-hidden bg-paper-line">

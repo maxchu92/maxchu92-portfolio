@@ -11,7 +11,7 @@ export default function AwardsSection() {
       <SectionHeader title="Awards" />
       <div className="container mx-auto py-8 px-4">
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-          {awards
+          {[...awards]
             .sort((n1, n2) => +n2.year - +n1.year)
             .map((aw, i) => (
               <AnimationOnScroll
