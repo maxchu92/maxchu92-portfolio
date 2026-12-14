@@ -1,29 +1,33 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Share_Tech_Mono } from 'next/font/google';
 import copy from '@/data/ai-page.json';
 
 /*
- * AI site → classic site, as if going back to the drawing board.
+ * Transitions between the classic site and the AI site, as a transition out (only when a link or
+ * button is clicked: the page is still there to animate) and a transition in (always, including
+ * browser back/forward, which change page directly).
  *
- * 1. AI page: a sheet of drafting paper (in the classic site's own black/white colours) covers the
- *    page, its border and title block are drawn, then we navigate underneath it.
- * 2. Classic page: the sheet is plain DOM on <body>, so it survives the route change. We measure the
- *    real classic page under it and draft its actual layout (lettering guide lines for every line
- *    of text, outlines for images and buttons, the header rule), so the drawing lines up exactly.
- * 3. The paper fades away and the pencil lines linger on top of the real page before fading,
- *    so the drawing turns into the site.
+ *   Classic → AI   out: rainbow glow (ai-transition.tsx)      in: blueprint drafting of the AI page
+ *   AI → Classic   out: blueprint drafting of the AI page     in: blueprint drafting of the classic page
+ *
+ * The sheet is plain DOM on <body>, so it survives the route change. On the destination,
+ * BlueprintArrival erases any outgoing drawing, traces the real page under the sheet, drafts it
+ * line by line, then fades the sheet away so the page fades in.
  */
 
 // technical-drawing lettering for the title block
 const tech = Share_Tech_Mono({ subsets: ['latin'], weight: ['400'], display: 'swap' });
 
 const ID = 'blueprint-sheet';
-export const SHEET_MS = 450; // sheet in, then navigate
-const DRAW_SPREAD_MS = 650; // top-to-bottom stagger of the drafted lines
+export const SHEET_MS = 650; // sheet (and the fading page under it) fully in, then navigate
+const LEAVING_AI = 'bp-leaving-ai'; // on <html> while the AI site fades out under the sheet
+const DRAW_SPREAD_MS = 650; // top-to-bottom stagger of the drafted lines (transition in)
+const OUT_SPREAD_MS = 450; // quicker stagger when drafting the page we are leaving (transition out)
+const ERASE_MS = 350; // the outgoing page's drawing is erased before the new one is drafted
 const DRAW_MS = 460; // one line
 const REVEAL_MS = 950;
 const MAX_SHAPES = 140;
@@ -51,12 +55,14 @@ function sheetMarkup(variant: SheetVariant) {
  * Lay a drafting sheet over the current page. It is plain DOM on <body>, so it survives the route
  * change; <BlueprintArrival target=…/> on the destination page drafts that page and lifts it off.
  */
-export function openSheet(variant: SheetVariant, target: string) {
+export function openSheet(variant: SheetVariant, target: string, opts: { instant?: boolean } = {}) {
   const existing = document.getElementById(ID);
-  if (existing) return existing;
+  // reuse a sheet already heading to the same page; replace one that is fading out or going elsewhere
+  if (existing && existing.dataset.target === target && !existing.classList.contains('is-revealing')) return existing;
+  existing?.remove();
   const el = document.createElement('div');
   el.id = ID;
-  el.className = `blueprint-sheet blueprint-sheet--${variant}`;
+  el.className = `blueprint-sheet blueprint-sheet--${variant}${opts.instant ? ' is-instant' : ''}`;
   el.dataset.target = target;
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = sheetMarkup(variant);
@@ -170,17 +176,21 @@ function traceLayout(sheet: HTMLElement): Shape[] {
   return shapes.slice(0, MAX_SHAPES * 2);
 }
 
-function draft(sheet: HTMLElement) {
+/** Trace the page currently on screen and draft it on the sheet, as one layer. */
+function draft(sheet: HTMLElement, spread = DRAW_SPREAD_MS) {
   const shapes = traceLayout(sheet);
   const vw = window.innerWidth;
   const vh = window.innerHeight;
+  const layer = document.createElement('div');
+  layer.className = 'bp-layer';
+  sheet.appendChild(layer);
   const paths = shapes
     .map((s) => {
-      const delay = Math.round((Math.max(0, s.y) / vh) * DRAW_SPREAD_MS + (Math.max(0, s.x) / vw) * 120);
+      const delay = Math.round((Math.max(0, s.y) / vh) * spread + (Math.max(0, s.x) / vw) * 120);
       return `<path d="${s.d}" pathLength="1" class="bp-line ${s.cls}" style="animation-delay:${delay}ms"/>`;
     })
     .join('');
-  sheet.insertAdjacentHTML(
+  layer.insertAdjacentHTML(
     'beforeend',
     `<svg class="bp-svg" viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>`
   );
@@ -201,14 +211,25 @@ function draft(sheet: HTMLElement) {
       ['fill', 'stroke', 'style', 'fill-opacity', 'stroke-opacity', 'stroke-width', 'opacity'].forEach((a) => shape.removeAttribute(a));
       shape.setAttribute('pathLength', '1');
       shape.setAttribute('class', 'bp-line');
-      shape.setAttribute('style', `animation-delay:${Math.round(((r.top + r.height / 2) / vh) * DRAW_SPREAD_MS * 0.6 + i * 25)}ms`);
+      shape.setAttribute('style', `animation-delay:${Math.round(((r.top + r.height / 2) / vh) * spread * 0.6 + i * 25)}ms`);
     });
     copyEl.querySelectorAll('animate, animateTransform, animateMotion, text').forEach((n) => n.remove());
-    sheet.appendChild(copyEl);
+    layer.appendChild(copyEl);
   });
 }
 
+/** Erase drawings left from the transition out, so the new page is drafted on a clean sheet. */
+function erase(sheet: HTMLElement) {
+  const old = sheet.querySelectorAll('.bp-layer');
+  old.forEach((l) => {
+    l.classList.add('is-erasing');
+    setTimeout(() => l.remove(), ERASE_MS);
+  });
+  return old.length > 0;
+}
+
 function reveal(sheet: HTMLElement) {
+  document.documentElement.classList.remove(LEAVING_AI);
   sheet.classList.add('is-revealing');
   setTimeout(() => sheet.remove(), REVEAL_MS);
 }
@@ -236,9 +257,12 @@ export function BackToClassicLink({
     e.preventDefault();
     if (document.getElementById(ID)) return;
     onNavigate?.();
-
-    openSheet('classic', '/');
-    setTimeout(() => router.push('/'), SHEET_MS);
+    // transition out: draft the AI page on the sheet (traced before it starts fading),
+    // while the AI site fades away under the sheet, then change page
+    const sheet = openSheet('classic', '/');
+    draft(sheet, OUT_SPREAD_MS);
+    document.documentElement.classList.add(LEAVING_AI);
+    setTimeout(() => router.push('/'), OUT_SPREAD_MS + 120 + DRAW_MS + 200);
   };
 
   return (
@@ -262,8 +286,14 @@ export function BlueprintArrival({ target }: { target: string }) {
           setTimeout(() => {
             if (cancelled) return;
             settleAnimations();
-            draft(sheet);
-            timers.push(setTimeout(() => reveal(sheet), DRAW_SPREAD_MS + 120 + DRAW_MS + 250));
+            const wait = erase(sheet) ? ERASE_MS : 0;
+            timers.push(
+              setTimeout(() => {
+                if (cancelled) return;
+                draft(sheet);
+                timers.push(setTimeout(() => reveal(sheet), DRAW_SPREAD_MS + 120 + DRAW_MS + 250));
+              }, wait)
+            );
           }, 120)
         )
       )
@@ -273,5 +303,37 @@ export function BlueprintArrival({ target }: { target: string }) {
       timers.forEach(clearTimeout);
     };
   }, [target]);
+  return null;
+}
+
+const isAi = (path: string) => path === '/ai' || path.startsWith('/ai/');
+
+/**
+ * Browser back/forward between the classic site and the AI site. The browser changes page at once,
+ * so there is no transition out (no glow, no drafting of the page being left): we only lay a blank
+ * sheet over it so the destination can play its transition in (BlueprintArrival).
+ * Mounted once in the root layout.
+ */
+export function BlueprintHistory() {
+  const pathname = usePathname();
+  const current = useRef(pathname);
+  useEffect(() => {
+    current.current = pathname;
+  }, [pathname]);
+
+  useEffect(() => {
+    const onPop = () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const from = current.current;
+      const to = window.location.pathname;
+      // runs before React renders the new route; the sheet goes up at once (no fade-in), because
+      // the old page is about to be swapped out and would otherwise flash the new one
+      if (!isAi(from) && isAi(to)) openSheet('ai', '/ai', { instant: true });
+      else if (isAi(from) && to === '/') openSheet('classic', '/', { instant: true });
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   return null;
 }

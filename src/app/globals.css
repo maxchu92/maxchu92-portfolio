@@ -405,3 +405,15 @@ html:not(.dark) .blueprint-sheet--ai .bp-title { background-color: rgb(243 241 2
   overflow: visible;
 }
 .bp-art .bp-line { stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+
+/* sheet raised by browser back/forward: up at once, the old page is already being swapped */
+.blueprint-sheet.is-instant .bp-bg,
+.blueprint-sheet.is-instant .bp-grid { animation: none; }
+/* AI → classic link: the AI site fades out under the sheet as it comes in */
+html.bp-leaving-ai .ai-site { opacity: 0; transition: opacity 400ms ease; }
+.bp-layer {
+  position: absolute;
+  inset: 0;
+  transition: opacity 350ms ease;
+}
+.bp-layer.is-erasing { opacity: 0; }
