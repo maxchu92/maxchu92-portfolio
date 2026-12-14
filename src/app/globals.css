@@ -127,3 +127,120 @@ body {
     --chart-5: 340 75% 55%;
   }
 }
+
+/* ---------- AI version (/ai) — scoped to .ai-site ---------- */
+html:has(.ai-site),
+body:has(.ai-site) {
+  background: #0d0d0c;
+  color-scheme: dark;
+}
+html:has(.ai-site) {
+  scroll-behavior: smooth;
+}
+.ai-site ::selection {
+  background: #f2601c;
+  color: #0d0d0c;
+}
+.ai-site .display {
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  font-weight: 400;
+}
+.ai-site .eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+.ai-site .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.1, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.ai-site .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.ai-site) { scroll-behavior: auto; }
+  .ai-site .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- Rainbow edge glow (classic -> AI transition) ---------- */
+@property --glow-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes glow-spin {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+@keyframes glow-text-shift {
+  to {
+    background-position: 200% 50%;
+  }
+}
+.edge-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+.edge-glow__ring {
+  position: absolute;
+  inset: 0;
+  padding: var(--ring, 0px);
+  background: conic-gradient(
+    from var(--glow-angle),
+    #ff3b30,
+    #ff9500,
+    #ffcc00,
+    #34c759,
+    #00c7be,
+    #007aff,
+    #af52de,
+    #ff2d55,
+    #ff3b30
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: glow-spin 2.2s linear infinite;
+  transition: padding var(--glow-dur, 1.1s) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity var(--glow-dur, 1.1s) ease;
+}
+.edge-glow__blur {
+  position: absolute;
+  inset: 0;
+}
+.edge-glow__blur--soft {
+  filter: blur(40px);
+}
+.edge-glow__blur--mid {
+  filter: blur(12px);
+}
+.edge-glow__veil {
+  position: absolute;
+  inset: 0;
+  background: #0d0d0c;
+  transition: opacity 0.5s ease;
+}
+.ai-ify-btn {
+  background: conic-gradient(from var(--glow-angle), #ff3b30, #ffcc00, #34c759, #007aff, #af52de, #ff2d55, #ff3b30);
+  animation: glow-spin 3s linear infinite;
+}
+.ai-ify-text {
+  background: linear-gradient(90deg, #ff5e3a, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff2d55, #ff5e3a);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: glow-text-shift 4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge-glow__ring,
+  .ai-ify-btn,
+  .ai-ify-text {
+    animation: none;
+  }
+}
