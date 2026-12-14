@@ -50,5 +50,17 @@
   "techCoaching": {
     "name": "Tech Coaching",
     "isVisible": true
+  },
+  "vibeCodeAppDev": {
+    "name": "Vibe-Code App Development",
+    "isVisible": true
+  },
+  "systemDesign": {
+    "name": "System Design",
+    "isVisible": true
+  },
+  "projectScopingPartial": {
+    "name": "Project Scoping (Partial)",
+    "isVisible": false
   }
 }

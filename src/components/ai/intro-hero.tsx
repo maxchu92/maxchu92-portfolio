@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import LocalTime from './local-time';
+import copy from '@/data/ai-page.json';
+import RichText, { fill } from './rich-text';
 
 /* Outline of an angular "M", in a 100 x 100 box (y grows downward). */
 const OUTLINE: [number, number][] = [
@@ -98,14 +100,14 @@ function Mark({ spin, solid, ghost }: { spin: number; solid: number; ghost: numb
   const nodeOpacity = ghost;
 
   return (
-    <svg viewBox="-82 -82 164 164" className="h-full w-full overflow-visible" aria-hidden>
+    <svg viewBox="-82 -82 164 164" className="h-full w-full overflow-visible" aria-hidden data-blueprint>
       {ghosts.map((g, gi) =>
         g.map((f, i) => (
           <polygon
             key={`g${gi}-${i}`}
             points={f.d}
             fill="none"
-            stroke="#e9e6df"
+            style={{ stroke: 'rgb(var(--paper))' }}
             strokeOpacity={ghost * (gi === 0 ? 0.18 : 0.08)}
             strokeWidth={0.35}
             vectorEffect="non-scaling-stroke"
@@ -120,7 +122,7 @@ function Mark({ spin, solid, ghost }: { spin: number; solid: number; ghost: numb
             points={f.d}
             fill={`rgb(${shade},${shade - 3},${shade - 9})`}
             fillOpacity={solid}
-            stroke={solid > 0.9 ? `rgba(13,13,12,${0.35 * solid})` : '#e9e6df'}
+            stroke={solid > 0.9 ? `rgba(13,13,12,${0.35 * solid})` : 'rgb(var(--paper))'}
             strokeOpacity={solid > 0.9 ? 1 : 0.9 - solid * 0.5}
             strokeWidth={1}
             strokeLinejoin="round"
@@ -138,9 +140,10 @@ function Mark({ spin, solid, ghost }: { spin: number; solid: number; ghost: numb
   );
 }
 
-const TAGLINE = 'From hand-written code to AI-native products';
+const heroCopy = copy.hero;
+const TAGLINE = heroCopy.tagline;
 
-export default function IntroHero({ projectCount, since }: { projectCount: number; since: number }) {
+export default function IntroHero({ projectCount, since, years }: { projectCount: number; since: number; years: number }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [p, setP] = useState(0);
   const [reduced, setReduced] = useState(false);
@@ -180,13 +183,12 @@ export default function IntroHero({ projectCount, since }: { projectCount: numbe
   const ghost = clamp(spinT * 4) * (1 - solid);
   const typed = Math.round(clamp(p / 0.45) * TAGLINE.length);
   const scale = 0.82 + 0.18 * ease(clamp((p - 0.55) / 0.3));
-  const years = new Date().getFullYear() - since;
 
   return (
     <section
       ref={sectionRef}
       id="top"
-      className={reduced ? 'relative h-dvh bg-ink' : 'relative h-[340vh] bg-ink'}
+      className={reduced ? 'tone-dark relative h-dvh bg-ink' : 'tone-dark relative h-[340vh] bg-ink'}
     >
       <div className="sticky top-0 h-dvh overflow-hidden">
         {/* soft glow behind the mark */}
@@ -240,54 +242,40 @@ export default function IntroHero({ projectCount, since }: { projectCount: numbe
         >
           <div className="flex items-start justify-between text-xs text-paper/70 md:text-sm">
             <div>
-              <h1 className="text-paper">Max Chu, Chief Technology Officer.</h1>
-              <p>FatHopes Energy</p>
+              <h1 className="text-paper">{heroCopy.title}</h1>
+              <p>{heroCopy.company}</p>
               <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-flame/40 bg-flame/10 px-3 py-1 text-flame">
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-flame opacity-70" />
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-flame" />
                 </span>
-                Now · AI-first engineering
+                {heroCopy.status}
               </p>
             </div>
             <p className="text-right">
-              Malaysia · <LocalTime />
+              {heroCopy.location} · <LocalTime />
             </p>
           </div>
 
           <div className="mt-4 flex flex-col justify-between gap-[30vh] md:mt-0 md:flex-row md:items-center md:gap-0">
             <p className="display text-[clamp(2.75rem,6.5vw,6.75rem)] text-paper/40">
-              Built
-              <br />
-              by hand.
+              <RichText text={heroCopy.headlineLeft} />
             </p>
             <p className="display text-right text-[clamp(2.75rem,6.5vw,6.75rem)] text-paper">
-              Now,
-              <br />
-              with <span className="text-flame">AI.</span>
+              <RichText text={heroCopy.headlineRight} accentClassName="text-flame" />
             </p>
           </div>
 
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-6 pb-14 md:flex-row md:items-end md:justify-between md:pb-0">
+            {/* "Get in touch" floats bottom-right: see floating-contact.tsx */}
             <div className="max-w-sm">
               <p className="text-sm leading-relaxed text-paper/80 md:text-base">
-                {years} years shipping web and mobile products by hand, from junior engineer to
-                CTO. Now I&apos;m taking that experience into AI: agents, copilots and automation
-                built for production, not demos.
+                {fill(heroCopy.intro, { years })}
               </p>
               <p className="mt-3 text-xs text-paper/45">
-                Building since {since} · {projectCount} projects shipped · Next: AI-native products
+                {fill(heroCopy.footnote, { since, projects: projectCount })}
               </p>
             </div>
-            <a
-              href="#contact"
-              className="group inline-flex w-fit items-center gap-2 rounded-full bg-paper px-5 py-3 text-sm text-ink transition-colors hover:bg-flame"
-            >
-              Get in touch
-              <span className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
-                ↗
-              </span>
-            </a>
           </div>
         </div>
       </div>

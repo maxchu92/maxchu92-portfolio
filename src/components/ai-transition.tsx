@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { openSheet, SHEET_MS } from '@/components/blueprint-transition';
 
 const FLAG = 'ai-transition';
 const GROW_MS = 1300;
-const VEIL_MS = 500;
 
 /* Three stacked rings: a crisp edge, a mid bloom and a wide soft glow. */
 function EdgeGlow({
@@ -62,12 +62,15 @@ export function AiifyButton({ className }: { className?: string }) {
       return () => clearTimeout(id);
     }
     if (phase === 'veil') {
+      // the glow has wrapped the screen: lay the drafting sheet under it, then move to /ai,
+      // where the sheet drafts the AI page and fades it in (BlueprintArrival)
+      openSheet('ai', '/ai');
       const id = setTimeout(() => {
         try {
           sessionStorage.setItem(FLAG, '1');
         } catch {}
         router.push('/ai');
-      }, VEIL_MS);
+      }, SHEET_MS);
       return () => clearTimeout(id);
     }
   }, [phase, router]);
@@ -98,7 +101,7 @@ export function AiifyButton({ className }: { className?: string }) {
           <span className="ai-ify-text">AI-ified this portfolio</span>
         </span>
       </button>
-      {phase !== 'idle' && <EdgeGlow on={phase !== 'mount'} veil={phase === 'veil'} duration={GROW_MS} />}
+      {phase !== 'idle' && <EdgeGlow on={phase !== 'mount'} duration={GROW_MS} />}
     </>
   );
 }

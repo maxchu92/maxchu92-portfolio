@@ -30,7 +30,7 @@ export default function EducationsSection() {
               </div>
             </AnimationOnScroll>
           </AspectRatio>
-          {educations
+          {[...educations]
             .sort((n1, n2) => n2.year - n1.year)
             .map((education, i) => (
               <AnimationOnScroll

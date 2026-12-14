@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import activities from '@/data/activities.json';
 import Reveal from './reveal';
+import copy from '@/data/ai-page.json';
+import RichText, { fill } from './rich-text';
 
 function Counter({ to, suffix = '' }: { to: number; suffix?: string }) {
   const { ref, inView } = useInView({ triggerOnce: true });
@@ -34,24 +36,28 @@ function Counter({ to, suffix = '' }: { to: number; suffix?: string }) {
 
 export default function Stats({
   years,
+  since,
   projects,
   awards,
   languages,
 }: {
   years: number;
+  since: number;
   projects: number;
   awards: number;
   languages: string[];
 }) {
-  const stats = [
-    { value: years, suffix: '+', label: 'Years building', note: 'Since 2014' },
-    { value: projects, label: 'Projects shipped', note: 'Web, mobile & desktop' },
-    { value: awards, label: 'Awards & podiums', note: 'Hackathons to team races' },
-    { value: languages.length, label: 'Languages', note: languages.join(', ') },
-  ];
+  const values: Record<string, number> = { years, projects, awards, languages: languages.length };
+  const vars = { since, languages: languages.join(', ') };
+  const stats = copy.stats.items.map((s) => ({
+    value: values[s.metric] ?? 0,
+    suffix: 'suffix' in s ? s.suffix : undefined,
+    label: s.label,
+    note: fill(s.note, vars),
+  }));
 
   return (
-    <section className="bg-paper px-4 pb-28 text-ink md:px-8 md:pb-40">
+    <section className="tone-light bg-paper px-4 pb-28 text-ink md:px-8 md:pb-40">
       <div className="grid grid-cols-2 border-t border-paper-line md:grid-cols-4">
         {stats.map((s) => (
           <div
@@ -69,11 +75,9 @@ export default function Stats({
 
       <div className="mt-28 grid gap-10 md:mt-40 md:grid-cols-12">
         <Reveal className="md:col-span-4">
-          <p className="eyebrow mb-6 text-ink/50">04 · Off the clock</p>
+          <p className="eyebrow mb-6 text-ink/50">{copy.stats.activities.eyebrow}</p>
           <h2 className="display text-[clamp(2.75rem,5vw,4.5rem)]">
-            Ropes, rallies
-            <br />
-            <span className="text-ink/35">and certificates.</span>
+            <RichText text={copy.stats.activities.title} accentClassName="text-ink/35" />
           </h2>
         </Reveal>
         <ul className="md:col-span-7 md:col-start-6">

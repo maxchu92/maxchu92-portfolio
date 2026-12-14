@@ -28,9 +28,16 @@
     "isVisibleInMobile": true
   },
   {
-    "title": "Projects",
+    "title": "Corporate Projects",
     "description": "Explore what I had completed since the beginning",
     "href": "#projects-section",
+    "target": "",
+    "isVisibleInMobile": true
+  },
+  {
+    "title": "Hobby Projects",
+    "description": "Things I build for fun after hours",
+    "href": "#hobby-projects-section",
     "target": "",
     "isVisibleInMobile": true
   },

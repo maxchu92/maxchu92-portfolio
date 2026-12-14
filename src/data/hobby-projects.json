@@ -1,0 +1,100 @@
+[
+  {
+    "key": "maxNotch",
+    "name": "MaxNotch",
+    "description": "Notch-style island that shows what your AI coding agents are doing",
+    "type": "Desktop app",
+    "yearFrom": "2026",
+    "yearTo": "Present",
+    "preview": "/images/projects/maxNotch.png",
+    "iOSAppStoreUrl": "",
+    "androidPlayStoreUrl": "",
+    "webUrl": "",
+    "responsibilities": [
+      "uiUxDesign",
+      "systemDesign",
+      "vibeCodeAppDev"
+    ],
+    "techUsed": [
+      "claudeAi",
+      "swift",
+      "swiftUi",
+      "appKit",
+      "rust",
+      "tauri",
+      "javascript"
+    ]
+  },
+  {
+    "key": "tapau",
+    "name": "Tapau",
+    "description": "Packs any website into its own standalone desktop app",
+    "type": "Desktop app",
+    "yearFrom": "2026",
+    "yearTo": "Present",
+    "preview": "/images/projects/tapau.png",
+    "iOSAppStoreUrl": "",
+    "androidPlayStoreUrl": "",
+    "webUrl": "",
+    "responsibilities": [
+      "uiUxDesign",
+      "systemDesign",
+      "vibeCodeAppDev"
+    ],
+    "techUsed": [
+      "claudeAi",
+      "electron",
+      "javascript",
+      "nodeJs"
+    ]
+  },
+  {
+    "key": "cheatCorner",
+    "name": "Cheat Corner",
+    "description": "macOS menu bar app that shows your keyboard shortcuts from a screen corner",
+    "type": "Desktop app",
+    "yearFrom": "2026",
+    "yearTo": "Present",
+    "preview": "/images/projects/cheatCorner.png",
+    "iOSAppStoreUrl": "",
+    "androidPlayStoreUrl": "",
+    "webUrl": "",
+    "responsibilities": [
+      "uiUxDesign",
+      "systemDesign",
+      "vibeCodeAppDev"
+    ],
+    "techUsed": [
+      "claudeAi",
+      "swift",
+      "swiftUi",
+      "appKit"
+    ]
+  },
+  {
+    "key": "grabbit",
+    "name": "Grabbit",
+    "description": "Chrome extension that runs custom scripts to bulk-download resources from any website",
+    "type": "Browser extension",
+    "yearFrom": "2026",
+    "yearTo": "Present",
+    "preview": "/images/projects/grabbit.png",
+    "iOSAppStoreUrl": "",
+    "androidPlayStoreUrl": "",
+    "webUrl": "",
+    "responsibilities": [
+      "uiUxDesign",
+      "systemDesign",
+      "vibeCodeAppDev"
+    ],
+    "techUsed": [
+      "claudeAi",
+      "chromeExtension",
+      "reactJs",
+      "typescript",
+      "tailwindCss",
+      "shadcnUi",
+      "vite"
+    ]
+  }
+]

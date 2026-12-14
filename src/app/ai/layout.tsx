@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo } from 'next/font/google';
+import { Archivo, Dancing_Script } from 'next/font/google';
 import { AiArrivalGlow } from '@/components/ai-transition';
+import { BlueprintArrival } from '@/components/blueprint-transition';
+import { fill } from '@/components/ai/rich-text';
+import copy from '@/data/ai-page.json';
 
 const archivo = Archivo({
   subsets: ['latin'],
@@ -8,43 +11,27 @@ const archivo = Archivo({
   display: 'swap',
 });
 
-const title = 'Max Chu - CTO @ FatHopes Energy | AI-first Portfolio';
-const description =
-  'Max Chu, CTO at FatHopes Energy in Malaysia: 12 years shipping web and mobile products by hand, now leading the move to AI-native products, agents and automation.';
+// calligraphy font for the "Back to Classic Site" link
+const script = Dancing_Script({
+  subsets: ['latin'],
+  weight: ['600'],
+  variable: '--font-script',
+  display: 'swap',
+});
+
+const title = copy.seo.title;
+const description = fill(copy.seo.description, { years: new Date().getFullYear() - copy.since });
 
 export const metadata: Metadata = {
   title: { absolute: title },
   description,
-  keywords: [
-    'Max Chu',
-    'maxchu92',
-    'CTO',
-    'Chief Technology Officer',
-    'FatHopes Energy',
-    'AI',
-    'AI-first engineering',
-    'AI-native products',
-    'AI agents',
-    'AI copilots',
-    'AI automation',
-    'generative AI',
-    'LLM applications',
-    'AI product development',
-    'technology leadership',
-    'Malaysia',
-    'Kuala Lumpur',
-    'Next.js',
-    'React',
-    'Flutter',
-    '.NET',
-    'portfolio',
-  ],
+  keywords: copy.seo.keywords,
   alternates: { canonical: '/ai' },
   openGraph: {
     title,
     description,
     url: '/ai',
-    siteName: 'Max Chu Portfolio',
+    siteName: copy.seo.siteName,
     locale: 'en_US',
     type: 'profile',
     firstName: 'Max',
@@ -59,15 +46,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0d0d0c',
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#0d0d0c' },
+    { media: '(prefers-color-scheme: light)', color: '#f3f1ec' },
+  ],
 };
 
 /* The AI version keeps its own font and palette, scoped to this wrapper so the
    classic site at / is unaffected. */
 export default function AiLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`${archivo.variable} ai-site font-ai text-paper`}>
+    <div className={`${archivo.variable} ${script.variable} ai-site font-ai text-paper`}>
       {children}
+      <BlueprintArrival target="/ai" />
       <AiArrivalGlow />
     </div>
   );
