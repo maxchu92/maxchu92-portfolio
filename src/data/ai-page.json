@@ -86,6 +86,8 @@
     "edition": "Portfolio 2026",
     "classicSite": "Back to Classic Site",
     "classicSiteTitle": "View the hand-coded classic site",
+    "game": "Play",
+    "gameTitle": "Walk through the portfolio as a 3D town",
     "menu": "Menu",
     "close": "Close",
     "blueprint": {
@@ -107,6 +109,15 @@
       "rev": "Rev. 2026",
       "drawn": "Built with AI",
       "scale": "Scale 1:1"
+    },
+    "gameFloat": "Not impressed? Enter portfolio",
+    "crash": {
+      "face": "x_x",
+      "title": "MAX_OS has stopped responding.",
+      "body": "A fatal exception occurred: AI_SITE_NOT_IMPRESSIVE_ENOUGH. Your portfolio ran into a problem that a plain website couldn't handle, so we're rebooting it into something more interactive.",
+      "progress": "Dumping boring layout to disk… {n}%",
+      "code": "STOP CODE: 0xC0FFEE · NEEDS_MORE_PIXELS",
+      "hint": "Do not turn off your browser. Rebooting into portfolio mode…"
     }
   },
   "hero": {
@@ -119,6 +130,7 @@
     "headlineRight": "Now,\nwith *AI.*",
     "intro": "{years} years shipping web and mobile products by hand, from junior engineer to CTO. Now I'm taking that experience into AI: agents, copilots and automation built for production, not demos.",
     "footnote": "Building since {since} · {projects} projects shipped · Next: AI-native products",
+    "game": "Or walk through it in 3D",
     "cta": "Get in touch"
   },
   "work": {
@@ -229,6 +241,7 @@
     "owner": "Max Chu",
     "builtWith": "Built with Next.js, Tailwind CSS and AI",
     "classicSite": "See the hand-coded classic site",
+    "game": "Play the 3D version",
     "backToTop": "Back to top"
   }
 }

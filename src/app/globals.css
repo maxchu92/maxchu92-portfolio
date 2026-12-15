@@ -423,3 +423,252 @@ html.bp-leaving-ai .ai-site { opacity: 0; transition: opacity 800ms cubic-bezier
   transition: opacity 350ms ease;
 }
 .bp-layer.is-erasing { opacity: 0; }
+
+/* ---------------------------------------------------------------------------------------------
+   AI site -> game: the page tilts back to lie flat, becoming the ground the game camera looks down on.
+   --tilt-origin is set to the bottom of the viewport (in page coordinates) when the link is clicked. */
+html.to-game { overflow: hidden; }
+html.to-game body { background: #0b0f14; }
+/* the page gets zapped: shakes, splits into red/cyan, flickers bright */
+html.to-game .ai-site { pointer-events: none; animation: page-zap 650ms steps(1) both; }
+@keyframes page-zap {
+  0% { transform: none; filter: none; }
+  8% { transform: translate(-6px, 2px) skewX(2deg); filter: brightness(2.2) contrast(1.4) drop-shadow(4px 0 0 #ff3b6b) drop-shadow(-4px 0 0 #3bf6ff); }
+  16% { transform: translate(5px, -3px); filter: invert(1) hue-rotate(180deg); }
+  24% { transform: translate(-3px, 0) scaleY(1.02); filter: brightness(1.6) drop-shadow(-6px 0 0 #ff3b6b) drop-shadow(6px 0 0 #3bf6ff); }
+  34% { transform: translate(8px, 4px) skewX(-3deg); filter: grayscale(1) brightness(2.5); }
+  44% { transform: translate(-2px, -2px); filter: contrast(2) drop-shadow(8px 0 0 #ff3b6b) drop-shadow(-8px 0 0 #3bf6ff); }
+  56% { transform: translate(4px, 0) scaleX(1.03); filter: invert(1) brightness(1.4); }
+  68% { transform: translate(-7px, 3px); filter: brightness(3) blur(1px); }
+  80% { transform: scaleY(0.04) scaleX(1.1); filter: brightness(4); }
+  92%, 100% { transform: scaleY(0.004) scaleX(0.6); filter: brightness(6); opacity: 0; }
+}
+.zap-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2147483000; pointer-events: none; mix-blend-mode: screen; }
+#crash-screen {
+  position: fixed; inset: 0; z-index: 2147483001; display: grid; place-items: center; padding: 2rem;
+  background: #1240b0; color: #fff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  animation: crash-in 180ms steps(3) both;
+}
+#crash-screen::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.08) 0 1px, transparent 1px 3px);
+}
+#crash-screen.crash-off { animation: crash-out 360ms ease-in both; }
+@keyframes crash-in { 0% { opacity: 0; filter: brightness(4); } 50% { opacity: 1; filter: brightness(2); } 100% { opacity: 1; filter: none; } }
+@keyframes crash-out { to { opacity: 0; transform: scaleY(0.01); filter: brightness(3); } }
+.crash-inner { width: min(46rem, 100%); }
+.crash-face { font-size: clamp(4rem, 14vw, 8rem); line-height: 1; margin-bottom: 1.5rem; font-weight: 700; }
+.crash-title { font-size: clamp(1.25rem, 3.4vw, 1.9rem); font-weight: 700; margin-bottom: 1rem; }
+.crash-body { font-size: clamp(0.9rem, 2.2vw, 1.1rem); line-height: 1.55; opacity: 0.92; margin-bottom: 1.5rem; }
+.crash-progress { font-size: clamp(0.95rem, 2.4vw, 1.15rem); margin-bottom: 2rem; }
+.crash-progress::after { content: '_'; animation: crash-blink 0.8s steps(1) infinite; }
+@keyframes crash-blink { 50% { opacity: 0; } }
+.crash-foot { display: flex; gap: 1.1rem; align-items: center; font-size: 0.8rem; line-height: 1.6; opacity: 0.9; }
+.crash-code { opacity: 0.75; }
+.crash-qr { flex: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; width: 4.2rem; height: 4.2rem; padding: 0.3rem; background: #fff; }
+.crash-qr i { background: #1240b0; }
+@media (prefers-reduced-motion: reduce) {
+  html.to-game .ai-site { animation: none; opacity: 0; }
+}
+
+/* game: the details panel "zaps" in (used by the pause menu) */
+@keyframes game-zap {
+  0% { opacity: 0; transform: scaleY(0.02) scaleX(1.06); filter: brightness(3) blur(2px); }
+  40% { opacity: 1; transform: scaleY(0.06) scaleX(1.02); filter: brightness(2); }
+  70% { transform: scaleY(1.02); filter: brightness(1.3); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+.game-zap { animation: game-zap 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/*
+ * game: the project preview. It glows up from a bright line in the middle of the screen, opens out with
+ * a few torn, colour-split frames, then keeps a faint scanline and the odd glitch while it's open.
+ */
+.game-glitch {
+  animation:
+    game-glitch-in 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    game-glitch-idle 5.5s 1.2s steps(1) infinite;
+}
+.game-glitch::before {
+  /* scanlines + a slow sweep */
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; border-radius: inherit;
+  background:
+    linear-gradient(180deg, transparent 0%, rgb(255 255 255 / 0.06) 50%, transparent 100%) 0 -100% / 100% 30% no-repeat,
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px);
+  animation: game-sweep 3.2s linear infinite;
+}
+.game-glitch::after {
+  /* the glow flash while it opens */
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; border-radius: inherit;
+  background: radial-gradient(ellipse at center, var(--glitch) 0%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: game-flash 700ms ease-out both;
+}
+@keyframes game-glitch-in {
+  0% { opacity: 0; transform: scale(0.04, 0.004); filter: brightness(6) saturate(2); clip-path: inset(49.5% 0 49.5% 0); }
+  18% { opacity: 1; transform: scale(1.04, 0.012); filter: brightness(5); clip-path: inset(49% 0 49% 0); }
+  30% { transform: scale(1, 0.012) translateX(-12px); filter: brightness(3) hue-rotate(40deg); clip-path: inset(40% 0 42% 0); }
+  38% { transform: scale(1, 1) translateX(10px); filter: brightness(2.2) hue-rotate(-30deg); clip-path: inset(12% 0 60% 0); }
+  44% { transform: translateX(-6px) skewX(4deg); clip-path: inset(55% 0 8% 0); }
+  50% { transform: translateX(4px); filter: brightness(1.8); clip-path: inset(0 0 0 0); }
+  56% { opacity: 0.6; transform: translateX(-2px) skewX(-2deg); clip-path: inset(30% 0 35% 0); }
+  62% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); filter: brightness(1.4); }
+  100% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); filter: none; }
+}
+@keyframes game-glitch-idle {
+  0%, 96% { transform: none; clip-path: inset(0 0 0 0); filter: none; }
+  96.5% { transform: translateX(-5px) skewX(3deg); clip-path: inset(22% 0 58% 0); filter: hue-rotate(60deg); }
+  97% { transform: translateX(4px); clip-path: inset(64% 0 12% 0); filter: hue-rotate(-40deg) brightness(1.3); }
+  97.5% { transform: none; clip-path: inset(0 0 0 0); filter: none; }
+}
+@keyframes game-sweep { from { background-position: 0 -100%, 0 0; } to { background-position: 0 250%, 0 0; } }
+@keyframes game-flash { 0%, 25% { opacity: 1; } 100% { opacity: 0; } }
+.game-corner { position: absolute; z-index: 4; width: 14px; height: 14px; border-color: var(--glitch); pointer-events: none; }
+/* colour-split ghosts behind the title */
+.game-glitch-text { position: relative; }
+.game-glitch-text::before,
+.game-glitch-text::after {
+  content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0.75;
+}
+.game-glitch-text::before { color: #ff2a6d; transform: translate(-2px, 0); clip-path: inset(0 0 55% 0); mix-blend-mode: screen; animation: game-split 4.2s steps(1) infinite; }
+.game-glitch-text::after { color: #05d9e8; transform: translate(2px, 0); clip-path: inset(50% 0 0 0); mix-blend-mode: screen; animation: game-split 3.6s 0.4s steps(1) infinite reverse; }
+@keyframes game-split {
+  0%, 88%, 100% { transform: translate(0, 0); opacity: 0; }
+  89% { transform: translate(-3px, 1px); opacity: 0.8; }
+  91% { transform: translate(3px, -1px); opacity: 0.8; }
+  93% { transform: translate(-1px, 0); opacity: 0.6; }
+}
+.game-glitch-img img { animation: game-img 6s 1.6s steps(1) infinite; }
+@keyframes game-img {
+  0%, 94%, 100% { transform: none; filter: none; }
+  95% { transform: translateX(6px); filter: hue-rotate(90deg) saturate(1.6); }
+  96% { transform: translateX(-4px); filter: contrast(1.4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-zap, .game-glitch, .game-glitch::before, .game-glitch::after,
+  .game-glitch-text::before, .game-glitch-text::after, .game-glitch-img img { animation: none; }
+  .game-glitch::after { opacity: 0; }
+}
+
+/* game HUD: cyberpunk readouts, cyan frames with a cut corner, red labels, yellow objectives */
+.cy-panel {
+  color: #d8fbff;
+  background: linear-gradient(180deg, rgb(6 16 24 / 0.82), rgb(4 10 16 / 0.72));
+  box-shadow: inset 0 0 0 1px rgb(94 246 255 / 0.35), inset 0 0 24px rgb(94 246 255 / 0.06);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  backdrop-filter: blur(6px);
+}
+.cy-key {
+  display: inline-grid; place-items: center; min-width: 1.85rem; height: 1.85rem; padding: 0 0.35rem;
+  border: 1.5px solid #5ef6ff; color: #5ef6ff; background: rgb(4 12 18 / 0.7);
+  font: 700 0.9rem/1 var(--font-hud, ui-monospace), ui-monospace, monospace;
+  box-shadow: 0 0 10px rgb(94 246 255 / 0.35), inset 0 0 6px rgb(94 246 255 / 0.25);
+}
+.cy-red { color: #ff5a54; text-shadow: 0 0 10px rgb(255 90 84 / 0.5); }
+.cy-cyan { color: #5ef6ff; text-shadow: 0 0 8px rgb(94 246 255 / 0.45); }
+.cy-yellow { color: #f3e600; text-shadow: 0 0 8px rgb(243 230 0 / 0.35); }
+.cy-mono { font-family: var(--font-hud, ui-monospace), ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.cy-btn {
+  border: 1px solid rgb(94 246 255 / 0.35); color: #d8fbff; background: rgb(94 246 255 / 0.04);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  transition: background-color 150ms, color 150ms, border-color 150ms;
+}
+.cy-btn:hover { background: rgb(94 246 255 / 0.14); border-color: #5ef6ff; }
+.cy-btn[aria-pressed='true'] { background: #ff5a54; border-color: #ff5a54; color: #0b0f14; }
+
+/* AI site: floating "enter the 3D portfolio" button, digital cyberpunk HUD style */
+.cy-cta {
+  position: relative; display: inline-flex; align-items: center; gap: 0.75rem;
+  padding: 0.45rem 1.1rem 0.45rem 0.45rem;
+  color: #d8fbff; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  background:
+    repeating-linear-gradient(0deg, rgb(94 246 255 / 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, rgb(4 14 22 / 0.92), rgb(8 20 30 / 0.88));
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  box-shadow: inset 0 0 0 1px rgb(94 246 255 / 0.55), inset 0 0 18px rgb(94 246 255 / 0.12);
+  filter: drop-shadow(0 0 14px rgb(94 246 255 / 0.35));
+  transition: filter 200ms, color 200ms, transform 200ms;
+}
+.cy-cta::before, .cy-cta::after {
+  content: ''; position: absolute; width: 10px; height: 10px; border-color: #ff5a54; pointer-events: none;
+}
+.cy-cta::before { top: 3px; left: 3px; border-top: 2px solid #ff5a54; border-left: 2px solid #ff5a54; }
+.cy-cta::after { bottom: 3px; right: 3px; border-bottom: 2px solid #ff5a54; border-right: 2px solid #ff5a54; }
+.cy-cta:hover { color: #fff; transform: translateY(-1px); filter: drop-shadow(0 0 22px rgb(94 246 255 / 0.6)); }
+.cy-cta-key {
+  display: grid; place-items: center; width: 1.9rem; height: 1.9rem; font-size: 0.65rem;
+  color: #0b0f14; background: #5ef6ff;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  transition: background-color 200ms;
+}
+.cy-cta:hover .cy-cta-key { background: #ff5a54; }
+.cy-cta-text { text-shadow: 0 0 8px rgb(94 246 255 / 0.45); white-space: nowrap; line-height: 1.25; }
+@media (max-width: 767px) {
+  .cy-cta { font-size: 0.78rem; gap: 0.6rem; padding-right: 0.9rem; }
+}
+.cy-cta:hover .cy-cta-text { animation: cy-cta-glitch 380ms steps(2) 1; }
+@keyframes cy-cta-glitch {
+  0% { text-shadow: 2px 0 #ff5a54, -2px 0 #5ef6ff; transform: translateX(1px); }
+  50% { text-shadow: -2px 0 #ff5a54, 2px 0 #5ef6ff; transform: translateX(-1px); }
+  100% { text-shadow: 0 0 8px rgb(94 246 255 / 0.45); transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy-cta:hover .cy-cta-text { animation: none; }
+}
+
+/* game: boot terminal shown while the town loads */
+.boot-term {
+  background:
+    repeating-linear-gradient(0deg, rgb(94 246 255 / 0.04) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 40%, #06202a 0%, #03080c 70%);
+}
+.boot-term::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, rgb(94 246 255 / 0.07) 50%, transparent 100%);
+  background-size: 100% 220px; background-repeat: no-repeat;
+  animation: boot-scan 2.4s linear infinite;
+}
+@keyframes boot-scan { from { background-position: 0 -220px; } to { background-position: 0 110vh; } }
+.boot-type { display: inline-block; max-width: 0; animation: boot-type 240ms steps(24) forwards; }
+@keyframes boot-type { to { max-width: 40ch; } }
+.boot-blink { animation: boot-blink 0.8s steps(1) infinite; }
+@keyframes boot-blink { 50% { opacity: 0; } }
+.boot-go { animation: boot-go 300ms steps(3) both; }
+@keyframes boot-go { 0% { opacity: 0; transform: translateX(-6px); } 100% { opacity: 1; transform: none; } }
+.boot-glitch { position: relative; text-shadow: 0 0 18px rgb(94 246 255 / 0.55); }
+.boot-glitch::before, .boot-glitch::after {
+  content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
+}
+.boot-glitch::before { color: #ff5a54; animation: boot-tear 2.2s steps(1) infinite; clip-path: inset(0 0 60% 0); }
+.boot-glitch::after { color: #5ef6ff; animation: boot-tear 2.2s 0.3s steps(1) infinite reverse; clip-path: inset(55% 0 0 0); }
+@keyframes boot-tear {
+  0%, 86%, 100% { transform: none; opacity: 0; }
+  88% { transform: translate(-4px, 1px); opacity: 0.9; }
+  92% { transform: translate(5px, -1px); opacity: 0.9; }
+  96% { transform: translate(-2px, 0); opacity: 0.7; }
+}
+/* switching off like a CRT: a flash, squashed to a line, then a dot */
+.boot-off { animation: boot-off 420ms cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+@keyframes boot-off {
+  0% { transform: none; filter: brightness(1); opacity: 1; }
+  30% { transform: scale(1.02, 1); filter: brightness(2.6) hue-rotate(-20deg); }
+  60% { transform: scale(1, 0.006); filter: brightness(4); opacity: 1; }
+  85% { transform: scale(0.08, 0.004); filter: brightness(6); }
+  100% { transform: scale(0, 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-term::after, .boot-glitch::before, .boot-glitch::after, .boot-blink { animation: none; }
+  .boot-type { max-width: none; animation: none; }
+  .boot-off { animation: none; opacity: 0; }
+}
+
+/* game HUD: the left and right columns angled in toward the player, like a curved visor */
+.cy-hud { perspective: 900px; will-change: transform; }
+.cy-tilt-left { transform: rotateY(10deg); transform-origin: left center; }
+.cy-tilt-right { transform: rotateY(-10deg); transform-origin: right center; }
+.cy-legend-key {
+  display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding: 0 0.4rem;
+  border-radius: 999px; border: 2px solid #5ef6ff; color: #5ef6ff; background: rgb(4 16 26 / 0.55);
+  font: 700 0.62rem/1 var(--font-hud, ui-monospace), ui-monospace, monospace; letter-spacing: 0.04em;
+  box-shadow: 0 0 10px rgb(94 246 255 / 0.4), inset 0 0 6px rgb(94 246 255 / 0.3);
+}

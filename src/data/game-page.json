@@ -1,0 +1,305 @@
+{
+  "seo": {
+    "title": "Max Chu - Walk through my work | Portfolio game",
+    "description": "Explore Max Chu's portfolio as a small 3D town: walk through {projects} projects, hobby builds, a career road, an awards plaza and an activities park."
+  },
+  "loading": "Laying out the town…",
+  "noWebgl": {
+    "title": "This device can't run the 3D town",
+    "body": "Your browser doesn't support WebGL, so here are the other two versions of the portfolio instead.",
+    "ai": "Open the AI site",
+    "classic": "Open the classic site"
+  },
+  "hud": {
+    "title": "Max Chu · Studio Town",
+    "aiSite": "AI site",
+    "classicSite": "Classic site",
+    "teleport": "Go to",
+    "help": "WASD walk · Shift run · Space jump · drag to look · F view · V camera · M map · Esc menu",
+    "helpTouch": "Joystick to walk · drag to look · tap a screen's prompt to view",
+    "view": "View",
+    "close": "Close",
+    "open": "Open ↗",
+    "visited": "Visited {n} / {total}",
+    "areaDone": "{area} complete: all {n} seen!",
+    "allDone": "You've seen the whole town. Thanks for walking through!",
+    "actions": {
+      "kiosk": "View project",
+      "frame": "View artwork",
+      "bench": "View hobby project",
+      "milestone": "Read milestone",
+      "podium": "View award",
+      "board": "View activity",
+      "book": "Read",
+      "eotm": "Read milestone"
+    },
+    "jump": "Jump",
+    "map": "Map",
+    "mapHint": "Click a travel point to fast travel",
+    "legends": [
+      {
+        "key": "WASD",
+        "label": "Walk"
+      },
+      {
+        "key": "SHIFT",
+        "label": "Run"
+      },
+      {
+        "key": "SPACE",
+        "label": "Jump"
+      },
+      {
+        "key": "F",
+        "label": "View"
+      },
+      {
+        "key": "M",
+        "label": "Map"
+      },
+      {
+        "key": "V",
+        "label": "Camera · Scroll zoom"
+      },
+      {
+        "key": "ESC",
+        "label": "Menu"
+      }
+    ],
+    "fastTravel": "Fast travel",
+    "travelPoint": "Travel point",
+    "controls": [
+      {
+        "key": "WASD",
+        "label": "Walk"
+      },
+      {
+        "key": "SHIFT",
+        "label": "Run"
+      },
+      {
+        "key": "SPACE",
+        "label": "Jump"
+      },
+      {
+        "key": "DRAG",
+        "label": "Look around"
+      },
+      {
+        "key": "SCROLL",
+        "label": "Zoom · switch camera"
+      },
+      {
+        "key": "V",
+        "label": "First / third person"
+      },
+      {
+        "key": "F",
+        "label": "View a stand"
+      },
+      {
+        "key": "M",
+        "label": "Map"
+      },
+      {
+        "key": "ESC",
+        "label": "Menu · back"
+      }
+    ],
+    "clockHint": "Change time and weather"
+  },
+  "districts": {
+    "plaza": "Bukit Bintang crossing",
+    "works": "Works gallery",
+    "journey": "MaxDonald's",
+    "library": "Library tower",
+    "awards": "Hall of fame",
+    "hobby": "Hobby store"
+  },
+  "labels": {
+    "appStore": "App Store",
+    "playStore": "Google Play",
+    "webApp": "Open web app",
+    "website": "Visit website",
+    "present": "Present"
+  },
+  "welcome": "Welcome to Studio Town",
+  "streets": {
+    "works": {
+      "name": "WORKS GALLERY",
+      "malay": "GALERI KARYA",
+      "jawi": "ݢاليري کاريا",
+      "hint": "↘ Projects"
+    },
+    "journey": {
+      "name": "MAXDONALD'S",
+      "malay": "RESTORAN MAXDONALD'S",
+      "jawi": "رستوران ماکسدونلد",
+      "hint": "↖ Career"
+    },
+    "library": {
+      "name": "LIBRARY TOWER",
+      "malay": "MENARA PERPUSTAKAAN",
+      "jawi": "منارا ڤرڤوستاکاٴن",
+      "hint": "↗ Education"
+    },
+    "awards": {
+      "name": "HALL OF FAME",
+      "malay": "DEWAN KEMASYHURAN",
+      "jawi": "ديوان کمشهورن",
+      "hint": "↙ Awards · Activities"
+    },
+    "hobby": {
+      "name": "HOBBY LANE",
+      "malay": "LORONG HOBI",
+      "jawi": "لوروڠ هوبي",
+      "hint": "→ Hobby store"
+    }
+  },
+  "menu": {
+    "title": "Paused",
+    "open": "Menu",
+    "resume": "Resume",
+    "backClassic": "Back to Classic Site",
+    "backAi": "Back to AI Site",
+    "goTo": "Go to",
+    "weather": "Change weather",
+    "time": "Time of day",
+    "rain": "Rain",
+    "progress": "Visited {n} / {total}",
+    "dialHint": "Drag the hand · 1 hour steps",
+    "camera": "Camera",
+    "first": "First person",
+    "third": "Third person",
+    "clear": "Clear",
+    "timeWeather": "Time & weather",
+    "controls": "Controls",
+    "sound": "Sound",
+    "soundOn": "On",
+    "soundOff": "Off",
+    "leave": "Leave the town",
+    "close": "Close"
+  },
+  "missions": {
+    "title": "Missions",
+    "done": "{n} / {total} done",
+    "works": "Visit the projects",
+    "hobby": "Browse the hobby store",
+    "journey": "Meet the MaxDonald's crew",
+    "awards": "Tour the hall of fame",
+    "explore": "Visit every section",
+    "weather": "Change the weather",
+    "go": "Go to {name}",
+    "library": "Study up in the library"
+  },
+  "library": {
+    "sign": "LIBRARY",
+    "sub": "PERPUSTAKAAN · 图书馆",
+    "tower": "LIBRARY"
+  },
+  "boot": {
+    "title": "MAX//CHU",
+    "sub": "NEURAL LINK · STUDIO TOWN",
+    "lines": [
+      [
+        "handshake ai-site → studio-town",
+        "OK"
+      ],
+      [
+        "decrypting city grid [KL-SECTOR 07]",
+        "OK"
+      ],
+      [
+        "powering neon signage",
+        "OK"
+      ],
+      [
+        "syncing sky clock",
+        "OK"
+      ],
+      [
+        "loading portfolio assets",
+        "WAIT"
+      ],
+      [
+        "calibrating drop",
+        "OK"
+      ]
+    ],
+    "done": "DROP ZONE LOCKED · DATARAN MAX",
+    "go": "JACKING IN",
+    "press": "Press any key or tap to boot",
+    "pressSub": "Audio link required"
+  },
+  "pointing": {
+    "kinds": {
+      "shop": "Shopfront",
+      "street": "Street sign",
+      "billboard": "Billboard"
+    },
+    "shops": {
+      "KEDAI MAKAN": "Food stall: mixed rice and home-style dishes, open all day",
+      "RESTORAN MAMAK": "Mamak restaurant: roti canai and teh tarik, open late",
+      "KEDAI RUNCIT": "Sundry shop: everyday groceries and snacks",
+      "FARMASI": "Pharmacy",
+      "KEDAI TELEFON": "Phone shop: repairs and accessories",
+      "KOPITIAM": "Old-school coffee shop: kopi O and kaya toast",
+      "KEDAI EMAS": "Goldsmith",
+      "DOBI": "Laundrette",
+      "KEDAI BUKU": "Bookshop",
+      "TUKAR WANG": "Money changer",
+      "BAKERI": "Bakery: bread and cakes",
+      "KEDAI KOMPUTER": "Computer shop: laptops and repairs",
+      "肉骨茶": "Bak kut teh: herbal pork-rib soup",
+      "SALON": "Barber: haircuts",
+      "KEDAI MAINAN": "Toy shop"
+    }
+  },
+  "gallery": {
+    "name": "WORKS GALLERY",
+    "sub": "GALERI KARYA · ALL MY WORKS",
+    "wings": {
+      "mobile": "MOBILE APPS",
+      "web": "WEB",
+      "systems": "SYSTEMS"
+    }
+  },
+  "maxdonald": {
+    "name": "MaxDonald's",
+    "tag": "FAST FOOD · OPEN 24 HOURS",
+    "eotm": "EMPLOYEE OF THE MONTH",
+    "menu": [
+      [
+        "MAX BURGER",
+        "RM 9.90"
+      ],
+      [
+        "CODE FRIES",
+        "RM 4.50"
+      ],
+      [
+        "DEBUG NUGGETS",
+        "RM 7.20"
+      ],
+      [
+        "SHIP-IT SHAKE",
+        "RM 6.00"
+      ],
+      [
+        "KOPI 404",
+        "RM 3.50"
+      ],
+      [
+        "NASI LEMAK MAX",
+        "RM 8.90"
+      ]
+    ],
+    "wall": "OUR CREW"
+  },
+  "hall": {
+    "name": "HALL OF FAME",
+    "sub": "DEWAN KEMASYHURAN · AWARDS & ACTIVITIES",
+    "awards": "AWARDS",
+    "activities": "ACTIVITIES"
+  }
+}
