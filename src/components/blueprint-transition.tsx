@@ -55,14 +55,14 @@ function sheetMarkup(variant: SheetVariant) {
  * Lay a drafting sheet over the current page. It is plain DOM on <body>, so it survives the route
  * change; <BlueprintArrival target=…/> on the destination page drafts that page and lifts it off.
  */
-export function openSheet(variant: SheetVariant, target: string, opts: { instant?: boolean } = {}) {
+export function openSheet(variant: SheetVariant, target: string, opts: { instant?: boolean; morph?: boolean } = {}) {
   const existing = document.getElementById(ID);
   // reuse a sheet already heading to the same page; replace one that is fading out or going elsewhere
   if (existing && existing.dataset.target === target && !existing.classList.contains('is-revealing')) return existing;
   existing?.remove();
   const el = document.createElement('div');
   el.id = ID;
-  el.className = `blueprint-sheet blueprint-sheet--${variant}${opts.instant ? ' is-instant' : ''}`;
+  el.className = `blueprint-sheet blueprint-sheet--${variant}${opts.instant ? ' is-instant' : ''}${opts.morph ? ' is-morph' : ''}`;
   el.dataset.target = target;
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = sheetMarkup(variant);
@@ -259,7 +259,9 @@ export function BackToClassicLink({
     onNavigate?.();
     // transition out: draft the AI page on the sheet (traced before it starts fading),
     // while the AI site fades away under the sheet, then change page
-    const sheet = openSheet('classic', '/');
+    // all three start in the same frame: the sheet fades in slowly, the AI site fades out, and the
+    // drafting lines (drawn on top) trace it, so the page looks like it turns into its blueprint
+    const sheet = openSheet('classic', '/', { morph: true });
     draft(sheet, OUT_SPREAD_MS);
     document.documentElement.classList.add(LEAVING_AI);
     setTimeout(() => router.push('/'), OUT_SPREAD_MS + 120 + DRAW_MS + 200);
