@@ -410,7 +410,13 @@ html:not(.dark) .blueprint-sheet--ai .bp-title { background-color: rgb(243 241 2
 .blueprint-sheet.is-instant .bp-bg,
 .blueprint-sheet.is-instant .bp-grid { animation: none; }
 /* AI → classic link: the AI site fades out under the sheet as it comes in */
-html.bp-leaving-ai .ai-site { opacity: 0; transition: opacity 400ms ease; }
+html.bp-leaving-ai .ai-site { opacity: 0; transition: opacity 800ms cubic-bezier(0.4, 0, 0.6, 1); }
+/* "morph" (AI → classic link): the paper fades in slowly under the lines being drawn, in step with the
+   AI site fading out, so the page seems to turn into its own blueprint instead of being covered */
+.blueprint-sheet.is-morph .bp-bg { animation: bp-in 900ms cubic-bezier(0.4, 0, 0.6, 1) both; }
+.blueprint-sheet.is-morph .bp-grid { animation: bp-in 700ms 250ms ease-out both; }
+.blueprint-sheet.is-morph .bp-frame { animation-delay: 400ms; }
+.blueprint-sheet.is-morph .bp-title { animation-delay: 650ms; }
 .bp-layer {
   position: absolute;
   inset: 0;
