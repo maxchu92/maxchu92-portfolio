@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { GameLink } from '@/components/game-transition';
 import Reveal from './reveal';
 import LocalTime from './local-time';
 import contacts from '@/data/contacts.json';
@@ -84,7 +85,9 @@ export default function Contact() {
           {c.builtWith} ·{' '}
           <Link href="/" className="underline-offset-4 hover:text-paper hover:underline">
             {c.classicSite}
-          </Link>
+          </Link>{' '}
+          ·{' '}
+          <GameLink className="underline-offset-4 hover:text-paper hover:underline">{c.game}</GameLink>
         </p>
         <a href="#top" className="hover:text-paper">
           {c.backToTop} ↑

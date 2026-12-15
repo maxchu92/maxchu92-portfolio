@@ -331,7 +331,9 @@ export function BlueprintHistory() {
       // runs before React renders the new route; the sheet goes up at once (no fade-in), because
       // the old page is about to be swapped out and would otherwise flash the new one
       if (!isAi(from) && isAi(to)) openSheet('ai', '/ai', { instant: true });
-      else if (isAi(from) && to === '/') openSheet('classic', '/', { instant: true });
+      else if ((isAi(from) || from === '/game') && to === '/') openSheet('classic', '/', { instant: true });
+      // into /game the town's own swoop-in is the in-phase; nothing to open here
+      document.documentElement.classList.remove('to-game');
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);

@@ -4,7 +4,11 @@ import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import copy from '@/data/ai-page.json';
 import { BackToClassicLink } from '@/components/blueprint-transition';
+import { GameLink } from '@/components/game-transition';
+import { Chakra_Petch } from 'next/font/google';
 import ThemeToggle from './theme-toggle';
+
+const chakra = Chakra_Petch({ subsets: ['latin'], weight: ['500', '600'], display: 'swap' });
 
 const nav = copy.nav;
 const LINKS = nav.links;
@@ -13,6 +17,27 @@ export default function SiteNav() {
   const [past, setPast] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  // the game invite waits until you've scrolled past the hero
+  const [afterHero, setAfterHero] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const hero = document.getElementById('top');
+      setAfterHero(hero ? hero.getBoundingClientRect().bottom < window.innerHeight * 0.6 : window.scrollY > window.innerHeight);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -36,7 +61,12 @@ export default function SiteNav() {
                 </a>
               </li>
             ))}
-            <li className="mt-6 text-xl text-paper/60">
+            <li className="mt-6">
+              <GameLink className="text-3xl text-flame" onNavigate={() => setOpen(false)}>
+                ▶ {nav.game}
+              </GameLink>
+            </li>
+            <li className="mt-2 text-xl text-paper/60">
               <BackToClassicLink className="font-script text-3xl" onNavigate={() => setOpen(false)} />
             </li>
           </ul>
@@ -94,6 +124,28 @@ export default function SiteNav() {
         </div>
       </nav>
     </header>
+
+      {/* floating invite to the 3D version, bottom centre: a cyberpunk HUD button */}
+      {/* on phones it sits bottom-left, clear of "Get in touch" on the right, with its caption on two lines */}
+      <div
+        inert={!afterHero}
+        className={cn(
+          'pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-start px-4 transition-[opacity,transform] duration-500 md:bottom-6 md:justify-center',
+          afterHero ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
+        )}
+      >
+        <GameLink title={nav.gameTitle} className={cn(chakra.className, 'cy-cta group', afterHero && 'pointer-events-auto')}>
+          <span aria-hidden className="cy-cta-key">▶</span>
+          <span className="cy-cta-text">
+            {nav.gameFloat.split(/(?<=\?)\s+/).map((part, i) => (
+              <span key={i} className="block md:inline">
+                {i > 0 && <span className="hidden md:inline"> </span>}
+                {part}
+              </span>
+            ))}
+          </span>
+        </GameLink>
+      </div>
     </>
   );
 }

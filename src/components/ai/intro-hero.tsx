@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { GameLink } from '@/components/game-transition';
 import LocalTime from './local-time';
 import copy from '@/data/ai-page.json';
 import RichText, { fill } from './rich-text';
@@ -275,6 +276,9 @@ export default function IntroHero({ projectCount, since, years }: { projectCount
               <p className="mt-3 text-xs text-paper/45">
                 {fill(heroCopy.footnote, { since, projects: projectCount })}
               </p>
+              <GameLink className="mt-4 inline-flex items-center gap-2 text-sm text-flame underline-offset-4 hover:underline">
+                {heroCopy.game} →
+              </GameLink>
             </div>
           </div>
         </div>

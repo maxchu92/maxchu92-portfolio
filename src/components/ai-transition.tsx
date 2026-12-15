@@ -98,7 +98,7 @@ export function AiifyButton({ className }: { className?: string }) {
         <span aria-hidden className="ai-ify-btn absolute inset-0 -z-10 rounded-full opacity-60 blur-lg transition-opacity group-hover:opacity-90" />
         <span className="flex items-center gap-2 whitespace-nowrap rounded-full bg-background px-5 py-2.5 text-sm font-medium md:px-6 md:py-3 md:text-base">
           <span aria-hidden className="ai-ify-text">✦</span>
-          <span className="ai-ify-text">AI-ified this portfolio</span>
+          <span className="ai-ify-text">Transform with AI</span>
         </span>
       </button>
       {phase !== 'idle' && <EdgeGlow on={phase !== 'mount'} duration={GROW_MS} />}
