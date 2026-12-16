@@ -1,11 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo } from 'next/font/google';
+import { archivo } from '@/fonts';
 import projects from '@/data/projects.json';
 import hobbyProjects from '@/data/hobby-projects.json';
 import copy from '@/data/game-page.json';
 import { fill } from '@/components/ai/rich-text';
-
-const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', display: 'swap' });
 
 const description = fill(copy.seo.description, { projects: projects.length + hobbyProjects.length });
 

@@ -6,14 +6,12 @@
  * CRT and the drop from the sky begins.
  */
 import { useEffect, useState } from 'react';
-import { Chakra_Petch, Share_Tech_Mono } from 'next/font/google';
+import { chakraPetch as chakra, shareTechMono as mono } from '@/fonts';
 import { dismissCrashScreen } from '@/components/game-transition';
 import { audioRunning, prefetchAudio, sfx, unlockAudio } from '@/lib/sfx';
 import copy from '@/data/game-page.json';
 import { boot } from './boot';
 
-const chakra = Chakra_Petch({ subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
-const mono = Share_Tech_Mono({ subsets: ['latin'], weight: ['400'], display: 'swap' });
 
 const B = copy.boot;
 const DOTS = 40;

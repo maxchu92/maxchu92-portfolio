@@ -5,7 +5,7 @@ import { Canvas } from '@react-three/fiber';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 import { Menu } from 'lucide-react';
-import { Chakra_Petch } from 'next/font/google';
+import { chakraPetch as hudFont } from '@/fonts';
 import copy from '@/data/game-page.json';
 import { openSheet, SHEET_MS } from '@/components/blueprint-transition';
 import Scene from './scene';
@@ -22,7 +22,6 @@ import { BigMap, Clock, InfoPanel, Joystick, Legends, Minimap, Missions, PauseMe
 import { sfx, startWorldSound, stopWorldSound, unlockAudio } from '@/lib/sfx';
 
 // the HUD's typeface (the signs in the 3D town are drawn with the page font passed in as `font`)
-const hudFont = Chakra_Petch({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--font-hud' });
 const H = copy.hud;
 const WEATHER_KEY = 'game-weather';
 

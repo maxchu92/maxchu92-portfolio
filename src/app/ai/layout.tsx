@@ -1,23 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo, Dancing_Script } from 'next/font/google';
+import { archivo, dancingScript as script } from '@/fonts';
 import { AiArrivalGlow } from '@/components/ai-transition';
 import { BlueprintArrival } from '@/components/blueprint-transition';
 import { fill } from '@/components/ai/rich-text';
 import copy from '@/data/ai-page.json';
-
-const archivo = Archivo({
-  subsets: ['latin'],
-  variable: '--font-archivo',
-  display: 'swap',
-});
-
-// calligraphy font for the "Back to Classic Site" link
-const script = Dancing_Script({
-  subsets: ['latin'],
-  weight: ['600'],
-  variable: '--font-script',
-  display: 'swap',
-});
 
 const title = copy.seo.title;
 const description = fill(copy.seo.description, { years: new Date().getFullYear() - copy.since });

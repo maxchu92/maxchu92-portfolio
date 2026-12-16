@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Share_Tech_Mono } from 'next/font/google';
+import { shareTechMono as tech } from '@/fonts';
 import copy from '@/data/ai-page.json';
 
 /*
@@ -20,8 +20,6 @@ import copy from '@/data/ai-page.json';
  */
 
 // technical-drawing lettering for the title block
-const tech = Share_Tech_Mono({ subsets: ['latin'], weight: ['400'], display: 'swap' });
-
 const ID = 'blueprint-sheet';
 export const SHEET_MS = 650; // sheet (and the fading page under it) fully in, then navigate
 const LEAVING_AI = 'bp-leaving-ai'; // on <html> while the AI site fades out under the sheet

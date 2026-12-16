@@ -1,15 +1,11 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Poppins } from 'next/font/google';
+import { poppins } from '@/fonts';
 import { Analytics } from '@vercel/analytics/react';
 import MultiProvider from '@/components/multi-provider';
 import { BlueprintHistory } from '@/components/blueprint-transition';
 //import profile from '@/data/profile.json';
 
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://maxchu92-portfolio.vercel.app'),
