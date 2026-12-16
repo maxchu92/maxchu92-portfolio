@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Award, BookOpen, Check, CloudRain, Eye, Flag, Gamepad2, Moon, Navigation, PersonStanding, Signpost, Store, Sun, Ticket, Tv, Volume2, VolumeX, ImageIcon } from 'lucide-react';
+import { Award, BookOpen, Check, ExternalLink, CloudRain, Eye, Flag, Gamepad2, Moon, Navigation, PersonStanding, Signpost, Store, Sun, Ticket, Tv, Volume2, VolumeX, ImageIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { fill } from '@/components/ai/rich-text';
 import copy from '@/data/game-page.json';
 import { game } from './state';
 import { BOUNDS, DISTRICTS, ITEMS, type DistrictId, type Info } from './world-data';
-import { OPEN } from './city-data';
+import { CORNERS, ROADS, cornerPoint, edgePoint, roadPoint, siteCorners, type Site } from './layout';
 import { NEON, CLEAR_KEYS, type Weather } from './palette';
 import { env } from './env';
 import { isMuted, onMuted, setMuted } from '@/lib/sfx';
@@ -99,6 +99,24 @@ const sx = (x: number, k = 1) => ((x - BOUNDS.minX) / (BOUNDS.maxX - BOUNDS.minX
 const sz = (z: number, k = 1) => ((z - BOUNDS.minZ) / (BOUNDS.maxZ - BOUNDS.minZ)) * MAP * MAP_RATIO * k;
 
 /** the town drawn as a cyan street map with the areas outlined, the stands as dots and you as an arrow */
+/** a polygon's points attribute from world points */
+const poly = (pts: [number, number][], k: number) => pts.map(([x, z]) => `${sx(x, k).toFixed(1)},${sz(z, k).toFixed(1)}`).join(' ');
+/** the junction box: where the four kerb corners are */
+const junction = CORNERS.map((c) => cornerPoint(c, 'carriage'));
+
+/** N/E/S/W round the edge of a map, north up */
+function Compass({ big }: { big?: boolean }) {
+  const cls = cn('cy-mono pointer-events-none absolute font-semibold leading-none', big ? 'text-xs' : 'text-[0.55rem] md:text-[0.65rem]');
+  return (
+    <>
+      <span className={cn(cls, 'left-1/2 top-0.5 -translate-x-1/2 text-[#ff5a54]')}>▲ N</span>
+      <span className={cn(cls, 'bottom-0.5 left-1/2 -translate-x-1/2 text-[#d8fbff]/80')}>S</span>
+      <span className={cn(cls, 'left-1 top-1/2 -translate-y-1/2 text-[#d8fbff]/80')}>W</span>
+      <span className={cn(cls, 'right-1 top-1/2 -translate-y-1/2 text-[#d8fbff]/80')}>E</span>
+    </>
+  );
+}
+
 function MapSvg({
   k = 1,
   onPick,
@@ -145,16 +163,23 @@ function MapSvg({
         </pattern>
       </defs>
       <rect width={W} height={Hh} fill={`url(#grid${k})`} />
-      {OPEN.map((r, i) => (
-        <rect key={i} x={sx(r.x0, k)} y={sz(r.z0, k)} width={sx(r.x1, k) - sx(r.x0, k)} height={sz(r.z1, k) - sz(r.z0, k)} fill="rgb(94 246 255 / 0.16)" stroke="rgb(94 246 255 / 0.55)" strokeWidth={k > 1 ? 1.2 : 0.6} />
+      {/* the corner blocks, then the two streets over them */}
+      {CORNERS.map((c) => (
+        <polygon key={c.id} points={poly([cornerPoint(c, 'street'), edgePoint(c, 'a1', 'street', 120), edgePoint(c, 'a2', 'street', 120)], k)} fill="rgb(94 246 255 / 0.05)" />
+      ))}
+      {ROADS.map((r) => (
+        <polygon
+          key={r.id}
+          points={poly([roadPoint(r, r.length, -r.street), roadPoint(r, r.length, r.street), roadPoint(r, -r.length, r.street), roadPoint(r, -r.length, -r.street)], k)}
+          fill="rgb(94 246 255 / 0.16)"
+          stroke="rgb(94 246 255 / 0.55)"
+          strokeWidth={k > 1 ? 1.2 : 0.6}
+        />
       ))}
       {DISTRICTS.map((d) => (
         <g key={d.id} className={onPick ? 'cursor-pointer' : undefined} onClick={onPick ? () => onPick(d.id) : undefined}>
-          <rect
-            x={sx(d.x - d.w / 2, k)}
-            y={sz(d.z - d.d / 2, k)}
-            width={sx(d.x + d.w / 2, k) - sx(d.x - d.w / 2, k)}
-            height={sz(d.z + d.d / 2, k) - sz(d.z - d.d / 2, k)}
+          <polygon
+            points={poly(d.id === 'plaza' ? junction : siteCorners(d.id as Site), k)}
             fill={onPick ? 'rgb(0 0 0 / 0.001)' : 'transparent'}
             stroke={NEON[d.id]}
             strokeOpacity={0.75}
@@ -218,7 +243,10 @@ const NAV_ZOOM = 3.2;
 export function Minimap({ onOpen }: { onOpen: () => void }) {
   return (
     <button type="button" onClick={onOpen} aria-label={H.map} title={H.map} className="cy-panel pointer-events-auto block p-1.5 transition-[filter] hover:brightness-125 md:p-2">
-      <MapSvg k={NAV_ZOOM} follow={150} className="h-[104px] w-[104px] md:h-[150px] md:w-[150px]" />
+      <span className="relative block">
+        <MapSvg k={NAV_ZOOM} follow={150} className="h-[104px] w-[104px] md:h-[150px] md:w-[150px]" />
+        <Compass />
+      </span>
     </button>
   );
 }
@@ -295,6 +323,7 @@ export function BigMap({ onClose, onTravel, touch }: { onClose: () => void; onTr
           </button>
         </div>
         <div className="relative" onClick={() => setPick(null)}>
+          <Compass big />
           <MapSvg
             k={k}
             picked={pick}
@@ -385,27 +414,56 @@ export function Joystick() {
 
 const ICONS = { kiosk: Eye, frame: ImageIcon, eotm: Flag, bench: Gamepad2, milestone: Flag, podium: Award, board: Ticket, book: BookOpen } as const;
 
-/** just right of the aiming dot: a cyan key cap, then the action in red, cyberpunk-HUD style */
-export function Prompt({ it, touch, onView }: { it: Info | null; touch: boolean; onView: () => void }) {
-  if (!it) return null;
+export type Action = { id: string; label: string; link?: boolean };
+
+/** what you can do with a stand: view it, then open each of its links */
+export function actionsFor(it: Info | null): Action[] {
+  if (!it) return [];
+  return [{ id: 'view', label: H.actions[it.kind] }, ...(it.links ?? []).map((l, i) => ({ id: `link-${i}`, label: l.label, link: true }))];
+}
+
+/**
+ * Just right of the aiming dot, like an action-RPG interact menu: the object's name, then its actions.
+ * F does the highlighted one; with more than one, the scroll wheel moves the highlight, or hold Alt and click.
+ */
+export function Prompt({ it, actions, selected, touch, onPick }: { it: Info | null; actions: Action[]; selected: number; touch: boolean; onPick: (i: number) => void }) {
+  if (!it || !actions.length) return null;
   const Icon = ICONS[it.kind] ?? BookOpen;
   return (
-    <button
-      key={it.id}
-      type="button"
-      onClick={onView}
-      aria-label={`${H.actions[it.kind]}: ${it.title}`}
-      className="pointer-events-auto absolute left-1/2 top-1/2 ml-6 flex -translate-y-1/2 items-center gap-2.5 animate-in fade-in slide-in-from-left-2 duration-200"
-    >
-      <span className="cy-key">{touch ? <Icon className="h-4 w-4" /> : 'F'}</span>
-      <span className="flex flex-col items-start leading-tight">
-        <span className="cy-red flex items-center gap-1.5 text-lg font-medium tracking-wide">
-          {!touch && <Icon aria-hidden className="h-4 w-4" strokeWidth={2.25} />}
-          {H.actions[it.kind]}
-        </span>
-        <span className="cy-mono max-w-[16rem] truncate text-[0.65rem] uppercase tracking-[0.18em] text-[#d8fbff]/70">{it.title}</span>
-      </span>
-    </button>
+    <div key={it.id} className="absolute left-1/2 top-1/2 ml-6 flex -translate-y-1/2 flex-col items-start gap-1 animate-in fade-in slide-in-from-left-2 duration-200">
+      <span className="cy-mono max-w-[16rem] truncate pl-11 text-[0.65rem] uppercase tracking-[0.18em] text-[#d8fbff]/70 [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">{it.title}</span>
+      <ul className="flex flex-col gap-1" role="menu">
+        {actions.map((a, i) => {
+          const on = i === selected;
+          const ActionIcon = a.link ? ExternalLink : Icon;
+          return (
+            <li key={a.id}>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => onPick(i)}
+                aria-label={`${a.label}: ${it.title}`}
+                className={cn('pointer-events-auto flex items-center gap-2.5 transition-opacity', on ? 'opacity-100' : 'opacity-55 hover:opacity-90')}
+              >
+                <span className={cn('cy-key', !on && 'invisible')}>{touch ? <ActionIcon className="h-4 w-4" /> : 'F'}</span>
+                <span
+                  className={cn(
+                    'flex items-center gap-1.5 py-0.5 pl-2 pr-3 font-medium tracking-wide [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)]',
+                    on ? 'cy-red bg-[#2a0808]/70 text-lg shadow-[0_0_14px_rgba(255,90,84,0.25)]' : 'bg-[#04101a]/60 text-base text-[#d8fbff]'
+                  )}
+                >
+                  {!touch && <ActionIcon aria-hidden className="h-4 w-4" strokeWidth={2.25} />}
+                  {a.label}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {actions.length > 1 && !touch && (
+        <span className="cy-mono pl-11 text-[0.6rem] uppercase tracking-[0.2em] text-[#d8fbff]/55 [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">{H.actionHint}</span>
+      )}
+    </div>
   );
 }
 
@@ -443,7 +501,7 @@ export function PointTip({ p }: { p: import('./pointer').Pointing | null }) {
 export type MissionState = { areas: number; weather: boolean; visited: number };
 
 /** like a quest tracker: the mission set in red, the current objective in yellow with a "!" badge */
-export function Missions({ state, collapsed, onToggle }: { state: MissionState; collapsed: boolean; onToggle: () => void }) {
+export function Missions({ state }: { state: MissionState }) {
   void state.visited; // re-render when progress changes
   void state.areas;
   const per = (id: DistrictId) => {
@@ -463,10 +521,10 @@ export function Missions({ state, collapsed, onToggle }: { state: MissionState; 
   const shadow = '[text-shadow:0_1px_3px_rgba(0,0,0,0.9)]';
   return (
     <div className={cn('pointer-events-auto w-full', shadow)}>
-      <button type="button" onClick={onToggle} aria-expanded={!collapsed} className="flex w-full items-center justify-between gap-3 text-left">
+      <div className="flex w-full items-center justify-between gap-3 text-left">
         <span className="cy-red text-sm font-semibold uppercase tracking-[0.12em]">{Q.title}</span>
         <span className="cy-mono text-[0.65rem] tabular-nums text-[#ff5a54]/80">{fill(Q.done, { n: done, total: list.length })}</span>
-      </button>
+      </div>
       {next && (
         <p className="mt-1 flex items-start gap-2 text-sm leading-snug text-[#f3e600]">
           <span aria-hidden className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-[3px] bg-[#f3e600] text-[0.6rem] font-black text-[#0b0f14] shadow-[0_0_8px_rgba(243,230,0,0.5)]">!</span>
@@ -477,8 +535,9 @@ export function Missions({ state, collapsed, onToggle }: { state: MissionState; 
           </span>
         </p>
       )}
-      {!collapsed && (
-        <ul className="mt-2 flex flex-col gap-0.5 border-l border-[#ff5a54]/40 pl-2.5">
+      {(
+        // always open; on a short window it stops above the bottom of the screen and scrolls (hold Alt to use the mouse)
+        <ul className="cy-scroll mt-2 flex max-h-[max(4.5rem,calc(100dvh-24rem))] flex-col gap-0.5 overflow-y-auto overscroll-contain border-l border-[#ff5a54]/40 pl-2.5 pr-1">
           {list.map((m) => {
             const ok = m.n >= m.total;
             return (

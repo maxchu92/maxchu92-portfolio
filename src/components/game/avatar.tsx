@@ -164,7 +164,7 @@ export default function Avatar() {
       tr.phase === 'hold' || (tr.phase === 'out' && tr.t > TRAVEL_OUT * 0.55) || (tr.phase === 'in' && tr.t < TRAVEL_IN * 0.6);
     const flick = (tr.phase === 'out' && tr.t > TRAVEL_OUT * 0.3) || (tr.phase === 'in' && tr.t < TRAVEL_IN * 0.85);
     rig.root.visible = third && !gone && !(flick && Math.random() < 0.35);
-    rig.root.position.set(pl.x, pl.y, pl.z);
+    rig.root.position.set(pl.x, pl.ground + pl.y, pl.z);
     rig.root.rotation.y = pl.face;
 
     // limbs: swing with the stride, harder when running; tuck up in the air; breathe when idle

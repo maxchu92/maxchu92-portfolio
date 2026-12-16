@@ -14,7 +14,7 @@ import { useFrame } from '@react-three/fiber';
 import copy from '@/data/game-page.json';
 import { Boxes } from './city';
 import type { Box } from './city-data';
-import { MAXD_COLLIDERS } from './city-data';
+import { MAXD_TABLES } from './city-data';
 import { env, onEnv } from './env';
 import { useGlowMaterial } from './glow';
 import { MAXD as M } from './layout';
@@ -183,13 +183,13 @@ export default function MaxDonald({ font }: { font: string }) {
   const tops = useMemo<Box[]>(
     () => [
       { x: (M.x0 + 4 + M.x1 - 1) / 2, y: 1.13, z: M.z0 + 2.85, rot: 0, sx: M.x1 - 1 - (M.x0 + 4) + 0.1, sy: 0.06, sz: 0.8 },
-      ...MAXD_COLLIDERS.map((t) => ({ x: t.x, y: 0.76, z: t.z, rot: 0, sx: 1.4, sy: 0.06, sz: 0.9 })),
+      ...MAXD_TABLES.map((t) => ({ x: t.x, y: 0.76, z: t.z, rot: 0, sx: 1.4, sy: 0.06, sz: 0.9 })),
     ],
     []
   );
-  const legs = useMemo<Box[]>(() => MAXD_COLLIDERS.map((t) => ({ x: t.x, y: 0.38, z: t.z, rot: 0, sx: 0.12, sy: 0.76, sz: 0.12 })), []);
+  const legs = useMemo<Box[]>(() => MAXD_TABLES.map((t) => ({ x: t.x, y: 0.38, z: t.z, rot: 0, sx: 0.12, sy: 0.76, sz: 0.12 })), []);
   const seats = useMemo<Box[]>(
-    () => MAXD_COLLIDERS.flatMap((t) => [-0.95, 0.95].map((dz) => ({ x: t.x, y: 0.45, z: t.z + dz, rot: 0, sx: 1.5, sy: 0.12, sz: 0.5 }))),
+    () => MAXD_TABLES.flatMap((t) => [-0.95, 0.95].map((dz) => ({ x: t.x, y: 0.45, z: t.z + dz, rot: 0, sx: 1.5, sy: 0.12, sz: 0.5 }))),
     []
   );
   const fryer = useGlowMaterial('#ff8a2e', 0.5);

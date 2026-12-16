@@ -36,6 +36,8 @@
     "jump": "Jump",
     "map": "Map",
     "mapHint": "Click a travel point to fast travel",
+    "actionHint": "Scroll to choose · hold ALT to click",
+    "lookHint": "Click to look around",
     "legends": [
       {
         "key": "WASD",
@@ -48,6 +50,10 @@
       {
         "key": "SPACE",
         "label": "Jump"
+      },
+      {
+        "key": "ALT",
+        "label": "Hold for cursor"
       },
       {
         "key": "F",

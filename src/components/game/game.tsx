@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
@@ -18,7 +18,7 @@ import LandingOverlay from './landing-overlay';
 import TravelClock, { startTravel } from './travel-overlay';
 import { boot } from './boot';
 import type { Pointing } from './pointer';
-import { BigMap, Clock, InfoPanel, Joystick, Legends, Minimap, Missions, PauseMenu, PointTip, Prompt, TimePopup } from './hud';
+import { actionsFor, BigMap, Clock, InfoPanel, Joystick, Legends, Minimap, Missions, PauseMenu, PointTip, Prompt, TimePopup } from './hud';
 import { sfx, startWorldSound, stopWorldSound, unlockAudio } from '@/lib/sfx';
 
 // the HUD's typeface (the signs in the 3D town are drawn with the page font passed in as `font`)
@@ -37,10 +37,26 @@ export default function Game({ font }: { font: string }) {
   const [visited, setVisited] = useState(0);
   const [areas, setAreas] = useState(0);
   const [weatherDone, setWeatherDone] = useState(false);
-  const [missionsCollapsed, setMissionsCollapsed] = useState(false);
   const [weather, setWeather] = useState<Weather | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  // the interact menu: the stand's actions and which one F does
+  const actions = useMemo(() => actionsFor(nearby), [nearby]);
+  const [actionIdx, setActionIdx] = useState(0);
+  useEffect(() => setActionIdx(0), [nearby]);
+  const actionsRef = useRef(actions);
+  actionsRef.current = actions;
+  const actionIdxRef = useRef(actionIdx);
+  actionIdxRef.current = actionIdx;
+  // mouse look: the pointer is locked to the view while you play, like a game; hold Alt to get the cursor back
+  const lockEl = useRef<HTMLDivElement>(null);
+  const [locked, setLocked] = useState(false);
+  const [alt, setAlt] = useState(false);
+  // the browser wouldn't lock the pointer when asked after a click: stop showing the hint (drag still looks)
+  const [lockRefused, setLockRefused] = useState(false);
+  const altRef = useRef(false);
+  const releasing = useRef(false);
+  const autoPaused = useRef(0);
   const envReady = useRef(false);
 
   const [bigMap, setBigMap] = useState(false);
@@ -205,6 +221,22 @@ export default function Game({ font }: { font: string }) {
     [arrive]
   );
 
+  /** do one of the interact menu's actions on the stand you're at */
+  const act = useCallback(
+    (i: number) => {
+      const it = game.nearby;
+      const a = actionsRef.current[i];
+      if (!it || !a) return;
+      if (a.id === 'view') return view(it);
+      const link = it.links?.[Number(a.id.slice(5))];
+      if (link) {
+        sfx.click();
+        window.open(link.url, '_blank', 'noopener,noreferrer');
+      }
+    },
+    [view]
+  );
+
   /** close the panel and fly back to where you were standing */
   const close = useCallback(() => {
     if (game.focus) sfx.close();
@@ -237,7 +269,6 @@ export default function Game({ font }: { font: string }) {
     });
     setAreas(game.areas.size);
     setWeatherDone(game.weatherChanged);
-    setMissionsCollapsed(true);
     game.onArea = () => setAreas(game.areas.size);
     const coarse = window.matchMedia('(pointer: coarse)').matches;
     setTouch(coarse);
@@ -279,7 +310,15 @@ export default function Game({ font }: { font: string }) {
     const MIN = 1.6;
     const MAX = 6;
     const wheel = (e: WheelEvent) => {
-      if (!(e.target instanceof HTMLCanvasElement) || game.paused || game.focus || game.mode !== 'play') return;
+      const onView = e.target instanceof HTMLCanvasElement || document.pointerLockElement === lockEl.current;
+      if (!onView || game.paused || game.focus || game.mode !== 'play') return;
+      // with a choice of actions, the wheel moves the highlight instead of zooming
+      const n = actionsRef.current.length;
+      if (n > 1 && e.deltaY) {
+        setActionIdx((i) => (i + (e.deltaY > 0 ? 1 : -1) + n) % n);
+        sfx.hover();
+        return;
+      }
       const step = Math.sign(e.deltaY) * Math.min(1, Math.abs(e.deltaY) / 100) * 0.6;
       if (!step) return;
       if (game.view === 'first') {
@@ -302,6 +341,7 @@ export default function Game({ font }: { font: string }) {
     const down = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return;
       if (e.code === 'Escape') {
+        if (performance.now() - autoPaused.current < 400) return;
         // Esc backs out one step: the details panel first, then toggles the menu
         if (game.focus) close();
         else if (bigMapRef.current) setBigMap(false);
@@ -321,7 +361,7 @@ export default function Game({ font }: { font: string }) {
       }
       if ((e.code === 'KeyF' || e.code === 'KeyE' || e.code === 'Enter') && !e.repeat) {
         if (game.focus) close();
-        else if (game.nearby) view(game.nearby);
+        else if (game.nearby) act(actionIdxRef.current);
         return;
       }
       if (/^(Arrow|Key[WASD]|Shift|Space)/.test(e.code)) {
@@ -339,7 +379,7 @@ export default function Game({ font }: { font: string }) {
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', blur);
     };
-  }, [view, close, changeView]);
+  }, [act, close, changeView]);
 
   useEffect(() => {
     game.paused = paused;
@@ -391,15 +431,102 @@ export default function Game({ font }: { font: string }) {
     [router]
   );
 
-  // drag to look around
+  // the view may hold the pointer while you're playing with nothing open over it
+  const canLock = ready && !touch && !paused && !open && !bigMap && !timeOpen && !alt;
+  const canLockRef = useRef(canLock);
+  canLockRef.current = canLock;
+  const lock = useCallback(() => {
+    const el = lockEl.current;
+    if (!el || document.pointerLockElement === el || !canLockRef.current) return;
+    try {
+      // a promise in newer browsers; it is refused without a recent click or key press, and that's fine
+      const p = el.requestPointerLock() as unknown as Promise<void> | undefined;
+      p?.catch?.(() => {});
+    } catch {
+      /* not allowed right now: the "click to look around" hint shows */
+    }
+  }, []);
+  const unlock = useCallback(() => {
+    if (!document.pointerLockElement) return;
+    releasing.current = true;
+    document.exitPointerLock();
+  }, []);
+  // let go of the pointer when a menu, map or panel opens; take it back when they close (if the browser lets us)
+  useEffect(() => {
+    if (canLock) lock();
+    else unlock();
+  }, [canLock, lock, unlock]);
+  useEffect(() => {
+    const change = () => {
+      const on = document.pointerLockElement === lockEl.current;
+      setLocked(on);
+      if (on) return;
+      // the browser let go of it by itself: that was Esc, so open the menu like a game does
+      if (!releasing.current && !altRef.current && canLockRef.current) {
+        autoPaused.current = performance.now();
+        setPaused(true);
+      }
+      releasing.current = false;
+    };
+    const move = (e: MouseEvent) => {
+      if (document.pointerLockElement !== lockEl.current || game.focus || game.paused) return;
+      game.cam.yaw -= e.movementX * 0.0024;
+      game.cam.pitch = Math.min(1.2, Math.max(-1.0, game.cam.pitch + e.movementY * 0.002));
+    };
+    // hold Alt for the cursor (to click the HUD, the action menu, the missions list); let go to look again
+    const altDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Alt') return;
+      e.preventDefault();
+      if (altRef.current) return;
+      altRef.current = true;
+      setAlt(true);
+    };
+    const altUp = (e: KeyboardEvent) => {
+      if (e.key !== 'Alt') return;
+      e.preventDefault();
+      altRef.current = false;
+      setAlt(false);
+    };
+    const blur = () => {
+      altRef.current = false;
+      setAlt(false);
+    };
+    document.addEventListener('pointerlockchange', change);
+    document.addEventListener('mousemove', move);
+    window.addEventListener('keydown', altDown, true);
+    window.addEventListener('keyup', altUp, true);
+    window.addEventListener('blur', blur);
+    return () => {
+      document.removeEventListener('pointerlockchange', change);
+      document.removeEventListener('mousemove', move);
+      window.removeEventListener('keydown', altDown, true);
+      window.removeEventListener('keyup', altUp, true);
+      window.removeEventListener('blur', blur);
+      if (document.pointerLockElement) document.exitPointerLock();
+    };
+  }, []);
+
+  // mouse: click the view to lock the pointer to it (or drag, if it can't be locked); touch and pen: drag to look around
   const onPointerDown = (e: React.PointerEvent) => {
     if (game.focus || game.paused) return;
+    if (e.pointerType === 'mouse' && !touch) {
+      if (document.pointerLockElement) return;
+      if (!altRef.current) {
+        lock();
+        setTimeout(() => !document.pointerLockElement && setLockRefused(true), 700);
+      }
+      // where the browser won't lock the pointer (some embedded browsers), dragging still looks around
+    }
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    try {
+      (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      /* the pointer is being locked: no capture needed */
+    }
   };
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current;
-    if (!d || d.id !== e.pointerId) return;
+    if (!d || d.id !== e.pointerId || document.pointerLockElement) return;
     game.cam.yaw -= (e.clientX - d.x) * 0.005;
     game.cam.pitch = Math.min(1.2, Math.max(-1.0, game.cam.pitch + (e.clientY - d.y) * 0.004));
     d.x = e.clientX;
@@ -410,6 +537,7 @@ export default function Game({ font }: { font: string }) {
   return (
     <div className={`${hudFont.className} ${hudFont.variable} fixed inset-0 select-none overflow-hidden bg-ink`}>
       <div
+        ref={lockEl}
         className="absolute inset-0 touch-none"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -454,11 +582,7 @@ export default function Game({ font }: { font: string }) {
                 <Minimap onOpen={() => setBigMap(true)} />
                 <Clock onClick={() => setTimeOpen((o) => !o)} />
               </div>
-              <Missions
-                state={{ areas, weather: weatherDone, visited }}
-                collapsed={missionsCollapsed}
-                onToggle={() => setMissionsCollapsed((c) => !c)}
-              />
+              <Missions state={{ areas, weather: weatherDone, visited }} />
             </div>
             {touch && (
               <button
@@ -484,7 +608,12 @@ export default function Game({ font }: { font: string }) {
               (nearby ? 'h-3 w-3 border-2 border-[#ff5a54] bg-transparent' : 'h-1.5 w-1.5 bg-[#5ef6ff]')
             }
           />
-          <Prompt it={nearby} touch={touch} onView={() => nearby && view(nearby)} />
+          <Prompt it={nearby} actions={actions} selected={actionIdx} touch={touch} onPick={act} />
+          {canLock && !locked && !lockRefused && game.mode !== 'intro' && (
+            <p className="cy-mono pointer-events-none absolute inset-x-0 top-[58%] text-center text-xs uppercase tracking-[0.3em] text-[#d8fbff]/70 [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
+              {H.lookHint}
+            </p>
+          )}
           {!nearby && !bigMap && <PointTip p={pointing} />}
         </>
       )}
