@@ -7,7 +7,7 @@ import copy from '@/data/game-page.json';
 import { game } from './state';
 import { env, onEnv } from './env';
 import { useGlowMaterial } from './glow';
-import { LIBRARY_AT, LIBRARY_BASE } from './layout';
+import { LIBRARY_BASE } from './layout';
 import LibraryTower from './library-tower';
 import { Boxes } from './city';
 import type { Box } from './city-data';
@@ -20,7 +20,7 @@ import { neonTexture } from './textures';
  * Warm amber strips under the gallery edge, like the references.
  */
 
-// laid out in its own coordinates; the whole model is moved into place by LIBRARY_AT
+// laid out in its own coordinates; the scene places the whole model on its corner (FRAMES.library)
 const L = LIBRARY_BASE;
 const W = L.x1 - L.x0;
 const D = L.z1 - L.z0;
@@ -659,7 +659,7 @@ export default function Library({ font }: { font: string }) {
     g.visible = s > 0.001;
   });
   return (
-    <group ref={ref} position={[LIBRARY_AT.dx, 0, LIBRARY_AT.dz]}>
+    <group ref={ref}>
       <LibraryTower font={font} />
       <Shell font={font} />
       <Shelves />

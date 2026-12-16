@@ -6,17 +6,18 @@
  */
 import * as THREE from 'three';
 import { INTERIORS } from './city-data';
+import { glslLocal } from './layout';
 
 /*
  * There are no shadow maps, so the sun/moon (a directional light) would shine straight through the walls of
  * the library and the hobby store and light their floors. Surfaces that face into one of these interiors
  * get no sun/moon; their own lamps (point lights) and the sky's soft ambient still light them.
  */
-const INDOORS = INTERIORS.map((b) => [b.x0, b.z0, b.x1, b.z1, b.h] as const);
 const SUN_MASK_GLSL = `
   float pxSunMask(vec3 p, vec3 n){
     vec3 q = p + n * 0.2;
-    ${INDOORS.map(([x0, z0, x1, z1, h]) => `if (q.x > ${x0.toFixed(2)} && q.x < ${x1.toFixed(2)} && q.z > ${z0.toFixed(2)} && q.z < ${z1.toFixed(2)} && q.y < ${h.toFixed(2)}) return 0.0;`).join('\n    ')}
+    vec2 l;
+    ${INTERIORS.map((b) => `l = ${glslLocal(b.f, 'q')}; if (l.x > ${b.x0.toFixed(2)} && l.x < ${b.x1.toFixed(2)} && l.y > ${b.z0.toFixed(2)} && l.y < ${b.z1.toFixed(2)} && q.y < ${b.h.toFixed(2)}) return 0.0;`).join('\n    ')}
     return 1.0;
   }
 `;
@@ -24,6 +25,13 @@ const LIGHTS_MASKED = THREE.ShaderChunk.lights_fragment_begin.replace(
   'getDirectionalLightInfo( directionalLight, directLight );',
   'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= pxSunMask( vPxPos, normalize( vPxN ) );'
 );
+
+/**
+ * The art direction is smooth, stylised low-poly (clean colours, bevelled shapes), not blown-up pixels, so
+ * the texel grain is off. The shader still runs for its other job: keeping the sun and moon out of the
+ * buildings. Set to 1 to bring the pixel-art grain back.
+ */
+const GRAIN = 0;
 
 export type PixelKind = 'stone' | 'asphalt' | 'brick' | 'wood' | 'metal' | 'fabric' | 'tile';
 
@@ -97,7 +105,7 @@ export function pixelate(m: THREE.Material, kind: PixelKind, texel = 0.125, amou
   const mat = m as THREE.MeshStandardMaterial;
   if (mat.userData.pixelDone) return;
   mat.userData.pixelDone = true;
-  if (mat.map) {
+  if (mat.map && GRAIN > 0) {
     mat.map.magFilter = THREE.NearestFilter;
     mat.map.needsUpdate = true;
   }
@@ -127,11 +135,13 @@ export function pixelate(m: THREE.Material, kind: PixelKind, texel = 0.125, amou
       .replace('#include <lights_fragment_begin>', LIGHTS_MASKED)
       .replace(
         '#include <color_fragment>',
-        `#include <color_fragment>
-        diffuseColor.rgb *= pxSurface(vPxPos, vPxN, ${texel.toFixed(4)}, ${KINDS[kind].toFixed(1)}, ${amount.toFixed(3)});`
+        GRAIN > 0
+          ? `#include <color_fragment>
+        diffuseColor.rgb *= pxSurface(vPxPos, vPxN, ${texel.toFixed(4)}, ${KINDS[kind].toFixed(1)}, ${(amount * GRAIN).toFixed(3)});`
+          : '#include <color_fragment>'
       );
   };
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : ''}|px2-${kind}-${texel}-${amount}`;
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : ''}|px2-${kind}-${texel}-${amount}-${GRAIN}`;
   mat.needsUpdate = true;
 }
 

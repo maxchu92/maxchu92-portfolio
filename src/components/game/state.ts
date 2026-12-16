@@ -14,7 +14,8 @@ const WEATHER_KEY = 'game-weather-changed';
 
 export const game = {
   /** y is the height of a jump above the ground, vy its vertical speed */
-  player: { x: 1.2, z: 13.5, y: 0, vy: 0, heading: Math.PI, moving: false, running: false, face: 0 },
+  /** y: height of a jump above the ground; ground: the ground's own height under you (kerbs, ramps) */
+  player: { x: 1.2, z: 13.5, y: 0, ground: 0, vy: 0, heading: Math.PI, moving: false, running: false, face: 0 },
   /** set by the touch jump button, consumed by the next frame */
   jump: false,
   /** first-person look: yaw turns (0 = north), pitch tilts the view (positive = looking down) */
@@ -61,6 +62,7 @@ export function resetGame(skipIntro: boolean) {
   game.player.heading = LANDING.yaw + Math.PI;
   game.player.face = 0;
   game.player.y = 0;
+  game.player.ground = 0;
   game.player.vy = 0;
   game.jump = false;
   game.cam.yaw = LANDING.yaw;

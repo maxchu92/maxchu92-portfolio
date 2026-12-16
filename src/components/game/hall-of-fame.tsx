@@ -15,7 +15,7 @@ import { Boxes } from './city';
 import type { Box } from './city-data';
 import { env, onEnv } from './env';
 import { useGlowMaterial } from './glow';
-import { HALL as Hl } from './layout';
+import { FRAMES, HALL as Hl, toLocal } from './layout';
 import { game } from './state';
 import { labelTexture } from './textures';
 import { ITEMS } from './world-data';
@@ -80,7 +80,11 @@ export default function HallOfFame({ font }: { font: string }) {
     []
   );
   // round spotlights in the ceiling over each award, and the beams they throw
-  const podiums = useMemo(() => ITEMS.filter((i) => i.kind === 'podium'), []);
+  // the award podiums, back in the hall's own coordinates
+  const podiums = useMemo(() => ITEMS.filter((i) => i.kind === 'podium').map((i) => {
+    const [x, z] = toLocal(FRAMES.awards, i.x, i.z);
+    return { ...i, x, z };
+  }), []);
   const spot = useGlowMaterial('#fff4d6', 1);
   const spots = useMemo<Box[]>(() => podiums.map((p) => ({ x: p.x, y: Hl.h - 0.04, z: p.z, rot: 0, sx: 0.7, sy: 0.04, sz: 0.7 })), [podiums]);
   const beam = useMemo(() => new THREE.MeshBasicMaterial({ color: '#fff1c8', transparent: true, opacity: 0.07, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }), []);

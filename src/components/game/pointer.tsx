@@ -9,17 +9,13 @@ import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import copy from '@/data/game-page.json';
-import { BILLBOARDS, SIGNBOARDS } from './city-data';
 import { SIGNPOSTS } from './world-data';
-import { ADS } from './textures';
 import { game } from './state';
 
 export type Pointing = { id: string; kind: 'shop' | 'street' | 'billboard'; name: string; sub: string; about: string };
 
 type Target = { x: number; y: number; z: number; rot: number; hw: number; hh: number; info: (t: number) => Pointing };
 
-const P = copy.pointing;
-const SHOPS = P.shops as Record<string, string>;
 const STREETS = copy.streets as Record<string, { name: string; malay: string; hint: string }>;
 const REACH = 32;
 
@@ -27,29 +23,11 @@ export default function Pointer() {
   const { camera } = useThree();
   const targets = useMemo<Target[]>(() => {
     const out: Target[] = [];
-    SIGNBOARDS.forEach((b, i) =>
-      out.push({ x: b.x, y: b.y, z: b.z, rot: b.rot, hw: 1.95, hh: 0.55, info: () => ({ id: `shop-${i}`, kind: 'shop', name: b.name, sub: b.sub, about: SHOPS[b.name] ?? '' }) })
-    );
     SIGNPOSTS.forEach((s) => {
       const st = STREETS[s.id];
       if (!st) return;
       out.push({ x: s.x, y: 3.05, z: s.z, rot: s.rot, hw: 1.2, hh: 0.6, info: () => ({ id: `street-${s.id}`, kind: 'street', name: st.name, sub: st.malay, about: st.hint.replace(/^↑\s*/, 'Leads to: ') }) });
     });
-    BILLBOARDS.forEach((b, i) =>
-      out.push({
-        x: b.x,
-        y: b.y,
-        z: b.z,
-        rot: b.rot,
-        hw: b.w / 2,
-        hh: b.h / 2,
-        info: (t) => {
-          // the screens cycle through the adverts every 5 s, like the billboards themselves
-          const ad = ADS[((b.ad % ADS.length) + Math.floor(t / 5)) % ADS.length];
-          return { id: `ad-${i}-${ad.title}`, kind: 'billboard', name: ad.title, sub: '', about: ad.sub };
-        },
-      })
-    );
     return out;
   }, []);
 

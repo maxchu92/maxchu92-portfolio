@@ -1,8 +1,8 @@
 'use client';
 
 /*
- * The works gallery on the junction's south-east corner: a mall-sized block, green cladding with two red
- * bands above a glass ground floor, the name in neon over a wide door facing the east-west road. Inside, a
+ * The works gallery, the hall inside the Lot 10-style mall on the junction's east corner (the mall's outside
+ * is in corners.tsx): the name in neon over a wide door facing Jln Bukit Bintang. Inside, a
  * white-walled hall with a pale wood floor, skylight strips in a dark ceiling and two partitions splitting it
  * into wings (mobile apps west, web east, systems down the middle). The framed projects themselves are the
  * Stands of kind 'frame' (see scene.tsx); this is the room they hang in.
@@ -28,7 +28,6 @@ const CZ = (G.z0 + G.z1) / 2;
 const PW = CX - G.part;
 const PE = CX + G.part;
 /** the mall block above the hall */
-const TOP = 24;
 const T = 0.3;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -96,18 +95,7 @@ export default function Gallery({ font }: { font: string }) {
     ],
     []
   );
-  // the mall above: green cladding with two red bands wrapping the two faces on the roads
-  const band = useGlowMaterial('#e0303a', 0.35);
-  const bands = useMemo<Box[]>(
-    () =>
-      [13.2, 19.4].flatMap((y) => [
-        { x: CX, y, z: G.z0 - 0.42, rot: 0, sx: W + 0.9, sy: 0.7, sz: 0.1 },
-        { x: G.x0 - 0.42, y, z: CZ, rot: 0, sx: 0.1, sy: 0.7, sz: D + 0.9 },
-      ]),
-    []
-  );
-
-  // outside, the ground floor is a dark glass skin on the two road faces with green mullions, like a mall front
+  // outside, its front is the mall's glass shopfront: a dark glass skin between slim mullions (Lot 10's look, see corners.tsx)
   const skin = useMemo<Box[]>(() => {
     const west = G.doorX - G.door - G.x0;
     const east = G.x1 - (G.doorX + G.door);
@@ -115,13 +103,11 @@ export default function Gallery({ font }: { font: string }) {
       { x: G.x0 + west / 2 - 0.2, y: G.h / 2, z: G.z0 - 0.2, rot: 0, sx: west + 0.4, sy: G.h, sz: 0.06 },
       { x: G.x1 - east / 2, y: G.h / 2, z: G.z0 - 0.2, rot: 0, sx: east, sy: G.h, sz: 0.06 },
       { x: G.doorX, y: doorH + (G.h - doorH) / 2, z: G.z0 - 0.2, rot: 0, sx: G.door * 2, sy: G.h - doorH, sz: 0.06 },
-      { x: G.x0 - 0.2, y: G.h / 2, z: CZ, rot: 0, sx: 0.06, sy: G.h, sz: D },
     ];
   }, []);
   const mullions = useMemo<Box[]>(() => {
     const out: Box[] = [];
     for (let x = G.x0 + 2; x < G.x1; x += 3) if (Math.abs(x - G.doorX) > G.door + 0.3) out.push({ x, y: G.h / 2, z: G.z0 - 0.26, rot: 0, sx: 0.16, sy: G.h, sz: 0.1 });
-    for (let z = G.z0 + 2; z < G.z1; z += 3) out.push({ x: G.x0 - 0.26, y: G.h / 2, z, rot: 0, sx: 0.1, sy: G.h, sz: 0.16 });
     return out;
   }, []);
 
@@ -131,7 +117,7 @@ export default function Gallery({ font }: { font: string }) {
         <meshStandardMaterial color="#173232" metalness={0.6} roughness={0.18} userData={{ pixel: 'none' }} />
       </Boxes>
       <Boxes items={mullions}>
-        <meshStandardMaterial color="#1f8a52" roughness={0.5} metalness={0.2} />
+        <meshStandardMaterial color="#c8ccd2" metalness={0.5} roughness={0.35} />
       </Boxes>
       {/* floor and ceiling */}
       <mesh rotation-x={-Math.PI / 2} position={[CX, 0.016, CZ]}>
@@ -142,16 +128,6 @@ export default function Gallery({ font }: { font: string }) {
         <boxGeometry args={[W + 0.8, 0.3, D + 0.8]} />
         <meshStandardMaterial color="#1a1b21" roughness={0.85} />
       </mesh>
-      {/* the mall block above */}
-      <mesh position={[CX, G.h + 0.3 + (TOP - G.h) / 2, CZ]}>
-        <boxGeometry args={[W + 0.8, TOP - G.h, D + 0.8]} />
-        <meshStandardMaterial color="#1f8a52" roughness={0.5} metalness={0.15} />
-      </mesh>
-      <mesh position={[CX, TOP + 0.6, CZ]}>
-        <boxGeometry args={[W - 2, 1.2, D - 2]} />
-        <meshStandardMaterial color="#d9dde3" roughness={0.7} />
-      </mesh>
-      <Boxes items={bands} material={band} />
       <Boxes items={walls}>
         {/* clean white gallery walls: no pixel-art surface */}
         <meshStandardMaterial color="#f2f0eb" roughness={0.75} userData={{ pixel: 'none' }} />
@@ -169,9 +145,6 @@ export default function Gallery({ font }: { font: string }) {
       </mesh>
       <Sign text={C.name} font={font} w={13} h={1.25} fg="#5ef6ff" bg={null} position={[G.doorX + 4, 5.9, G.z0 - 0.46]} rot={Math.PI} />
       <Sign text={C.sub} font={font} w={9} h={0.5} fg="#ff5a54" bg={null} position={[G.doorX + 4, 4.95, G.z0 - 0.46]} rot={Math.PI} px={[1536, 85]} />
-      {/* and big across the mall's face, between the red bands, on both road sides */}
-      <Sign text={C.name} font={font} w={22} h={2.6} fg="#ffffff" bg={null} position={[CX, 16.3, G.z0 - 0.5]} rot={Math.PI} />
-      <Sign text={C.name} font={font} w={22} h={2.6} fg="#ffffff" bg={null} position={[G.x0 - 0.5, 16.3, CZ]} rot={-Math.PI / 2} />
 
       {/* wing names, hung from the ceiling where each side wing begins, and on the back wall of the middle hall */}
       <Sign text={C.wings.mobile} font={font} w={6} h={0.94} fg="#0d0d0c" bg="#f3e600" position={[(G.x0 + PW) / 2, 5.6, G.partZ0 - 0.4]} rot={Math.PI} />

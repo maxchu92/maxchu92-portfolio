@@ -7,7 +7,7 @@ import { useTexture } from "@react-three/drei";
 import { game } from "./state";
 import { env, onEnv } from "./env";
 import { useGlowMaterial } from "./glow";
-import { STORE_AT, STORE_BASE } from "./layout";
+import { STORE_BASE } from "./layout";
 import { ITEMS } from "./world-data";
 import type { Box } from "./city-data";
 import { Boxes } from "./city";
@@ -20,7 +20,7 @@ import Figures, { type FigureKind, type FigureSlot } from "./figures";
  * The projects themselves stand on the white display islands (see Stand in scene.tsx).
  */
 
-// laid out in its own coordinates; the whole model is moved into place by STORE_AT
+// laid out in its own coordinates; the scene places the whole model on its corner (FRAMES.hobby)
 const S = STORE_BASE;
 const W = S.x1 - S.x0;
 const D = S.z1 - S.z0;
@@ -420,7 +420,7 @@ export default function HobbyStore({ font }: { font: string }) {
   }, []);
 
   return (
-    <group ref={ref} position={[STORE_AT.dx, 0, STORE_AT.dz]}>
+    <group ref={ref}>
       {/* floor, ceiling, walls */}
       <mesh rotation-x={-Math.PI / 2} position={[CX, 0.015, 0]}>
         <planeGeometry args={[W, D]} />

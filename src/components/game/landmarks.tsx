@@ -6,10 +6,11 @@ import { useFrame } from '@react-three/fiber';
 import { env, onEnv } from './env';
 import { useGlowMaterial } from './glow';
 import { setIndoors, setListener, setRainLevel, setSubway } from '@/lib/sfx';
-import { isIndoors, MONORAIL, MONORAIL_PILLARS } from './city-data';
+import { isIndoors, MONORAIL, MONORAIL_PILLARS, SI_FRAME } from './city-data';
 import { game } from './state';
 import { STATION } from './layout';
 import { labelTexture } from './textures';
+import { cyl, rbox } from './shapes';
 
 /* The monorail over the streets, and a KL-style skyline on the horizon. */
 
@@ -24,9 +25,31 @@ function Monorail() {
   const strip = useGlowMaterial('#7fd8ff', 0.75);
   const windows = useGlowMaterial('#fff2d6', 0.55);
   const underGlow = useGlowMaterial('#3f6dff', 0.9);
+  // the guideway: a rounded-rectangle beam profile run the length of the line
+  const beam = useMemo(() => {
+    const w = 1.2;
+    const h = 1.3;
+    const r = 0.22;
+    const p = new THREE.Shape();
+    p.moveTo(-w / 2 + r, -h / 2);
+    p.lineTo(w / 2 - r, -h / 2);
+    p.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+    p.lineTo(w / 2, h / 2 - r);
+    p.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+    p.lineTo(-w / 2 + r, h / 2);
+    p.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+    p.lineTo(-w / 2, -h / 2 + r);
+    p.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+    const g = new THREE.ExtrudeGeometry(p, { depth: len, bevelEnabled: false, curveSegments: 5 });
+    g.translate(0, 0, -len / 2);
+    return g;
+  }, [len]);
+  // a car: a rounded body, with sloped noses on the end cars
+  const body = useMemo(() => rbox(2.7, 2.6, 10.6, 0.45, 4), []);
 
   const lastZ = useRef<number | null>(null);
   const fwd = useMemo(() => new THREE.Vector3(), []);
+  const trainW = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ clock, camera }, dt) => {
     const g = train.current;
     if (!g) return;
@@ -36,12 +59,13 @@ function Monorail() {
     const k = ph < 0.5 ? ph * 2 : 2 - ph * 2;
     const s = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
     g.position.z = MONORAIL.z0 + 12 + s * (len - 24);
+    g.getWorldPosition(trainW);
     // sound: the ears are the camera; the rumble rides the train, louder the faster it goes
     camera.getWorldDirection(fwd);
     setListener(camera.position.x, camera.position.y, camera.position.z, fwd.x, fwd.y, fwd.z);
     const v = lastZ.current === null || dt <= 0 ? 0 : Math.abs(g.position.z - lastZ.current) / dt;
     lastZ.current = g.position.z;
-    setSubway(g.position.x, g.position.y, g.position.z, v / TOP_SPEED);
+    setSubway(trainW.x, trainW.y, trainW.z, v / TOP_SPEED);
     const { x, z } = game.player;
     setIndoors(isIndoors(x, z));
     setRainLevel(env.rain);
@@ -50,8 +74,7 @@ function Monorail() {
   return (
     <group>
       {/* guideway beam with a blue light strip underneath */}
-      <mesh position={[MONORAIL.x, MONORAIL.y, (MONORAIL.z0 + MONORAIL.z1) / 2]}>
-        <boxGeometry args={[1.2, 1.2, len]} />
+      <mesh position={[MONORAIL.x, MONORAIL.y, (MONORAIL.z0 + MONORAIL.z1) / 2]} geometry={beam}>
         <meshStandardMaterial color="#5c6170" roughness={0.7} />
       </mesh>
       <mesh position={[MONORAIL.x, MONORAIL.y - 0.62, (MONORAIL.z0 + MONORAIL.z1) / 2]} material={underGlow}>
@@ -59,12 +82,14 @@ function Monorail() {
       </mesh>
       {MONORAIL_PILLARS.map((z) => (
         <group key={z} position={[MONORAIL.x, 0, z]}>
-          <mesh position={[0, (MONORAIL.y - 0.6) / 2, 0]}>
-            <boxGeometry args={[1.1, MONORAIL.y - 0.6, 1.1]} />
+          {/* a round column flaring at the foot, a rounded cross-head under the beam */}
+          <mesh position={[0, (MONORAIL.y - 0.6) / 2, 0]} geometry={cyl(0.52, 0.6, MONORAIL.y - 0.6, 24)}>
             <meshStandardMaterial color="#6b707d" roughness={0.8} />
           </mesh>
-          <mesh position={[0, MONORAIL.y - 0.85, 0]}>
-            <boxGeometry args={[2.6, 0.6, 1.6]} />
+          <mesh position={[0, 0.25, 0]} geometry={cyl(0.78, 0.86, 0.5, 24)}>
+            <meshStandardMaterial color="#5c6170" roughness={0.8} />
+          </mesh>
+          <mesh position={[0, MONORAIL.y - 0.95, 0]} geometry={rbox(2.6, 0.7, 1.6, 0.2, 3)}>
             <meshStandardMaterial color="#5c6170" roughness={0.8} />
           </mesh>
         </group>
@@ -73,9 +98,12 @@ function Monorail() {
       <group ref={train} position={[MONORAIL.x, MONORAIL.y + 0.6, 0]}>
         {[-5.6, 5.6].map((dz) => (
           <group key={dz} position={[0, 0, dz]}>
-            <mesh position={[0, 1.45, 0]}>
-              <boxGeometry args={[2.7, 2.6, 10.6]} />
+            <mesh position={[0, 1.45, 0]} geometry={body}>
               <meshStandardMaterial color="#e9edf3" roughness={0.35} metalness={0.2} />
+            </mesh>
+            {/* the driver's end: a sloped, glazed nose */}
+            <mesh position={[0, 1.55, dz > 0 ? 5.45 : -5.45]} rotation-x={dz > 0 ? 0.5 : -0.5} geometry={rbox(2.5, 1.5, 0.7, 0.3, 4)}>
+              <meshStandardMaterial color="#1b2733" roughness={0.1} metalness={0.4} />
             </mesh>
             {[-1, 1].map((s) => (
               <group key={s}>
@@ -87,8 +115,7 @@ function Monorail() {
                 </mesh>
               </group>
             ))}
-            <mesh position={[0, 0.1, 0]}>
-              <boxGeometry args={[1.8, 0.6, 10]} />
+            <mesh position={[0, 0.1, 0]} geometry={rbox(1.8, 0.6, 10, 0.2, 3)}>
               <meshStandardMaterial color="#2a3a7a" roughness={0.5} />
             </mesh>
           </group>
@@ -223,7 +250,7 @@ function Skyline() {
 /**
  * The station over the north-south road just south of the junction: a deck spanning both carriageways on
  * the median pillars and two outer columns, platform-edge lights each side of the beam, glass screens, a
- * long curved metal roof, the station name at each end, and a covered stair tube down to the east pavement.
+ * long curved metal roof, the station name at each end, and covered stair tubes down to both pavements.
  */
 function Station({ font }: { font: string }) {
   const S = STATION;
@@ -237,8 +264,8 @@ function Station({ font }: { font: string }) {
   }, []);
   const name = useMemo(() => new THREE.MeshBasicMaterial({ map: labelTexture(S.name, font, '#ffffff', '#1f4fa8', 1024, 160), toneMapped: false }), [font, S.name]);
   useEffect(() => onEnv(() => name.color.setScalar(0.7 + env.num.glow * 0.4)), [name]);
-  const stairLen = Math.hypot(S.stair.z1 - S.stair.z0, S.y);
-  const stairTilt = Math.atan2(S.y, S.stair.z1 - S.stair.z0);
+  const stairLen = Math.hypot(S.stairs[0].z1 - S.stairs[0].z0, S.y);
+  const stairTilt = Math.atan2(S.y, S.stairs[0].z1 - S.stairs[0].z0);
   return (
     <group>
       {/* deck and its underside */}
@@ -276,25 +303,163 @@ function Station({ font }: { font: string }) {
           <planeGeometry args={[7, 1.1]} />
         </mesh>
       ))}
-      {/* the covered stair down to the east pavement: a tilted tube over a flight of steps */}
-      <group position={[(S.stair.x0 + S.stair.x1) / 2, S.y / 2, (S.stair.z0 + S.stair.z1) / 2]} rotation-x={stairTilt}>
-        <mesh>
-          <boxGeometry args={[S.stair.x1 - S.stair.x0, 0.3, stairLen]} />
-          <meshStandardMaterial color="#6f737c" roughness={0.8} />
-        </mesh>
-        <mesh geometry={roofGeo} position={[0, 0.2, 0]} scale={[1.25, 2.2, stairLen]}>
-          <meshStandardMaterial color="#c7ccd4" metalness={0.75} roughness={0.3} side={THREE.DoubleSide} />
-        </mesh>
-      </group>
+      {/* the covered stairs down to each pavement: a tilted tube over a flight of steps */}
+      {S.stairs.map((st) => (
+        <group key={st.x0} position={[(st.x0 + st.x1) / 2, S.y / 2, (st.z0 + st.z1) / 2]} rotation-x={stairTilt}>
+          <mesh>
+            <boxGeometry args={[st.x1 - st.x0, 0.3, stairLen]} />
+            <meshStandardMaterial color="#6f737c" roughness={0.8} />
+          </mesh>
+          <mesh geometry={roofGeo} position={[0, 0.2, 0]} scale={[1.25, 2.2, stairLen]}>
+            <meshStandardMaterial color="#c7ccd4" metalness={0.75} roughness={0.3} side={THREE.DoubleSide} />
+          </mesh>
+        </group>
+      ))}
+      {/* a glass entrance box at the foot of each stair, with the station name over it */}
+      {S.stairs.map((st) => (
+        <group key={`e${st.x0}`} position={[(st.x0 + st.x1) / 2, 0, st.z1 + 1.2]}>
+          <mesh position={[0, 1.4, 0]}>
+            <boxGeometry args={[2.6, 2.8, 2.2]} />
+            <meshPhysicalMaterial color="#bfe6ff" transparent opacity={0.25} roughness={0.05} />
+          </mesh>
+          <mesh position={[0, 2.95, 0]}>
+            <boxGeometry args={[2.9, 0.3, 2.5]} />
+            <meshStandardMaterial color="#1f4fa8" roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 2.95, 1.26]} material={name}>
+            <planeGeometry args={[2.6, 0.26]} />
+          </mesh>
+        </group>
+      ))}
     </group>
+  );
+}
+
+/* ---------------------------------------------------------------- the sign under the track, the pillar screens */
+
+/**
+ * A long double-sided LED banner hung right under the guideway over the junction's north side, the way the
+ * real one hangs over the crossing: the place name, then a slow scroll of words about the portfolio.
+ */
+function bannerTexture(font: string, words: string[]) {
+  const c = document.createElement('canvas');
+  c.width = 2048;
+  c.height = 192;
+  const g = c.getContext('2d')!;
+  const grad = g.createLinearGradient(0, 0, 2048, 0);
+  grad.addColorStop(0, '#12082a');
+  grad.addColorStop(0.5, '#1d0b3d');
+  grad.addColorStop(1, '#12082a');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 2048, 192);
+  g.font = `800 96px ${font}`;
+  g.textBaseline = 'middle';
+  let x = 40;
+  words.forEach((w, i) => {
+    g.fillStyle = ['#ffffff', '#ff3fd1', '#5ef6ff', '#ffd23f'][i % 4];
+    g.fillText(w, x, 100);
+    x += g.measureText(w).width + 90;
+  });
+  // LED rows
+  g.fillStyle = 'rgba(0,0,0,0.22)';
+  for (let y = 0; y < 192; y += 6) g.fillRect(0, y, 2048, 2);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  return t;
+}
+
+function TrackSign({ font }: { font: string }) {
+  const tex = useMemo(() => bannerTexture(font, ['BUKIT BINTANG', '·', 'SELAMAT DATANG', '·', 'WALK THROUGH MY WORK', '·']), [font]);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), [tex]);
+  useEffect(() => onEnv(() => mat.color.setScalar(0.75 + env.num.glow * 0.45)), [mat]);
+  useFrame((_, dt) => {
+    tex.offset.x = (tex.offset.x + dt * 0.03) % 1;
+  });
+  const z = -12;
+  const len = 14;
+  const y = MONORAIL.y - 1.9;
+  return (
+    <group position={[MONORAIL.x, 0, z]}>
+      {/* hangers from the beam */}
+      {[-len / 2 + 1, len / 2 - 1].map((dz) => (
+        <mesh key={dz} position={[0, y + 0.95, dz]}>
+          <boxGeometry args={[0.1, 1.2, 0.1]} />
+          <meshStandardMaterial color="#3a3d46" metalness={0.6} roughness={0.4} />
+        </mesh>
+      ))}
+      <mesh position={[0, y, 0]}>
+        <boxGeometry args={[0.34, 1.9, len + 0.3]} />
+        <meshStandardMaterial color="#17181c" metalness={0.4} roughness={0.5} />
+      </mesh>
+      {[1, -1].map((s) => (
+        <mesh key={s} position={[s * 0.18, y, 0]} rotation-y={(s * Math.PI) / 2} material={mat}>
+          <planeGeometry args={[len, 1.6]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** LED screens wrapped round the pillars nearest the junction, cycling through colours and words */
+const SCREEN_WORDS = ['MAX CHU', 'CTO', 'SHIP IT', 'KARYA', 'MOBILE', 'WEB', 'AI', 'BUKIT BINTANG'];
+function screenTexture(font: string, word: string, hue: number) {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 512;
+  const g = c.getContext('2d')!;
+  const grad = g.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, `hsl(${hue},85%,45%)`);
+  grad.addColorStop(1, `hsl(${(hue + 60) % 360},85%,25%)`);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 512);
+  g.fillStyle = '#ffffff';
+  g.font = `800 64px ${font}`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  [...word.replace(/ /g, '')].slice(0, 7).forEach((ch, i, all) => g.fillText(ch, 128, 256 + (i - (all.length - 1) / 2) * 64));
+  g.fillStyle = 'rgba(0,0,0,0.25)';
+  for (let y = 0; y < 512; y += 6) g.fillRect(0, y, 256, 2);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function PillarScreens({ font }: { font: string }) {
+  const near = useMemo(() => MONORAIL_PILLARS.filter((z) => Math.abs(z) < 40), []);
+  // a quarter of a sleeve round the column, a hair out from it, curved like the real wrap-round screens
+  const arc = useMemo(() => new THREE.CylinderGeometry(0.6, 0.6, 3.6, 10, 1, true, -Math.PI * 0.22, Math.PI * 0.44), []);
+  const textures = useMemo(() => SCREEN_WORDS.map((w, i) => screenTexture(font, w, (i * 47) % 360)), [font]);
+  const mats = useMemo(() => near.map((_, i) => new THREE.MeshBasicMaterial({ map: textures[i % textures.length], toneMapped: false })), [near, textures]);
+  useEffect(() => onEnv(() => mats.forEach((m) => m.color.setScalar(0.7 + env.num.glow * 0.5))), [mats]);
+  const tick = useRef(0);
+  useFrame(({ clock }) => {
+    const n = Math.floor(clock.elapsedTime / 5);
+    if (n === tick.current) return;
+    tick.current = n;
+    mats.forEach((m, i) => (m.map = textures[(i + n) % textures.length]));
+  });
+  return (
+    <>
+      {near.map((z, i) =>
+        [0, Math.PI / 2, Math.PI, -Math.PI / 2].map((r) => (
+          <mesh key={`${z}${r}`} position={[MONORAIL.x, 4.2, z]} rotation-y={r} material={mats[i]} geometry={arc}>
+          </mesh>
+        ))
+      )}
+    </>
   );
 }
 
 export default function Landmarks({ font }: { font: string }) {
   return (
     <>
-      <Monorail />
-      <Station font={font} />
+      <group rotation-y={SI_FRAME.rot}>
+        <Monorail />
+        <Station font={font} />
+        <TrackSign font={font} />
+        <PillarScreens font={font} />
+      </group>
       <Skyline />
     </>
   );

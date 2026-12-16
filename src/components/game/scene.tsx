@@ -14,8 +14,9 @@ import { sfx, startWorldSound } from '@/lib/sfx';
 import PixelTown from './pixel-town';
 import { game, saveProgress } from './state';
 import { DISTRICTS, ITEMS, SIGNPOSTS, type DistrictId, type Info } from './world-data';
-import { blocked, LIBRARY, LIBRARY_COLLIDERS, MAXD_COLLIDERS, PROP_COLLIDERS } from './city-data';
-import { LANDING } from './layout';
+import { blocked, groundAt, LIBRARY_COLLIDERS, MAXD_COLLIDERS } from './city-data';
+import { FRAMES, insideSite, LANDING, type Frame, type Site } from './layout';
+import Corners from './corners';
 import Library from './library';
 import Gallery from './gallery';
 import MaxDonald from './maxdonald';
@@ -24,7 +25,7 @@ import { NEON, STATIC } from './palette';
 import { env } from './env';
 import { useGlowMaterial, bindGlow } from './glow';
 import { cardTexture, labelTexture, streetSignTexture } from './textures';
-import City, { BOLLARDS, TRAFFIC_LIGHTS } from './city';
+import City, { POSTS } from './city';
 import Landmarks from './landmarks';
 import HobbyStore from './hobby-store';
 import { Effects, SkyAndLights } from './environment';
@@ -376,20 +377,14 @@ function Confetti() {
 const COLLIDERS = [
   ...ITEMS.map((it) => ({ x: it.x, z: it.z, r: 1.5 })),
   ...SIGNPOSTS.map((s) => ({ x: s.x, z: s.z, r: 0.3 })),
-  ...BOLLARDS.map((b) => ({ x: b.x, z: b.z, r: 0.18 })),
-  ...TRAFFIC_LIGHTS.map((t) => ({ x: t.x, z: t.z, r: 0.2 })),
-  ...PROP_COLLIDERS,
+  ...POSTS,
   ...LIBRARY_COLLIDERS,
   ...MAXD_COLLIDERS,
 ];
 
 /** which district a point is in (the plaza if none) */
 function districtAt(x: number, z: number): DistrictId {
-  if (x > LIBRARY.x0 && x < LIBRARY.x1 && z > LIBRARY.z0 && z < LIBRARY.z1) return 'library';
-  for (const d of DISTRICTS) {
-    if (d.id === 'plaza') continue;
-    if (Math.abs(x - d.x) < d.w / 2 && Math.abs(z - d.z) < d.d / 2) return d.id;
-  }
+  for (const d of DISTRICTS) if (d.id !== 'plaza' && insideSite(d.id as Site, x, z)) return d.id;
   return 'plaza';
 }
 
@@ -491,6 +486,10 @@ function Player({ onNearby }: { onNearby: (it: Info | null) => void }) {
       pl.vy = 0;
     }
 
+    // the ground under your feet: up a kerb onto the pavement, down a ramp at the crossings
+    const g = groundAt(pl.x, pl.z);
+    pl.ground += (g - pl.ground) * Math.min(1, dt * 18);
+
     pl.heading = game.cam.yaw + Math.PI;
     game.bob = phase.current;
 
@@ -502,7 +501,7 @@ function Player({ onNearby }: { onNearby: (it: Info | null) => void }) {
       let bestScore = Infinity;
       for (const it of ITEMS) {
         const { boardY, h } = standLayout(it);
-        v.set(it.x - pl.x, boardY + (it.kind === 'bench' ? 0.2 : 0) - EYE - pl.y, it.z - pl.z);
+        v.set(it.x - pl.x, boardY + (it.kind === 'bench' ? 0.2 : 0) - EYE - pl.y - pl.ground, it.z - pl.z);
         const dist = v.length();
         if (dist > REACH) continue;
         // must be on the screen's side of the stand
@@ -583,7 +582,7 @@ function CameraRig() {
     const pl = game.player;
     // eye height with a slight footstep bob; looking along yaw, tilted by pitch (positive = down)
     const bob = pl.y > 0 ? 0 : Math.sin(game.bob * 2) * 0.035;
-    const eye = EYE + pl.y + bob;
+    const eye = EYE + pl.ground + pl.y + bob;
     pos.current.set(pl.x, eye, pl.z);
     lookTarget.current.set(
       pl.x - Math.sin(yaw) * Math.cos(pitch),
@@ -602,7 +601,7 @@ function CameraRig() {
       const rx = Math.cos(yaw);
       const rz = -Math.sin(yaw);
       const hx = pl.x + rx * 0.45;
-      const hy = pl.y + 1.55;
+      const hy = pl.ground + pl.y + 1.55;
       const hz = pl.z + rz * 0.45;
       // smooth the wheel zoom
       zoom.current += (game.camDist - zoom.current) * Math.min(1, dt * 8);
@@ -701,17 +700,37 @@ function CameraRig() {
 
 /* ----------------------------------------------------------------- scene */
 
+/** a building drawn in its own coordinates, set on its corner */
+function Placed({ f, children }: { f: Frame; children: React.ReactNode }) {
+  return (
+    <group position={[f.ox, 0, f.oz]} rotation-y={f.rot}>
+      {children}
+    </group>
+  );
+}
+
 export default function Scene({ font, low, onNearby }: { font: string; low: boolean; onNearby: (it: Info | null) => void }) {
   return (
     <>
       <SkyAndLights low={low} />
       <City font={font} low={low} />
       <Landmarks font={font} />
-      <HobbyStore font={font} />
-      <Library font={font} />
-      <Gallery font={font} />
-      <MaxDonald font={font} />
-      <HallOfFame font={font} />
+      <Corners font={font} />
+      <Placed f={FRAMES.hobby}>
+        <HobbyStore font={font} />
+      </Placed>
+      <Placed f={FRAMES.library}>
+        <Library font={font} />
+      </Placed>
+      <Placed f={FRAMES.works}>
+        <Gallery font={font} />
+      </Placed>
+      <Placed f={FRAMES.journey}>
+        <MaxDonald font={font} />
+      </Placed>
+      <Placed f={FRAMES.awards}>
+        <HallOfFame font={font} />
+      </Placed>
       {SIGNPOSTS.map((s) => (
         <StreetSign key={s.id} s={s} font={font} />
       ))}

@@ -7,6 +7,7 @@ import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import type { BloomEffect, VignetteEffect } from 'postprocessing';
 import { game } from './state';
 import { INTERIORS } from './city-data';
+import { glslLocal } from './layout';
 import { env, onEnv, stepEnv, sunDirection } from './env';
 
 /* Sky dome, sun and moon on one turning arc, stars, rain, lights and the glow pass, all driven by env. */
@@ -310,7 +311,7 @@ function Rain({ count }: { count: number }) {
         .replace(
           'void main() {',
           `void main() {
-          ${INTERIORS.map((b) => `if (vRainW.x > ${(b.x0 - 0.3).toFixed(2)} && vRainW.x < ${(b.x1 + 0.3).toFixed(2)} && vRainW.z > ${(b.z0 - 0.3).toFixed(2)} && vRainW.z < ${(b.z1 + 0.3).toFixed(2)} && vRainW.y < ${(b.h + 0.4).toFixed(2)}) discard;`).join('\n')}`
+          ${INTERIORS.map((b) => `{ vec2 l = ${glslLocal(b.f, 'vRainW')}; if (l.x > ${(b.x0 - 0.3).toFixed(2)} && l.x < ${(b.x1 + 0.3).toFixed(2)} && l.y > ${(b.z0 - 0.3).toFixed(2)} && l.y < ${(b.z1 + 0.3).toFixed(2)} && vRainW.y < ${(b.h + 0.4).toFixed(2)}) discard; }`).join('\n')}`
         );
     };
     m.customProgramCacheKey = () => 'rain-indoors';
