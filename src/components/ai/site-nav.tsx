@@ -5,10 +5,9 @@ import { cn } from '@/lib/utils';
 import copy from '@/data/ai-page.json';
 import { BackToClassicLink } from '@/components/blueprint-transition';
 import { GameLink } from '@/components/game-transition';
-import { Chakra_Petch } from 'next/font/google';
+import { chakraPetch as chakra } from '@/fonts';
 import ThemeToggle from './theme-toggle';
 
-const chakra = Chakra_Petch({ subsets: ['latin'], weight: ['500', '600'], display: 'swap' });
 
 const nav = copy.nav;
 const LINKS = nav.links;
