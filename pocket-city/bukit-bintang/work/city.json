@@ -1,0 +1,857 @@
+{
+  "name": "Kuala Lumpur",
+  "title": "Bukit Bintang, Kuala Lumpur",
+  "region": "Bukit Bintang",
+  "place": "The Bukit Bintang junction, Lot 10 and the front of Pavilion",
+  "timezone": "Asia/Kuala_Lumpur",
+  "level": 3.6,
+  "flag": "<svg aria-hidden='true' viewBox='0 0 28 14'><rect width='28' height='14' fill='#fbf7ee'/><rect y='0' width='28' height='1' fill='#c9584c'/><rect y='2' width='28' height='1' fill='#c9584c'/><rect y='4' width='28' height='1' fill='#c9584c'/><rect y='6' width='28' height='1' fill='#c9584c'/><rect y='8' width='28' height='1' fill='#c9584c'/><rect y='10' width='28' height='1' fill='#c9584c'/><rect y='12' width='28' height='1' fill='#c9584c'/><rect width='14' height='8' fill='#2f4a7a'/><circle cx='5.2' cy='4' r='2.6' fill='#f2c230'/><circle cx='6.1' cy='4' r='2.2' fill='#2f4a7a'/><circle cx='10' cy='4' r='1.3' fill='#f2c230'/></svg>",
+  "styles": {
+    "default": {
+      "facade": "office",
+      "wall": [
+        "#e2ded6",
+        "#d6d2ca",
+        "#ece6da",
+        "#c9c7c2",
+        "#ddd3c2"
+      ],
+      "roof": "flat",
+      "flatRoof": "#cbc7bf",
+      "parapet": 0.6,
+      "floor": 3.6,
+      "levels": 6,
+      "bay": 2.8,
+      "glass": [
+        "#93abb8",
+        "#a4bbc6"
+      ],
+      "frame": "#7d8288",
+      "trim": "#f0ece4",
+      "shop": "street",
+      "shopHeight": 4.2,
+      "awning": false,
+      "fascia": [
+        "#c8342b",
+        "#1f4f9c",
+        "#f2c230",
+        "#2b2b2b",
+        "#e8e4dc",
+        "#2f7a4f",
+        "#d0582f"
+      ]
+    },
+    "rules": [
+      {
+        "if": {
+          "maxArea": 35
+        },
+        "set": {
+          "facade": "plain",
+          "levels": 1,
+          "shop": "none",
+          "wall": [
+            "#bdbab5"
+          ]
+        }
+      },
+      {
+        "if": {
+          "type": "roof"
+        },
+        "set": {
+          "facade": "plain",
+          "shop": "none",
+          "wall": [
+            "#d9dcde"
+          ],
+          "flatRoof": "#bfc4c8"
+        }
+      },
+      {
+        "if": {
+          "type": "yes;roof"
+        },
+        "set": {
+          "facade": "plain",
+          "shop": "none",
+          "wall": [
+            "#d9dcde"
+          ],
+          "flatRoof": "#bfc4c8"
+        }
+      },
+      {
+        "if": {
+          "minArea": 1500
+        },
+        "set": {
+          "facade": "plain",
+          "wall": [
+            "#ece8e0",
+            "#e4dfd6",
+            "#dcd6cc"
+          ],
+          "shop": "poi",
+          "bay": 4.4,
+          "shopHeight": 5.0,
+          "floor": 4.4
+        }
+      },
+      {
+        "if": {
+          "type": "commercial"
+        },
+        "set": {
+          "facade": "glass",
+          "wall": [
+            "#cfd6da"
+          ],
+          "glass": [
+            "#86a1b0",
+            "#9cb4c0"
+          ]
+        }
+      },
+      {
+        "if": {
+          "type": "apartments"
+        },
+        "set": {
+          "facade": "office",
+          "wall": [
+            "#e8e3d8",
+            "#d9d6cf"
+          ],
+          "bay": 3.2
+        }
+      },
+      {
+        "if": {
+          "type": "hotel"
+        },
+        "set": {
+          "facade": "glass",
+          "wall": [
+            "#cbd3d8"
+          ],
+          "glass": [
+            "#7f98a8"
+          ]
+        }
+      },
+      {
+        "if": {
+          "minLevels": 12
+        },
+        "set": {
+          "facade": "glass",
+          "bay": 2.6
+        }
+      },
+      {
+        "if": {
+          "maxLevels": 3,
+          "maxArea": 160
+        },
+        "set": {
+          "facade": "plain",
+          "wall": [
+            "#e4dccb",
+            "#d8cfbd",
+            "#ece2cf"
+          ]
+        }
+      }
+    ]
+  },
+  "buildings": {
+    "w516568217": {
+      "levels": 4
+    },
+    "w1409378396": {
+      "levels": 4,
+      "facade": "glass"
+    },
+    "w708742106": {
+      "levels": 1,
+      "floor": 4.4,
+      "facade": "plain",
+      "wall": [
+        "#e6e2da"
+      ]
+    },
+    "w516568217b": {
+      "levels": 4
+    }
+  },
+  "palette": {
+    "ground": "#d9d5cc",
+    "road": "#9e9c9e",
+    "pavement": "#cfcac1",
+    "walk": "#c8c3ba",
+    "grass": "#8fc463",
+    "slab": "#cfc7b8",
+    "marking": "#f6f3ec",
+    "kerb": "#bdb8b0",
+    "paving": "#aaa59d",
+    "water": "#7fb6c4"
+  },
+  "paving": {
+    "style": "tiles",
+    "size": 0.3,
+    "colour": "#b3aba0",
+    "stone": "#cdc6bb"
+  },
+  "lamp": {
+    "colour": "#5d6166",
+    "height": 7.0,
+    "head": "#f4efe2",
+    "auto": true
+  },
+  "shops": {
+    "signs": [
+      ""
+    ],
+    "font": "'Avenir Next','Helvetica Neue',Arial,sans-serif",
+    "fascias": [
+      "#c8342b",
+      "#1f4f9c",
+      "#f2c230",
+      "#2b2b2b",
+      "#e8e4dc",
+      "#2f7a4f",
+      "#d0582f"
+    ]
+  },
+  "trees": {
+    "default": {
+      "style": 1,
+      "colours": [
+        "#5f9f4c",
+        "#74b05a"
+      ],
+      "height": 11,
+      "autumn": "#6aa652",
+      "spring": "#7cb85e",
+      "evergreen": true
+    },
+    "rules": [],
+    "extra": []
+  },
+  "people": {
+    "clothes": [
+      "#f2efe8",
+      "#2b2d33",
+      "#3d4a5e",
+      "#c9b99c",
+      "#8b8f96",
+      "#e6e0d4",
+      "#b84a4a",
+      "#2f4a43",
+      "#d9a441",
+      "#6a4c8a"
+    ],
+    "pants": [
+      "#2a2b30",
+      "#3a3f4a",
+      "#4e4a46",
+      "#2f3a52",
+      "#c9bfa8"
+    ],
+    "umbrellas": [
+      "#2b2d33",
+      "#2f3a52",
+      "#e9eef0",
+      "#8f2f2f",
+      "#2f6a4f",
+      "#e9eef0"
+    ]
+  },
+  "vehicles": {
+    "kinds": [
+      "sedan",
+      "sedan",
+      "small",
+      "hatch",
+      "mpv",
+      "mpv",
+      "van"
+    ],
+    "colours": [
+      "#f2f2ee",
+      "#c9ccd0",
+      "#2e3139",
+      "#99a3ae",
+      "#8f2f2f",
+      "#eae6db"
+    ],
+    "plate": "#1f2024",
+    "taxi": {
+      "share": 0.15,
+      "colours": [
+        "#c8342b"
+      ],
+      "kind": "sedan",
+      "sign": "#f2f2ee"
+    }
+  },
+  "seasonLabel": "Weather",
+  "seasons": [
+    {
+      "id": "storm",
+      "label": "Inter-monsoon storms",
+      "icon": "spring",
+      "leaves": "summer",
+      "wet": true,
+      "wx": "rain",
+      "umbrellas": true,
+      "crowd": 0.9,
+      "cafes": "closed",
+      "night": 0.35,
+      "litShare": 0.5,
+      "grass": "#8fc463",
+      "note": {
+        "text": "November is Kuala Lumpur's wettest month, with about 356 mm of rain.",
+        "source": "Wikipedia, WMO normals 1991–2020",
+        "url": "https://en.wikipedia.org/wiki/Kuala_Lumpur"
+      }
+    },
+    {
+      "id": "monsoon",
+      "label": "Northeast monsoon",
+      "icon": "winter",
+      "leaves": "summer",
+      "wet": true,
+      "wx": "drizzle",
+      "umbrellas": true,
+      "crowd": 1.0,
+      "grass": "#8fc463",
+      "note": {
+        "text": "The Northeast Monsoon brings rain to Malaysia from December to March.",
+        "source": "Malaysian Meteorological Department",
+        "url": "https://www.met.gov.my/en/pendidikan/iklim-malaysia/"
+      }
+    },
+    {
+      "id": "haze",
+      "label": "Dry and hazy",
+      "icon": "summer",
+      "leaves": "summer",
+      "haze": true,
+      "crowd": 1.3,
+      "grass": "#a2c26a",
+      "note": {
+        "text": "MetMalaysia warned of hot weather and haze from July to September.",
+        "source": "The Star",
+        "url": "https://thestar.com.my/news/nation/2022/05/11/hot-and-hazy-days-expected-from-june-to-september-says-metmalaysia"
+      }
+    }
+  ],
+  "occasionLabel": "Special scenes",
+  "occasions": [
+    {
+      "id": "cny",
+      "label": "Chinese New Year",
+      "icon": "spring",
+      "leaves": "summer",
+      "crowd": 1.7,
+      "grass": "#8fc463",
+      "decor": {
+        "lanterns": [
+          "#c8342b",
+          "#d8a62c",
+          "#c8342b"
+        ]
+      },
+      "dress": {
+        "colours": [
+          "#c8342b",
+          "#d8a62c"
+        ],
+        "share": 0.4
+      },
+      "note": {
+        "text": "For Chinese New Year 2026 Pavilion's fountain and main entrance were dressed in red and gold with lanterns.",
+        "source": "Pavilion Kuala Lumpur",
+        "url": "https://www.pavilion-kl.com/?p=838318"
+      }
+    },
+    {
+      "id": "deepavali",
+      "label": "Deepavali",
+      "icon": "autumn",
+      "leaves": "summer",
+      "crowd": 1.5,
+      "grass": "#8fc463",
+      "decor": {
+        "lanterns": [
+          "#e85d9a",
+          "#f2a91c",
+          "#e85d9a"
+        ],
+        "flags": [
+          "#f2a91c",
+          "#e85d9a"
+        ]
+      },
+      "dress": {
+        "colours": [
+          "#e85d9a",
+          "#f2a91c",
+          "#7a2f8a"
+        ],
+        "share": 0.35
+      },
+      "note": {
+        "text": "In 2026 Pavilion's main entrance had pink palace-style structures, marigolds and peacocks for Deepavali.",
+        "source": "The Star",
+        "url": "https://www.thestar.com.my/metro/metro-news/2026/10/31/peacocks-palaces-and-picturesque-kolam-designs"
+      }
+    },
+    {
+      "id": "christmas",
+      "label": "Christmas night",
+      "icon": "winter",
+      "leaves": "summer",
+      "crowd": 1.8,
+      "night": true,
+      "litShare": 0.75,
+      "grass": "#8fc463",
+      "decor": {
+        "fairy": [
+          "#fcf1c7",
+          "#fbe5ac",
+          "#f6d27a"
+        ]
+      },
+      "note": {
+        "text": "In 2024 Pavilion's gold Christmas had snowfall at the Crystal Fountain every night at 8 pm.",
+        "source": "Pavilion Kuala Lumpur",
+        "url": "https://www.pavilion-kl.com/?p=780140"
+      }
+    }
+  ],
+  "months": [
+    "monsoon",
+    "monsoon",
+    "monsoon",
+    "storm",
+    "storm",
+    "haze",
+    "haze",
+    "haze",
+    "haze",
+    "storm",
+    "storm",
+    "monsoon"
+  ],
+  "cameras": {
+    "iso": {
+      "yaw": -20,
+      "pitch": 34,
+      "x": 0,
+      "y": 0,
+      "z": 8
+    }
+  },
+  "views": [
+    {
+      "id": "junction",
+      "label": "The junction",
+      "camera": {
+        "yaw": 150,
+        "pitch": 34,
+        "zoom": 2.0,
+        "x": -105,
+        "y": 5,
+        "z": 4
+      }
+    },
+    {
+      "id": "lot10",
+      "label": "Lot 10",
+      "camera": {
+        "yaw": 120,
+        "pitch": 22,
+        "zoom": 2.8,
+        "x": -95,
+        "y": -70,
+        "z": 14
+      }
+    },
+    {
+      "id": "pavilion",
+      "label": "Pavilion front",
+      "camera": {
+        "yaw": 195,
+        "pitch": 20,
+        "zoom": 2.6,
+        "x": 148,
+        "y": 24,
+        "z": 12
+      }
+    },
+    {
+      "id": "monorail",
+      "label": "Monorail station",
+      "camera": {
+        "yaw": 200,
+        "pitch": 16,
+        "zoom": 3.0,
+        "x": -140,
+        "y": -60,
+        "z": 10
+      }
+    },
+    {
+      "id": "walk",
+      "label": "Down Jalan Bukit Bintang",
+      "camera": {
+        "yaw": -110,
+        "pitch": 26,
+        "zoom": 2.6,
+        "x": 10,
+        "y": 0,
+        "z": 5
+      }
+    },
+    {
+      "id": "wolo",
+      "label": "WOLO",
+      "camera": {
+        "yaw": 215,
+        "pitch": 18,
+        "zoom": 2.6,
+        "x": -82,
+        "y": 30,
+        "z": 22
+      }
+    },
+    {
+      "id": "row",
+      "label": "Damascus to Manekineko",
+      "camera": {
+        "yaw": 225,
+        "pitch": 38,
+        "zoom": 3.4,
+        "x": -44,
+        "y": 22,
+        "z": 12
+      }
+    },
+    {
+      "id": "mcd",
+      "label": "McDonald's",
+      "camera": {
+        "yaw": -55,
+        "pitch": 34,
+        "zoom": 3.4,
+        "x": -140,
+        "y": 32,
+        "z": 8
+      }
+    },
+    {
+      "id": "f88",
+      "label": "Fahrenheit88",
+      "camera": {
+        "yaw": 15,
+        "pitch": 18,
+        "zoom": 3.2,
+        "x": 84,
+        "y": -22,
+        "z": 11
+      }
+    },
+    {
+      "id": "starhill",
+      "label": "The Starhill",
+      "camera": {
+        "yaw": 72,
+        "pitch": 24,
+        "zoom": 3.4,
+        "x": 121,
+        "y": -42,
+        "z": 12
+      }
+    },
+    {
+      "id": "gm",
+      "label": "Grand Millennium",
+      "camera": {
+        "yaw": -92,
+        "pitch": 24,
+        "zoom": 2.2,
+        "x": 42,
+        "y": 45,
+        "z": 45
+      }
+    }
+  ],
+  "legend": [
+    {
+      "name": "Scramble crossing",
+      "source": "OpenStreetMap · The Star",
+      "count": "",
+      "icon": "streets",
+      "camera": {
+        "yaw": 150,
+        "pitch": 34,
+        "zoom": 2.0,
+        "x": -105,
+        "y": 5,
+        "z": 4
+      }
+    },
+    {
+      "name": "Lot 10",
+      "source": "Published data · photos",
+      "count": "",
+      "icon": "landmark",
+      "camera": {
+        "yaw": 120,
+        "pitch": 22,
+        "zoom": 2.8,
+        "x": -95,
+        "y": -70,
+        "z": 14
+      }
+    },
+    {
+      "name": "Pavilion Kuala Lumpur",
+      "source": "Published data · photos",
+      "count": "",
+      "icon": "landmark",
+      "camera": {
+        "yaw": 195,
+        "pitch": 20,
+        "zoom": 2.6,
+        "x": 148,
+        "y": 24,
+        "z": 12
+      }
+    },
+    {
+      "name": "KL Monorail",
+      "source": "OpenStreetMap · published data",
+      "count": "",
+      "icon": "landmark",
+      "camera": {
+        "yaw": 200,
+        "pitch": 16,
+        "zoom": 3.0,
+        "x": -140,
+        "y": -60,
+        "z": 10
+      }
+    },
+    {
+      "name": "WOLO Bukit Bintang",
+      "source": "Photographs",
+      "count": "",
+      "icon": "landmark",
+      "camera": {
+        "yaw": 215,
+        "pitch": 18,
+        "zoom": 2.6,
+        "x": -82,
+        "y": 30,
+        "z": 22
+      }
+    },
+    {
+      "name": "McDonald's Bukit Bintang",
+      "source": "Photographs",
+      "count": "",
+      "icon": "landmark",
+      "camera": {
+        "yaw": -55,
+        "pitch": 34,
+        "zoom": 3.4,
+        "x": -140,
+        "y": 32,
+        "z": 8
+      }
+    },
+    {
+      "name": "Fahrenheit88",
+      "source": "Photographs",
+      "count": "",
+      "icon": "landmark",
+      "camera": {
+        "yaw": 95,
+        "pitch": 20,
+        "zoom": 2.6,
+        "x": 44,
+        "y": -20,
+        "z": 10
+      }
+    },
+    {
+      "name": "The Starhill",
+      "source": "Photographs",
+      "count": "",
+      "icon": "landmark",
+      "camera": {
+        "yaw": 72,
+        "pitch": 24,
+        "zoom": 3.4,
+        "x": 121,
+        "y": -42,
+        "z": 12
+      }
+    },
+    {
+      "name": "The Cube · JONETZ",
+      "source": "Photographs · SAYS",
+      "count": "",
+      "icon": "landmark",
+      "camera": {
+        "yaw": 150,
+        "pitch": 22,
+        "zoom": 3.4,
+        "x": -100,
+        "y": -14,
+        "z": 8
+      }
+    },
+    {
+      "name": "Shops",
+      "source": "OpenStreetMap",
+      "count": "157",
+      "icon": "shops",
+      "camera": {
+        "yaw": -110,
+        "pitch": 26,
+        "zoom": 2.6,
+        "x": 10,
+        "y": 0,
+        "z": 5
+      }
+    }
+  ],
+  "notes": [
+    {
+      "title": "The scramble crossing",
+      "text": "Since June 2021 the Jalan Sultan Ismail and Jalan Bukit Bintang junction has had a scramble crossing: four sides and two diagonals, drawn here along the crossings as OpenStreetMap maps them.",
+      "links": [
+        {
+          "label": "The Star",
+          "url": "https://www.thestar.com.my/metro/metro-news/2021/06/16/new-bukit-bintang-scramble-crossing-to-improve-walkability"
+        }
+      ]
+    },
+    {
+      "title": "Lot 10",
+      "text": "Opened in 1990 with five storeys above its lower ground floor; YTL kept its distinct green façade through the renovation that finished around 2018.",
+      "links": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Lot_10"
+        },
+        {
+          "label": "Portfolio Magazine",
+          "url": "https://portfoliomagsg.com/article/what-makes-joseph-build.html"
+        }
+      ]
+    },
+    {
+      "title": "Pavilion Kuala Lumpur",
+      "text": "Opened on 20 September 2007 with seven floors of shops. Its Liuli Crystal Fountain, 3.6 × 6 m, stands at the Bukit Bintang main entrance. This plot shows only its front; the rest of the mall runs on past the edge.",
+      "links": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Pavilion_Kuala_Lumpur"
+        },
+        {
+          "label": "The Star",
+          "url": "https://www.thestar.com.my/news/community/2009/07/11/crystal-fountain-pride-of-mall"
+        }
+      ]
+    },
+    {
+      "title": "KL Monorail",
+      "text": "Opened on 31 August 2003; its beams run about 10 m above the street on columns about 30 m apart. Bukit Bintang is station MR6, linked to Lot 10. Today's four-car trains run in red or blue.",
+      "links": [
+        {
+          "label": "Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/KL_Monorail"
+        },
+        {
+          "label": "Andrew Grantham",
+          "url": "https://www.andrewgrantham.co.uk/?p=1193"
+        },
+        {
+          "label": "Rail Travel Station",
+          "url": "https://railtravelstation.com/rapidkl-4-car-monorail/"
+        }
+      ]
+    },
+    {
+      "title": "WOLO Bukit Bintang",
+      "text": "The former Wisma KLIH office block on the junction became a 133-room hotel in 2012. Its height and façade here are read from photographs.",
+      "links": [
+        {
+          "label": "The Edge Malaysia",
+          "url": "https://theedgemalaysia.com/article/mammoth-empire-sells-wolo-hotel-bb-rm115-mil"
+        }
+      ]
+    },
+    {
+      "title": "MRT entrances",
+      "text": "The Kajang line's Bukit Bintang station is underground; its street entrances are low glass boxes over stairs going down, drawn from street photos.",
+      "links": [
+        {
+          "label": "Wikimedia Commons",
+          "url": "https://commons.wikimedia.org/wiki/File:SBK_Line_Bukit_Bintang_Entrance_D_1.jpg"
+        }
+      ]
+    },
+    {
+      "title": "On the road",
+      "text": "Private cars carry white letters on black plates; KL's taxis are generally red and white.",
+      "links": [
+        {
+          "label": "Wikipedia, plates",
+          "url": "https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Malaysia"
+        },
+        {
+          "label": "Wikipedia, taxis",
+          "url": "https://en.wikipedia.org/wiki/Taxis_of_Malaysia"
+        }
+      ]
+    },
+    {
+      "title": "Shop signs",
+      "text": "Every shop sign shows the name OpenStreetMap records for the shop at that spot, on the wall it stands behind; shopfronts the map names no shop for are left blank. Shops on upper or basement floors are not on the street. Names change faster than the map, so a few may be out of date.",
+      "links": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/#map=18/3.1474/101.7122"
+        }
+      ]
+    },
+    {
+      "title": "What is illustrative",
+      "text": "Heights of the 63 buildings the map leaves without one, façade details, colours, people, traffic and the weather on screen are drawn from photographs and typical values, not measured.",
+      "links": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/#map=18/3.1474/101.7122"
+        }
+      ]
+    }
+  ],
+  "credits": [
+    {
+      "label": "WMO climate normals via Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Kuala_Lumpur"
+    },
+    {
+      "label": "Malaysian Meteorological Department",
+      "url": "https://www.met.gov.my/en/pendidikan/iklim-malaysia/"
+    }
+  ],
+  "vivid": true
+}

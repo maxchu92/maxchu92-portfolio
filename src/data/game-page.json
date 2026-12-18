@@ -115,7 +115,7 @@
     "clockHint": "Change time and weather"
   },
   "districts": {
-    "plaza": "Bukit Bintang crossing",
+    "plaza": "Hachikō Square",
     "works": "Works gallery",
     "journey": "MaxDonald's",
     "library": "Library tower",
@@ -130,38 +130,6 @@
     "present": "Present"
   },
   "welcome": "Welcome to Studio Town",
-  "streets": {
-    "works": {
-      "name": "WORKS GALLERY",
-      "malay": "GALERI KARYA",
-      "jawi": "ݢاليري کاريا",
-      "hint": "↘ Projects"
-    },
-    "journey": {
-      "name": "MAXDONALD'S",
-      "malay": "RESTORAN MAXDONALD'S",
-      "jawi": "رستوران ماکسدونلد",
-      "hint": "↖ Career"
-    },
-    "library": {
-      "name": "LIBRARY TOWER",
-      "malay": "MENARA PERPUSTAKAAN",
-      "jawi": "منارا ڤرڤوستاکاٴن",
-      "hint": "↗ Education"
-    },
-    "awards": {
-      "name": "HALL OF FAME",
-      "malay": "DEWAN KEMASYHURAN",
-      "jawi": "ديوان کمشهورن",
-      "hint": "↙ Awards · Activities"
-    },
-    "hobby": {
-      "name": "HOBBY LANE",
-      "malay": "LORONG HOBI",
-      "jawi": "لوروڠ هوبي",
-      "hint": "→ Hobby store"
-    }
-  },
   "menu": {
     "title": "Paused",
     "open": "Menu",
@@ -198,11 +166,6 @@
     "go": "Go to {name}",
     "library": "Study up in the library"
   },
-  "library": {
-    "sign": "LIBRARY",
-    "sub": "PERPUSTAKAAN · 图书馆",
-    "tower": "LIBRARY"
-  },
   "boot": {
     "title": "MAX//CHU",
     "sub": "NEURAL LINK · STUDIO TOWN",
@@ -212,7 +175,7 @@
         "OK"
       ],
       [
-        "decrypting city grid [KL-SECTOR 07]",
+        "decrypting city grid [SBY-SECTOR 01]",
         "OK"
       ],
       [
@@ -260,52 +223,5 @@
       "SALON": "Barber: haircuts",
       "KEDAI MAINAN": "Toy shop"
     }
-  },
-  "gallery": {
-    "name": "WORKS GALLERY",
-    "sub": "GALERI KARYA · ALL MY WORKS",
-    "wings": {
-      "mobile": "MOBILE APPS",
-      "web": "WEB",
-      "systems": "SYSTEMS"
-    }
-  },
-  "maxdonald": {
-    "name": "MaxDonald's",
-    "tag": "FAST FOOD · OPEN 24 HOURS",
-    "eotm": "EMPLOYEE OF THE MONTH",
-    "menu": [
-      [
-        "MAX BURGER",
-        "RM 9.90"
-      ],
-      [
-        "CODE FRIES",
-        "RM 4.50"
-      ],
-      [
-        "DEBUG NUGGETS",
-        "RM 7.20"
-      ],
-      [
-        "SHIP-IT SHAKE",
-        "RM 6.00"
-      ],
-      [
-        "KOPI 404",
-        "RM 3.50"
-      ],
-      [
-        "NASI LEMAK MAX",
-        "RM 8.90"
-      ]
-    ],
-    "wall": "OUR CREW"
-  },
-  "hall": {
-    "name": "HALL OF FAME",
-    "sub": "DEWAN KEMASYHURAN · AWARDS & ACTIVITIES",
-    "awards": "AWARDS",
-    "activities": "ACTIVITIES"
   }
 }

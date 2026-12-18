@@ -17,7 +17,7 @@ import { fill } from '@/components/ai/rich-text';
 import LandingOverlay from './landing-overlay';
 import TravelClock, { startTravel } from './travel-overlay';
 import { boot } from './boot';
-import type { Pointing } from './pointer';
+import type { Pointing } from './hud';
 import { actionsFor, BigMap, Clock, InfoPanel, Joystick, Legends, Minimap, Missions, PauseMenu, PointTip, Prompt, TimePopup } from './hud';
 import { sfx, startWorldSound, stopWorldSound, unlockAudio } from '@/lib/sfx';
 

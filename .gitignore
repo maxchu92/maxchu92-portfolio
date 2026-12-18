@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# pocket-city skill workspace (Python env)
+pocket-city/.venv/
+__pycache__/

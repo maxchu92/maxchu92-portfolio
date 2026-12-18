@@ -3,7 +3,7 @@
  * Kept outside React so per-frame updates don't re-render anything.
  */
 import type { DistrictId, Info } from './world-data';
-import { LANDING } from './layout';
+import { SPAWN } from './world';
 
 /** focus: the camera has flown up to a stand (or is flying back) */
 export type Mode = 'intro' | 'play' | 'focus' | 'outro';
@@ -48,7 +48,7 @@ export const game = {
   /** set when an area or the whole town is completed: the scene bursts confetti here */
   celebrate: null as null | { x: number; z: number; t: number; big: boolean },
   /** what the view is pointed at besides stands (a sign, a billboard), for the tooltip by the cursor */
-  onPointing: null as null | ((p: import('./pointer').Pointing | null) => void),
+  onPointing: null as null | ((p: import('./hud').Pointing | null) => void),
   /** fast travel: dissolving out, holding on the data screen, dissolving in at the destination */
   travel: { phase: 'idle' as 'idle' | 'out' | 'hold' | 'in', t: 0, to: '' as string },
   /** the superhero landing at the end of the drop: seconds since impact (-1 = none) and where */
@@ -57,15 +57,15 @@ export const game = {
 
 export function resetGame(skipIntro: boolean) {
   // on the pavement outside the works gallery, facing its door
-  game.player.x = LANDING.x;
-  game.player.z = LANDING.z;
-  game.player.heading = LANDING.yaw + Math.PI;
+  game.player.x = SPAWN.x;
+  game.player.z = SPAWN.z;
+  game.player.heading = SPAWN.yaw + Math.PI;
   game.player.face = 0;
   game.player.y = 0;
   game.player.ground = 0;
   game.player.vy = 0;
   game.jump = false;
-  game.cam.yaw = LANDING.yaw;
+  game.cam.yaw = SPAWN.yaw;
   game.cam.pitch = 0.08;
   game.bob = 0;
   game.keys.clear();

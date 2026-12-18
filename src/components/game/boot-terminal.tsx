@@ -113,7 +113,7 @@ export default function BootTerminal() {
           <p className="text-right text-[0.65rem] leading-tight text-[#5ef6ff]/60">
             SYS 9.2.0
             <br />
-            NODE KL-07
+            NODE SBY-01
           </p>
         </div>
 

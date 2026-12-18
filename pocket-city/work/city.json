@@ -1,0 +1,609 @@
+{
+ "name": "Tokyo",
+ "title": "Shibuya Center-gai, Tokyo",
+ "region": "Shibuya",
+ "place": "Center-gai, the scramble crossing and Hachikō Square",
+ "timezone": "Asia/Tokyo",
+ "level": 3.4,
+ "flag": "<svg aria-hidden='true' viewBox='0 0 30 20'><rect width='30' height='20' fill='#fbf7ee'/><circle cx='15' cy='10' r='5.6' fill='#c9584c'/></svg>",
+ "styles": {
+  "default": {
+   "facade": "office",
+   "wall": [
+    "#d8d4cd",
+    "#cdc8c0",
+    "#e1dcd2",
+    "#bdbab5",
+    "#d3cbbd"
+   ],
+   "roof": "flat",
+   "flatRoof": "#c9c5bd",
+   "parapet": 0.6,
+   "floor": 3.4,
+   "levels": 5,
+   "bay": 2.6,
+   "glass": [
+    "#9fb3bd",
+    "#8ea4b0"
+   ],
+   "frame": "#7d7f84",
+   "trim": "#ebe7e0",
+   "shop": "street",
+   "shopHeight": 3.8,
+   "awning": false,
+   "fascia": [
+    "#c8342b",
+    "#1f4f9c",
+    "#f2c230",
+    "#2b2b2b",
+    "#e8e4dc",
+    "#d0582f"
+   ]
+  },
+  "rules": [
+   {
+    "if": {
+     "maxArea": 35
+    },
+    "set": {
+     "facade": "plain",
+     "levels": 1,
+     "shop": "none",
+     "wall": [
+      "#bdbab5"
+     ]
+    }
+   },
+   {
+    "if": {
+     "type": "bridge"
+    },
+    "set": {
+     "facade": "glass",
+     "shop": "none",
+     "wall": [
+      "#e2ddd4"
+     ]
+    }
+   },
+   {
+    "if": {
+     "minArea": 1500
+    },
+    "set": {
+     "facade": "plain",
+     "wall": [
+      "#ece8e0",
+      "#e4dfd6"
+     ],
+     "shop": "poi",
+     "bay": 4.2,
+     "shopHeight": 4.6,
+     "floor": 4.0
+    }
+   },
+   {
+    "if": {
+     "type": "office"
+    },
+    "set": {
+     "facade": "glass",
+     "wall": [
+      "#c9d1d6"
+     ],
+     "glass": [
+      "#8fa6b3",
+      "#a2b5bf"
+     ]
+    }
+   },
+   {
+    "if": {
+     "minLevels": 7
+    },
+    "set": {
+     "facade": "office",
+     "bay": 2.4
+    }
+   },
+   {
+    "if": {
+     "maxLevels": 3,
+     "maxArea": 140
+    },
+    "set": {
+     "facade": "plain",
+     "wall": [
+      "#d6d0c6",
+      "#c9c3b9",
+      "#ddd6c9"
+     ]
+    }
+   }
+  ]
+ },
+ "buildings": {},
+ "palette": {
+  "ground": "#dcd8d0",
+  "road": "#a6a3a4",
+  "pavement": "#cfcbc4",
+  "walk": "#c9c5be",
+  "grass": "#a9cc7a",
+  "slab": "#cfc7b8",
+  "marking": "#f6f3ec",
+  "kerb": "#bdb8b0",
+  "paving": "#b0aca5",
+  "water": "#86aeb4"
+ },
+ "paving": {
+  "style": "slabs",
+  "size": 0.22,
+  "colour": "#a19d97",
+  "stone": "#c7c3bc"
+ },
+ "lamp": {
+  "colour": "#6f7378",
+  "height": 5.0,
+  "head": "#f4efe2",
+  "auto": true
+ },
+ "shops": {
+  "signs": [
+   "カフェ",
+   "ラーメン",
+   "古着",
+   "カラオケ",
+   "薬局",
+   "居酒屋",
+   "雑貨",
+   "靴"
+  ],
+  "font": "'Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic',sans-serif",
+  "fascias": [
+   "#c8342b",
+   "#1f4f9c",
+   "#f2c230",
+   "#2b2b2b",
+   "#e8e4dc",
+   "#d0582f",
+   "#3a8a5c"
+  ]
+ },
+ "trees": {
+  "default": {
+   "style": 1,
+   "colours": [
+    "#86b36a",
+    "#9fc274"
+   ],
+   "height": 9,
+   "autumn": "#c98a3f",
+   "spring": "#b6d97a"
+  },
+  "rules": [],
+  "extra": [
+   [
+    96.5,
+    -30.5,
+    7,
+    "Square tree"
+   ],
+   [
+    92.5,
+    -19.5,
+    7,
+    "Square tree"
+   ],
+   [
+    84.5,
+    -22.5,
+    6.5,
+    "Square tree"
+   ]
+  ]
+ },
+ "people": {
+  "clothes": [
+   "#2b2d33",
+   "#3d4a5e",
+   "#5a5048",
+   "#c9b99c",
+   "#8b8f96",
+   "#e6e0d4",
+   "#6b3c3c",
+   "#2f4a43"
+  ],
+  "pants": [
+   "#2a2b30",
+   "#3a3f4a",
+   "#4e4a46",
+   "#2f3a52"
+  ],
+  "umbrellas": [
+   "#e9eef0",
+   "#e9eef0",
+   "#e9eef0",
+   "#2b2d33",
+   "#2f3a52",
+   "#e9eef0",
+   "#8f2f2f"
+  ]
+ },
+ "vehicles": {
+  "kinds": [
+   "small",
+   "small",
+   "hatch",
+   "mpv",
+   "sedan",
+   "van"
+  ],
+  "colours": [
+   "#f2f2ee",
+   "#eae6db",
+   "#2e3139",
+   "#99a3ae",
+   "#c9ccd0"
+  ],
+  "plate": "#f2f2ea",
+  "taxi": {
+   "share": 0.35,
+   "colours": [
+    "#2a2f45"
+   ],
+   "kind": "mpv",
+   "sign": "#faeaa2"
+  }
+ },
+ "seasonLabel": "Season",
+ "seasons": [
+  {
+   "id": "rainnight",
+   "label": "Winter rain, night",
+   "icon": "winter",
+   "leaves": "bare",
+   "wet": true,
+   "wx": "rain",
+   "umbrellas": true,
+   "coats": true,
+   "night": 0.8,
+   "litShare": 0.8,
+   "crowd": 1.0,
+   "cafes": "closed",
+   "note": {
+    "text": "Tokyo's December normal is 57.9 mm of rain, with nights falling to about 3.8 °C.",
+    "source": "Japan Meteorological Agency",
+    "url": "https://www.data.jma.go.jp/stats/etrn/view/nml_sfc_ym.php?prec_no=44&block_no=47662&year=&month=&day=&view="
+   }
+  },
+  {
+   "id": "spring",
+   "label": "Spring",
+   "leaves": "spring",
+   "crowd": 1.2,
+   "note": {
+    "text": "April in Tokyo averages 14.3 °C, with daytime highs near 19.4 °C.",
+    "source": "Japan Meteorological Agency",
+    "url": "https://www.data.jma.go.jp/stats/etrn/view/nml_sfc_ym.php?prec_no=44&block_no=47662&year=&month=&day=&view="
+   }
+  },
+  {
+   "id": "tsuyu",
+   "label": "June rain",
+   "icon": "spring",
+   "leaves": "summer",
+   "wet": true,
+   "wx": "drizzle",
+   "umbrellas": true,
+   "crowd": 0.9,
+   "cafes": "closed",
+   "note": {
+    "text": "June brings Tokyo 167.8 mm of rain in a normal year.",
+    "source": "Japan Meteorological Agency",
+    "url": "https://www.data.jma.go.jp/stats/etrn/view/nml_sfc_ym.php?prec_no=44&block_no=47662&year=&month=&day=&view="
+   }
+  },
+  {
+   "id": "summer",
+   "label": "Summer",
+   "leaves": "summer",
+   "crowd": 1.3,
+   "haze": true,
+   "note": {
+    "text": "In August Tokyo's average daily high is 31.3 °C.",
+    "source": "Japan Meteorological Agency",
+    "url": "https://www.data.jma.go.jp/stats/etrn/view/nml_sfc_ym.php?prec_no=44&block_no=47662&year=&month=&day=&view="
+   }
+  },
+  {
+   "id": "autumn",
+   "label": "Autumn",
+   "leaves": "autumn",
+   "crowd": 1.1,
+   "note": {
+    "text": "October is Tokyo's wettest month, with 234.8 mm of rain in a normal year.",
+    "source": "Japan Meteorological Agency",
+    "url": "https://www.data.jma.go.jp/stats/etrn/view/nml_sfc_ym.php?prec_no=44&block_no=47662&year=&month=&day=&view="
+   }
+  }
+ ],
+ "occasions": [],
+ "months": [
+  "rainnight",
+  "rainnight",
+  "spring",
+  "spring",
+  "spring",
+  "tsuyu",
+  "summer",
+  "summer",
+  "summer",
+  "autumn",
+  "autumn",
+  "rainnight"
+ ],
+ "cameras": {
+  "iso": {
+   "yaw": -20,
+   "pitch": 34,
+   "x": 0,
+   "y": 0,
+   "z": 6
+  }
+ },
+ "views": [
+  {
+   "id": "crossing",
+   "label": "Scramble crossing",
+   "camera": {
+    "yaw": -20,
+    "pitch": 30,
+    "zoom": 2.6,
+    "x": 62,
+    "y": 15,
+    "z": 3
+   }
+  },
+  {
+   "id": "gate",
+   "label": "Center-gai gate",
+   "camera": {
+    "yaw": -20,
+    "pitch": 20,
+    "zoom": 6,
+    "x": 34,
+    "y": 31,
+    "z": 4.5
+   }
+  },
+  {
+   "id": "street",
+   "label": "Down Center-gai",
+   "camera": {
+    "yaw": 80,
+    "pitch": 28,
+    "zoom": 3.4,
+    "x": 5,
+    "y": 45,
+    "z": 4
+   }
+  },
+  {
+   "id": "screen",
+   "label": "QFRONT",
+   "camera": {
+    "yaw": -125,
+    "pitch": 18,
+    "zoom": 3.2,
+    "x": 44,
+    "y": 40,
+    "z": 22
+   }
+  },
+  {
+   "id": "s109",
+   "label": "Shibuya 109",
+   "camera": {
+    "yaw": -15,
+    "pitch": 12,
+    "zoom": 4.2,
+    "x": -63,
+    "y": -24,
+    "z": 22
+   }
+  },
+  {
+   "id": "hachiko",
+   "label": "Hachikō",
+   "camera": {
+    "yaw": 160,
+    "pitch": 40,
+    "zoom": 5,
+    "x": 89.5,
+    "y": -27,
+    "z": 1.2
+   }
+  }
+ ],
+ "legend": [
+  {
+   "name": "Scramble crossing",
+   "source": "OpenStreetMap",
+   "count": "",
+   "icon": "streets",
+   "camera": {
+    "yaw": -20,
+    "pitch": 30,
+    "zoom": 2.6,
+    "x": 62,
+    "y": 15,
+    "z": 3
+   }
+  },
+  {
+   "name": "Hachikō statue",
+   "source": "OpenStreetMap · photos",
+   "count": "",
+   "icon": "landmark",
+   "camera": {
+    "yaw": 160,
+    "pitch": 40,
+    "zoom": 5,
+    "x": 89.5,
+    "y": -27,
+    "z": 1.2
+   }
+  },
+  {
+   "name": "Shibuya 109",
+   "source": "Published data · photos",
+   "count": "",
+   "icon": "landmark",
+   "camera": {
+    "yaw": -15,
+    "pitch": 12,
+    "zoom": 4.2,
+    "x": -63,
+    "y": -24,
+    "z": 22
+   }
+  },
+  {
+   "name": "QFRONT",
+   "source": "Published data · photos",
+   "count": "",
+   "icon": "landmark",
+   "camera": {
+    "yaw": -125,
+    "pitch": 18,
+    "zoom": 3.2,
+    "x": 44,
+    "y": 40,
+    "z": 22
+   }
+  },
+  {
+   "name": "Center-gai gate",
+   "source": "Photographs",
+   "count": "",
+   "icon": "landmark",
+   "camera": {
+    "yaw": -20,
+    "pitch": 20,
+    "zoom": 6,
+    "x": 34,
+    "y": 31,
+    "z": 4.5
+   }
+  },
+  {
+   "name": "Shops",
+   "source": "OpenStreetMap",
+   "count": "188",
+   "icon": "shops",
+   "camera": {
+    "yaw": 70,
+    "pitch": 30,
+    "zoom": 3,
+    "x": -10,
+    "y": 40,
+    "z": 4
+   }
+  }
+ ],
+ "notes": [
+  {
+   "title": "Center-gai",
+   "text": "The shopping street runs about 350 m from the scramble crossing into Udagawachō; in 2011 its main street was renamed Basketball Street, a name few people use.",
+   "links": [
+    {
+     "label": "Wikipedia (ja)",
+     "url": "https://ja.wikipedia.org/wiki/%E6%B8%8B%E8%B0%B7%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC%E8%A1%97"
+    }
+   ]
+  },
+  {
+   "title": "QFRONT",
+   "text": "QFRONT, the glass building on the crossing corner, was finished in 1999: 8 storeys above ground, 41.69 m tall, with street screens built into a double-skin curtain wall. Since 2013 a 13 × 7.7 m main screen sits inside a larger 19 × 23.9 m screen; what they show here is illustrative.",
+   "links": [
+    {
+     "label": "Wikipedia (ja)",
+     "url": "https://ja.wikipedia.org/wiki/QFRONT"
+    }
+   ]
+  },
+  {
+   "title": "The gate",
+   "text": "Two silver posts curve over the street entrance, each carrying a vertical 渋谷センター街 sign, with a banner hung between them. Its size here is read from photographs.",
+   "links": [
+    {
+     "label": "Wikimedia Commons (2020)",
+     "url": "https://commons.wikimedia.org/wiki/File:Shibuya_Center-Gai_entrance_2020-04-19.jpg"
+    },
+    {
+     "label": "Wikimedia Commons (2014)",
+     "url": "https://commons.wikimedia.org/wiki/File:%E6%B8%8B%E8%B0%B7%E3%82%B9%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%96%E3%83%AB%E4%BA%A4%E5%B7%AE%E7%82%B9_2014-05-27.jpg"
+    }
+   ]
+  },
+  {
+   "title": "Shop signs",
+   "text": "Every shop sign shows the shop's name as OpenStreetMap records it, in the script the map uses; positions and what each shop sells come from the same data. Names change faster than the map, so a few may be out of date.",
+   "links": [
+    {
+     "label": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/#map=18/35.6602/139.6999"
+    }
+   ]
+  },
+  {
+   "title": "Shibuya 109",
+   "text": "Designed by Takeyama Minoru and opened in 1979, its round elevator tower clad in aluminium panels fills the sharp corner where Dōgenzaka and Bunkamura-dōri fork, with the name in red on top. The poster on the tower is illustrative.",
+   "links": [
+    {
+     "label": "Wikipedia (ja)",
+     "url": "https://ja.wikipedia.org/wiki/SHIBUYA109"
+    },
+    {
+     "label": "Wikimedia Commons",
+     "url": "https://commons.wikimedia.org/wiki/File:Shibuya_109.jpg"
+    },
+    {
+     "label": "Wikimedia Commons (2)",
+     "url": "https://commons.wikimedia.org/wiki/File:Jpn_shibuya_109.jpg"
+    }
+   ]
+  },
+  {
+   "title": "Hachikō",
+   "text": "The bronze Akita was rebuilt in August 1948 by Andō Takeshi; since 1989 it faces east towards the station exit, on a pedestal lowered so people can touch it. Here the dog is drawn three times life size so it can be seen at map scale.",
+   "links": [
+    {
+     "label": "Wikipedia (ja)",
+     "url": "https://ja.wikipedia.org/wiki/%E5%BF%A0%E7%8A%AC%E3%83%8F%E3%83%81%E5%85%AC"
+    },
+    {
+     "label": "Wikimedia Commons",
+     "url": "https://commons.wikimedia.org/wiki/File:Hachiko_square_2020-04-19.jpg"
+    }
+   ]
+  },
+  {
+   "title": "What is illustrative",
+   "text": "Measured from OpenStreetMap: footprints, heights, streets, crossings, the sky bridges and the statue’s spot. Drawn by eye: façade colours, the screens’ pictures, the banner, the drum’s height above its roof, the square’s trees, lamps, people, umbrellas and traffic. The station building is larger than the plot and is cut at its edge.",
+   "links": [
+    {
+     "label": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/#map=18/35.6596/139.6998"
+    }
+   ]
+  }
+ ],
+ "credits": [
+  {
+   "label": "Japan Meteorological Agency climate normals",
+   "url": "https://www.data.jma.go.jp/stats/etrn/view/nml_sfc_ym.php?prec_no=44&block_no=47662&year=&month=&day=&view="
+  }
+ ],
+ "vivid": true
+}

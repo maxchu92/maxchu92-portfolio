@@ -6,8 +6,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import type { BloomEffect, VignetteEffect } from 'postprocessing';
 import { game } from './state';
-import { INTERIORS } from './city-data';
-import { glslLocal } from './layout';
 import { env, onEnv, stepEnv, sunDirection } from './env';
 
 /* Sky dome, sun and moon on one turning arc, stars, rain, lights and the glow pass, all driven by env. */
@@ -311,7 +309,8 @@ function Rain({ count }: { count: number }) {
         .replace(
           'void main() {',
           `void main() {
-          ${INTERIORS.map((b) => `{ vec2 l = ${glslLocal(b.f, 'vRainW')}; if (l.x > ${(b.x0 - 0.3).toFixed(2)} && l.x < ${(b.x1 + 0.3).toFixed(2)} && l.y > ${(b.z0 - 0.3).toFixed(2)} && l.y < ${(b.z1 + 0.3).toFixed(2)} && vRainW.y < ${(b.h + 0.4).toFixed(2)}) discard; }`).join('\n')}`
+          // map-v2: no roofs yet. The new map's interiors go here: discard rain drawn under a roof
+          `
         );
     };
     m.customProgramCacheKey = () => 'rain-indoors';

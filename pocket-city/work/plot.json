@@ -1,0 +1,23 @@
+{
+ "lat": 35.6595653,
+ "lon": 139.699799,
+ "rotation": -20.0,
+ "size": 270.0,
+ "asked": {
+  "lat": 35.65968,
+  "lon": 139.69985
+ },
+ "moved_m": 13.5,
+ "famous_inside": [
+  "MAGNET SHIBUYA",
+  "Q-FRONT",
+  "Shibuya 109"
+ ],
+ "famous_cut": [
+  "way/904734439",
+  "渋谷"
+ ],
+ "keep_missing": [],
+ "place": "",
+ "osm_base": "2026-12-16T07:46:21Z"
+}

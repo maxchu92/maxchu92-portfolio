@@ -1,0 +1,23 @@
+{
+ "lat": 3.1473655,
+ "lon": 101.7121713,
+ "rotation": 38.0,
+ "size": 350.0,
+ "asked": {
+  "lat": 3.14765,
+  "lon": 101.71215
+ },
+ "moved_m": 31.5,
+ "famous_inside": [
+  "Fahrenheit 88",
+  "Lot 10",
+  "MR6 Bukit Bintang"
+ ],
+ "famous_cut": [
+  "Pavilion Kuala Lumpur",
+  "The Starhill"
+ ],
+ "keep_missing": [],
+ "place": "",
+ "osm_base": "2026-12-16T09:11:38Z"
+}

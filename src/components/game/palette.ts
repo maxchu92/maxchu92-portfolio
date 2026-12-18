@@ -14,7 +14,7 @@ export const NEON = {
 /** colours neon signs are drawn in */
 export const SIGN_COLORS = ['#ff3b3b', '#ff3fd1', '#26e3ff', '#ffc531', '#ff6a1f', '#5dff8a', '#fff1d6'];
 
-/** KL shoplot and tower walls: painted concrete, tiles, dark glass */
+/** wall colours (from the earlier town; the Shibuya map has its own in shibuya.tsx) */
 export const WALLS = ['#a9574a', '#7c4a40', '#4f5a78', '#65718f', '#cdbd9c', '#b9a985', '#8e3a35', '#3f4659', '#9c988f', '#6e5a50'];
 export const TOWER_WALLS = ['#1c2238', '#232a44', '#2a2f3e', '#1a1f2e'];
 

@@ -8,9 +8,9 @@ import { fill } from '@/components/ai/rich-text';
 import copy from '@/data/game-page.json';
 import { game } from './state';
 import { BOUNDS, DISTRICTS, ITEMS, type DistrictId, type Info } from './world-data';
-import { CORNERS, ROADS, cornerPoint, edgePoint, roadPoint, siteCorners, type Site } from './layout';
 import { NEON, CLEAR_KEYS, type Weather } from './palette';
 import { env } from './env';
+import { MAP as CITY } from './shibuya-data';
 import { isMuted, onMuted, setMuted } from '@/lib/sfx';
 
 const H = copy.hud;
@@ -97,12 +97,13 @@ const MAP = 150;
 const MAP_RATIO = (BOUNDS.maxZ - BOUNDS.minZ) / (BOUNDS.maxX - BOUNDS.minX);
 const sx = (x: number, k = 1) => ((x - BOUNDS.minX) / (BOUNDS.maxX - BOUNDS.minX)) * MAP * k;
 const sz = (z: number, k = 1) => ((z - BOUNDS.minZ) / (BOUNDS.maxZ - BOUNDS.minZ)) * MAP * MAP_RATIO * k;
+/** the buildings' footprints and the roads, as SVG paths for a map drawn k times the base size */
+const footprints = (k: number) =>
+  CITY.buildings.filter((b) => b.min < 2.2).map((b) => 'M' + b.r.map((p) => `${sx(p[0], k).toFixed(1)},${sz(p[1], k).toFixed(1)}`).join('L') + 'Z').join('');
+const roadPath = (k: number) =>
+  CITY.roads.flatMap((poly) => poly.map((r) => 'M' + r.map((p) => `${sx(p[0], k).toFixed(1)},${sz(p[1], k).toFixed(1)}`).join('L') + 'Z')).join('');
 
-/** the town drawn as a cyan street map with the areas outlined, the stands as dots and you as an arrow */
-/** a polygon's points attribute from world points */
-const poly = (pts: [number, number][], k: number) => pts.map(([x, z]) => `${sx(x, k).toFixed(1)},${sz(z, k).toFixed(1)}`).join(' ');
-/** the junction box: where the four kerb corners are */
-const junction = CORNERS.map((c) => cornerPoint(c, 'carriage'));
+/** the map drawn in cyan: the walkable square, the areas outlined, fast-travel pins and you as an arrow */
 
 /** N/E/S/W round the edge of a map, north up */
 function Compass({ big }: { big?: boolean }) {
@@ -163,23 +164,17 @@ function MapSvg({
         </pattern>
       </defs>
       <rect width={W} height={Hh} fill={`url(#grid${k})`} />
-      {/* the corner blocks, then the two streets over them */}
-      {CORNERS.map((c) => (
-        <polygon key={c.id} points={poly([cornerPoint(c, 'street'), edgePoint(c, 'a1', 'street', 120), edgePoint(c, 'a2', 'street', 120)], k)} fill="rgb(94 246 255 / 0.05)" />
-      ))}
-      {ROADS.map((r) => (
-        <polygon
-          key={r.id}
-          points={poly([roadPoint(r, r.length, -r.street), roadPoint(r, r.length, r.street), roadPoint(r, -r.length, r.street), roadPoint(r, -r.length, -r.street)], k)}
-          fill="rgb(94 246 255 / 0.16)"
-          stroke="rgb(94 246 255 / 0.55)"
-          strokeWidth={k > 1 ? 1.2 : 0.6}
-        />
-      ))}
+      {/* the walkable square */}
+      <rect x={sx(BOUNDS.minX, k)} y={sz(BOUNDS.minZ, k)} width={sx(BOUNDS.maxX, k) - sx(BOUNDS.minX, k)} height={sz(BOUNDS.maxZ, k) - sz(BOUNDS.minZ, k)} fill="rgb(94 246 255 / 0.05)" stroke="rgb(94 246 255 / 0.45)" strokeWidth={k > 1 ? 1.2 : 0.6} />
+      <path d={roadPath(k)} fill="rgb(94 246 255 / 0.08)" fillRule="evenodd" />
+      <path d={footprints(k)} fill="rgb(94 246 255 / 0.16)" stroke="rgb(94 246 255 / 0.35)" strokeWidth={k > 1 ? 0.6 : 0.3} />
       {DISTRICTS.map((d) => (
         <g key={d.id} className={onPick ? 'cursor-pointer' : undefined} onClick={onPick ? () => onPick(d.id) : undefined}>
-          <polygon
-            points={poly(d.id === 'plaza' ? junction : siteCorners(d.id as Site), k)}
+          <rect
+            x={sx(d.x - d.w / 2, k)}
+            y={sz(d.z - d.d / 2, k)}
+            width={sx(d.x + d.w / 2, k) - sx(d.x - d.w / 2, k)}
+            height={sz(d.z + d.d / 2, k) - sz(d.z - d.d / 2, k)}
             fill={onPick ? 'rgb(0 0 0 / 0.001)' : 'transparent'}
             stroke={NEON[d.id]}
             strokeOpacity={0.75}
@@ -189,9 +184,6 @@ function MapSvg({
             {k > 1 ? d.name : d.name.split(' ')[0]}
           </text>
         </g>
-      ))}
-      {ITEMS.map((it) => (
-        <rect key={it.id} x={sx(it.x, k) - 1.3 * Math.sqrt(k)} y={sz(it.z, k) - 1.3 * Math.sqrt(k)} width={2.6 * Math.sqrt(k)} height={2.6 * Math.sqrt(k)} transform={`rotate(45 ${sx(it.x, k)} ${sz(it.z, k)})`} fill={game.visited.has(it.id) ? 'rgb(94 246 255 / 0.35)' : '#f3e600'} />
       ))}
       {/* fast-travel points: a blue map pin with a hexagon in it, its tip on the spot */}
       {DISTRICTS.map((d) => {
@@ -468,7 +460,10 @@ export function Prompt({ it, actions, selected, touch, onPick }: { it: Info | nu
 }
 
 /** the tooltip by the cursor for signs and billboards: a red label, then a framed bar with an icon and the name */
-export function PointTip({ p }: { p: import('./pointer').Pointing | null }) {
+/** something you're pointing at that isn't a stand (a sign, a screen): the new map reports these through game.onPointing */
+export type Pointing = { id: string; kind: 'shop' | 'street' | 'billboard'; name: string; sub: string; about: string };
+
+export function PointTip({ p }: { p: Pointing | null }) {
   if (!p) return null;
   const P = copy.pointing;
   const Icon = p.kind === 'street' ? Signpost : p.kind === 'billboard' ? Tv : Store;
@@ -509,8 +504,9 @@ export function Missions({ state }: { state: MissionState }) {
     return { n: all.filter((x) => game.visited.has(x.id)).length, total: all.length };
   };
   const list = [
-    ...(['works', 'journey', 'library', 'awards', 'hobby'] as const).map((id) => ({ key: id, label: Q[id], ...per(id) })),
-    { key: 'explore', label: Q.explore, n: DISTRICTS.filter((d) => game.areas.has(d.id)).length , total: DISTRICTS.length },
+    // a mission for each area on the map, and one to visit them all when there is more than one
+    ...(['works', 'journey', 'library', 'awards', 'hobby'] as const).filter((id) => DISTRICTS.some((d) => d.id === id)).map((id) => ({ key: id, label: Q[id], ...per(id) })),
+    ...(DISTRICTS.length > 1 ? [{ key: 'explore', label: Q.explore, n: DISTRICTS.filter((d) => game.areas.has(d.id)).length, total: DISTRICTS.length }] : []),
     { key: 'weather', label: Q.weather, n: state.weather ? 1 : 0, total: 1 },
   ];
   const done = list.filter((m) => m.n >= m.total).length;
@@ -785,7 +781,7 @@ export function PauseMenu({
             <p className="cy-mono text-[0.65rem] uppercase tracking-[0.3em] text-[#5ef6ff]/60">{H.title}</p>
             <h2 className="cy-red text-3xl font-semibold uppercase tracking-wide">{M.title}</h2>
           </div>
-          <span className="cy-mono cy-yellow text-xs tabular-nums">{fill(M.progress, { n: visited, total: ITEMS.length })}</span>
+          {ITEMS.length > 0 && <span className="cy-mono cy-yellow text-xs tabular-nums">{fill(M.progress, { n: Math.min(visited, ITEMS.length), total: ITEMS.length })}</span>}
         </div>
 
         <button ref={first} type="button" onClick={onResume} className="cy-btn mt-5 flex w-full items-center justify-between px-4 py-3 text-base font-medium">
