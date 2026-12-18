@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
-import type { BloomEffect, VignetteEffect } from 'postprocessing';
+import { Bloom, DepthOfField, EffectComposer, Vignette } from '@react-three/postprocessing';
+import type { BloomEffect, DepthOfFieldEffect, VignetteEffect } from 'postprocessing';
 import { game } from './state';
 import { env, onEnv, stepEnv, sunDirection } from './env';
 
@@ -353,19 +353,24 @@ function Rain({ count }: { count: number }) {
   return <lineSegments ref={ref} geometry={geometry} material={material} frustumCulled={false} />;
 }
 
-/** advances env each frame and applies it to the scene-wide things: background, fog, lights */
+/**
+ * Exponential fog thick enough to be all fog colour at the look's `fogFar`: far towers melt into the night instead of
+ * stopping at a line, and whatever is out past it never pops in.
+ */
+const fogDensity = (far: number) => 1.6 / far;
+
+/** advances env each frame and applies it to the scene-wide things: background, fog, lights (one moon or sun, one sky fill) */
 function EnvDriver() {
   const { scene } = useThree();
   const hemi = useRef<THREE.HemisphereLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
   useEffect(() => {
-    scene.fog = new THREE.Fog(env.col.fog.clone(), 14, 95);
+    scene.fog = new THREE.FogExp2(env.col.fog.getHex(), fogDensity(env.num.fogFar));
     scene.background = env.col.fog.clone();
     return onEnv(() => {
-      const fog = scene.fog as THREE.Fog;
+      const fog = scene.fog as THREE.FogExp2;
       fog.color.copy(env.col.fog);
-      fog.near = 14 + env.day * 8;
-      fog.far = env.num.fogFar;
+      fog.density = fogDensity(env.num.fogFar);
       (scene.background as THREE.Color).copy(env.col.fog);
       if (hemi.current) {
         hemi.current.color.copy(env.col.hemiSky);
@@ -406,21 +411,39 @@ export function SkyAndLights({ low }: { low: boolean }) {
   );
 }
 
-/** glow: only things brighter than white (neon, lanterns, lit windows) bloom */
-export function Effects({ low }: { low: boolean }) {
+/**
+ * Glow, on desktop only (phones fake it with halos, maps/kit/street-props.tsx): the scene is drawn in HDR and only
+ * what is brighter than white (neon, lit windows, lamps) blooms, at a reduced resolution, with a soft, moderate halo.
+ */
+export function Effects() {
   const bloom = useRef<BloomEffect>(null);
   const vignette = useRef<VignetteEffect>(null);
+  const dof = useRef<DepthOfFieldEffect>(null);
+  // depth of field: sharp from the camera out past the player (or ~25 m ahead in first person), softening with
+  // distance, so the far streets and the world past the map edge melt into a blur
+  useFrame(({ camera }) => {
+    const d = dof.current;
+    if (!d) return;
+    const toPlayer = Math.hypot(camera.position.x - game.player.x, camera.position.z - game.player.z);
+    d.cocMaterial.focusDistance = Math.max(25, toPlayer + 18);
+    d.cocMaterial.focusRange = 70;
+  });
   useEffect(
     () =>
       onEnv(() => {
-        if (bloom.current) bloom.current.intensity = env.num.bloom;
+        if (bloom.current) {
+          bloom.current.intensity = env.num.bloom * 1.5;
+          // at night only the bright windows and signs pass (~0.85); by day keep the sky and lit walls out of it
+          bloom.current.luminanceMaterial.threshold = 1 - 0.15 * Math.min(1, env.num.litWindows / 0.55);
+        }
         if (vignette.current) vignette.current.darkness = env.num.vignette;
       }),
     []
   );
   return (
-    <EffectComposer multisampling={low ? 0 : 4}>
-      <Bloom ref={bloom} mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.25} intensity={1.2} radius={0.8} />
+    <EffectComposer multisampling={4}>
+      <DepthOfField ref={dof} focusDistance={30} focusRange={70} bokehScale={3} resolutionScale={0.5} />
+      <Bloom ref={bloom} mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.25} intensity={0.8} radius={0.78} levels={7} resolutionScale={0.5} />
       <Vignette ref={vignette} offset={0.3} darkness={0.5} />
     </EffectComposer>
   );

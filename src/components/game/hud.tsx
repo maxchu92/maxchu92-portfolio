@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Award, BookOpen, Check, ExternalLink, CloudRain, Eye, Flag, Gamepad2, Moon, Navigation, PersonStanding, Signpost, Store, Sun, Ticket, Tv, Volume2, VolumeX, ImageIcon } from 'lucide-react';
+import { Award, BookOpen, Bug, BugOff, Check, ExternalLink, CloudRain, Eye, Flag, Gamepad2, Moon, Navigation, PersonStanding, Signpost, Store, Sun, Ticket, Tv, Volume2, VolumeX, ImageIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { fill } from '@/components/ai/rich-text';
 import copy from '@/data/game-page.json';
-import { game } from './state';
+import { game, type DebugLook } from './state';
 import { BOUNDS, DISTRICTS, ITEMS, type DistrictId, type Info } from './world-data';
 import { NEON, CLEAR_KEYS, type Weather } from './palette';
 import { env } from './env';
@@ -232,14 +232,65 @@ function MapSvg({
 
 /** the corner navigator: zoomed in and following you, north up; click it for the big map */
 const NAV_ZOOM = 3.2;
-export function Minimap({ onOpen }: { onOpen: () => void }) {
+export function Minimap({ onOpen, debug }: { onOpen: () => void; debug?: boolean }) {
   return (
     <button type="button" onClick={onOpen} aria-label={H.map} title={H.map} className="cy-panel pointer-events-auto block p-1.5 transition-[filter] hover:brightness-125 md:p-2">
       <span className="relative block">
         <MapSvg k={NAV_ZOOM} follow={150} className="h-[104px] w-[104px] md:h-[150px] md:w-[150px]" />
         <Compass />
       </span>
+      {debug && <DebugCoords />}
     </button>
+  );
+}
+
+/**
+ * Debug mode, under the minimap: where you are (X across the map, Y down it, as the minimap draws them: world x and
+ * z, in metres) and which way you face, in degrees clockwise from the minimap's north.
+ */
+function DebugCoords() {
+  const text = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    let last = '';
+    const tick = () => {
+      const { x, z } = game.player;
+      const deg = ((((-game.cam.yaw * 180) / Math.PI) % 360) + 360) % 360;
+      const t = `X ${x.toFixed(1)}  Y ${z.toFixed(1)}  ${Math.round(deg) % 360}°`;
+      if (t !== last && text.current) {
+        text.current.textContent = t;
+        last = t;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return <span ref={text} className="cy-mono cy-yellow mt-1 block whitespace-pre text-center text-[0.6rem] tabular-nums md:text-[0.7rem]" />;
+}
+
+/** debug mode, by the crosshair: the model it's on, which building, how far, and the hit point */
+export function DebugLookTip() {
+  const [look, setLook] = useState<DebugLook | null>(null);
+  useEffect(() => {
+    game.onDebugLook = setLook;
+    return () => {
+      game.onDebugLook = null;
+    };
+  }, []);
+  return (
+    <div className="cy-mono pointer-events-none absolute left-1/2 top-1/2 mt-5 -translate-x-1/2 whitespace-nowrap text-center text-[0.65rem] leading-tight [text-shadow:0_1px_3px_rgba(0,0,0,0.95)] md:text-xs">
+      <p className="uppercase tracking-[0.2em] text-[#5ef6ff]/70">{M.debugLooking}</p>
+      <p className="cy-yellow text-sm font-semibold">{look ? look.name : M.debugNothing}</p>
+      {look && (
+        <>
+          {look.detail && <p className="text-[#d8fbff]/85">{look.detail}</p>}
+          <p className="tabular-nums text-[#d8fbff]/70">
+            {look.dist.toFixed(1)} m · ({look.x.toFixed(1)}, {look.y.toFixed(1)}, {look.z.toFixed(1)})
+          </p>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -754,9 +805,13 @@ export function PauseMenu({
   onResume,
   onTeleport,
   leave,
+  debug,
+  onDebug,
 }: {
   view: 'first' | 'third';
   onView: (v: 'first' | 'third') => void;
+  debug: boolean;
+  onDebug: (on: boolean) => void;
   visited: number;
   onResume: () => void;
   onTeleport: (id: DistrictId) => void;
@@ -814,6 +869,20 @@ export function PauseMenu({
                 ] as const
               ).map(([m, Icon, label]) => (
                 <button key={label} type="button" aria-pressed={mute === m} onClick={() => setMuted(m)} className="cy-btn flex flex-1 items-center justify-center gap-1.5 px-3 py-2 text-sm">
+                  <Icon className="h-4 w-4" /> {label}
+                </button>
+              ))}
+            </div>
+
+            <h3 className={heading}>{M.debug}</h3>
+            <div className="mb-5 flex gap-1.5">
+              {(
+                [
+                  [true, Bug, M.debugOn],
+                  [false, BugOff, M.debugOff],
+                ] as const
+              ).map(([on, Icon, label]) => (
+                <button key={label} type="button" aria-pressed={debug === on} onClick={() => onDebug(on)} className="cy-btn flex flex-1 items-center justify-center gap-1.5 px-3 py-2 text-sm">
                   <Icon className="h-4 w-4" /> {label}
                 </button>
               ))}

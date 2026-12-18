@@ -15,8 +15,15 @@ export type MapData = {
   blocks: Pt[][][];
   crossings: [Pt, Pt][];
   trees: Pt[];
-  signals: Pt[];
+  /** pedestrian signals: [x, z] or [x, z, yaw] (yaw turns the head to face across the road) */
+  signals: number[][];
   centerlines: Pt[][];
+  /** benches from OpenStreetMap (bus stops, along the sidewalks): [x, z, yaw], front facing +z turned by yaw */
+  benches?: [number, number, number][];
+  /** the real buildings in a 50 m band round the square (out of bounds, drawn as neon-outlined blocks) */
+  outer?: { r: Pt[]; h: number }[];
+  /** the roads in that band */
+  outerRoads?: Pt[][][];
   pois: { n: string; x: number; z: number }[];
 };
 
@@ -42,6 +49,9 @@ function nearEdge(ring: Pt[], x: number, z: number, r: number) {
   }
   return false;
 }
+
+/** the fence and roadblocks run this far inside the edge of the square: the line you can't walk past */
+export const EDGE_INSET = 2.5;
 
 export type Collision = {
   /** is a circle of radius r at (x, z) inside or touching a building (or a landmark's solid)? */
@@ -72,6 +82,8 @@ export function makeCollision(map: MapData, extra: Pt[][] = []): Collision {
   };
   for (const b of map.buildings) if (b.min < 2.2 && b.r.length >= 3) add(b.r);
   for (const r of extra) add(r);
+  // the benches (from OpenStreetMap) are solid too
+  for (const [x, z, yaw] of map.benches ?? []) add(boxRing([x, z], [Math.sin(yaw), Math.cos(yaw)], 0.65, 1.85));
   return {
     hitsBuilding(x, z, r) {
       const cell = grid.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`);

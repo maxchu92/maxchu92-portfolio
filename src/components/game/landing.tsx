@@ -12,6 +12,10 @@ import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { game } from './state';
+import { CURRENT } from './maps';
+
+/** pavements and plazas are slabs 12-15 cm up; the roads are at 0 */
+const PAVING_TOP = 0.155;
 
 const CRATER = 7.5;
 const ZAP_S = 2.6; // how long the electricity lasts
@@ -118,6 +122,109 @@ const ARCS = 7;
 const SEGS = 12;
 const DEBRIS = 40;
 
+/**
+ * The broken ground of the crater, in 3D: rings of jagged slabs, each a thick plate tilted on its own. The inner
+ * rings slope down into a dark hole in the middle (a bowl), the next ring heaves up into a broken rim, and the outer
+ * pieces settle back to the street, so the crater reads as having depth though the street itself is flat. The gaps
+ * between slabs are the cracks; a glowing disc under them lights them from below.
+ */
+const SHARD_RINGS = [0.38, 1.0, 1.65, 2.35, 3.0];
+/** per ring: the height at its inner and outer edge (metres) */
+const SHARD_LIFT: [number, number][] = [
+  [-0.02, 0.3],
+  [0.26, 0.5],
+  [0.46, 0.14],
+  [0.16, 0.0],
+];
+function buildShards(ground: string) {
+  const sectors = 11;
+  const rnd = Math.random;
+  // a shared, jittered polar grid, so neighbouring slabs share broken edges
+  const grid: [number, number][][] = SHARD_RINGS.map((r, i) =>
+    Array.from({ length: sectors }, (_, j) => {
+      const a = ((j + (i === 0 ? 0 : (rnd() - 0.5) * 0.6)) / sectors) * Math.PI * 2;
+      const rr = r * (i === 0 ? 1 : 0.88 + rnd() * 0.24);
+      return [Math.cos(a) * rr, Math.sin(a) * rr];
+    }),
+  );
+  const p: number[] = [];
+  const n: number[] = [];
+  const c: number[] = [];
+  const top = new THREE.Color(ground);
+  const side = top.clone().multiplyScalar(0.45);
+  const v = new THREE.Vector3();
+  const tri = (a: THREE.Vector3, b: THREE.Vector3, d: THREE.Vector3, col: THREE.Color) => {
+    const nn = v.copy(b).sub(a).cross(d.clone().sub(a)).normalize();
+    for (const q of [a, b, d]) {
+      p.push(q.x, q.y, q.z);
+      n.push(nn.x, nn.y, nn.z);
+      c.push(col.r, col.g, col.b);
+    }
+  };
+  for (let i = 0; i < SHARD_RINGS.length - 1; i++)
+    for (let j = 0; j < sectors; j++) {
+      // the outer rings break into more, smaller pieces: split the cell in two along the ring now and then
+      const corners = [grid[i][j], grid[i][(j + 1) % sectors], grid[i + 1][(j + 1) % sectors], grid[i + 1][j]];
+      const cx = corners.reduce((t, q) => t + q[0], 0) / 4;
+      const cz = corners.reduce((t, q) => t + q[1], 0) / 4;
+      // shrink toward the middle of the slab: the gap is the crack
+      const gap = 0.07 + rnd() * 0.05;
+      const pts = corners.map(([x, z]) => {
+        const dx = cx - x;
+        const dz = cz - z;
+        const L = Math.hypot(dx, dz) || 1;
+        return [x + (dx / L) * gap, z + (dz / L) * gap] as [number, number];
+      });
+      // the slab's tilt: radial (from the ring's lift) plus a random roll and lift of its own
+      const [hi, ho] = SHARD_LIFT[i];
+      const r0 = SHARD_RINGS[i];
+      const r1 = SHARD_RINGS[i + 1];
+      const roll = (rnd() - 0.5) * 0.35;
+      const lift = (rnd() - 0.5) * 0.1;
+      const ca = Math.hypot(cx, cz) || 1;
+      const tx = -cz / ca;
+      const tz = cx / ca;
+      const height = (x: number, z: number) => {
+        const k = THREE.MathUtils.clamp((Math.hypot(x, z) - r0) / (r1 - r0), 0, 1);
+        return Math.max(0.005, hi + (ho - hi) * k + roll * ((x - cx) * tx + (z - cz) * tz) + lift);
+      };
+      const T = pts.map(([x, z]) => new THREE.Vector3(x, height(x, z), z));
+      const thick = 0.16;
+      const B = T.map((q) => new THREE.Vector3(q.x, Math.max(-0.02, q.y - thick), q.z));
+      // top (anticlockwise seen from above), and the four broken sides
+      tri(T[0], T[2], T[1], top);
+      tri(T[0], T[3], T[2], top);
+      for (let k = 0; k < 4; k++) {
+        const a = k;
+        const b = (k + 1) % 4;
+        tri(T[a], T[b], B[b], side);
+        tri(T[a], B[b], B[a], side);
+      }
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+  return g;
+}
+
+/** the hole in the middle: black, softening to dark at its edge */
+function pitTexture() {
+  const S = 128;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const g = cv.getContext('2d')!;
+  const grad = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  grad.addColorStop(0, 'rgba(0,0,0,1)');
+  grad.addColorStop(0.6, 'rgba(4,6,10,0.95)');
+  grad.addColorStop(1, 'rgba(10,12,18,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, S, S);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 export default function HeroLanding() {
   const { camera } = useThree();
   const crater = useRef<THREE.Group>(null);
@@ -125,6 +232,8 @@ export default function HeroLanding() {
   const flash = useRef<THREE.PointLight>(null);
   const arm = useRef<THREE.Group>(null);
   const debris = useRef<THREE.InstancedMesh>(null);
+  const shards = useRef<THREE.Group>(null);
+  const shardMesh = useRef<THREE.Mesh>(null);
 
   const mats = useMemo(() => {
     const dark = new THREE.MeshBasicMaterial({ map: crackCanvas(false), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
@@ -141,7 +250,11 @@ export default function HeroLanding() {
     const suit = new THREE.MeshStandardMaterial({ color: '#191b24', roughness: 0.55, metalness: 0.4 });
     const stripe = new THREE.MeshBasicMaterial({ color: new THREE.Color('#5ef6ff').multiplyScalar(2.2), toneMapped: false });
     const rock = new THREE.MeshStandardMaterial({ color: '#5a5d68', roughness: 0.9 });
-    return { dark, glow, ring, suit, stripe, rock };
+    const slab = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, flatShading: true, side: THREE.DoubleSide });
+    const pit = new THREE.MeshBasicMaterial({ map: pitTexture(), transparent: true, depthWrite: false });
+    // light from inside the cracks, seen through the gaps between slabs
+    const under = new THREE.MeshBasicMaterial({ color: new THREE.Color('#5ef6ff').multiplyScalar(2.2), toneMapped: false, transparent: true });
+    return { dark, glow, ring, suit, stripe, rock, slab, pit, under };
   }, []);
 
   // lightning: fat lines (screen-space width) in bright cyan, violet and white
@@ -184,12 +297,15 @@ export default function HeroLanding() {
   const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), s: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), pts: [] as number[] }), []);
   const nextZap = useRef(0);
   const started = useRef(false);
+  /** the top of whatever you landed on: road or paving, so the crater and stones sit on it, not under it */
+  const gy = useRef(0);
 
   useFrame((_, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05);
     const L = game.land;
     const on = L.t >= 0;
     if (crater.current) crater.current.visible = on && L.t < CRACK_S;
+    if (shards.current) shards.current.visible = on && L.t < CRACK_S;
     if (arm.current) arm.current.visible = false;
     if (!on) {
       started.current = false;
@@ -205,14 +321,23 @@ export default function HeroLanding() {
     // first frame of the impact: place everything and throw the debris
     if (!started.current) {
       started.current = true;
-      crater.current?.position.set(L.x, 0.035, L.z);
+      gy.current = CURRENT.collision.onRoad(L.x, L.z) ? 0 : PAVING_TOP;
+      const y0 = gy.current;
+      crater.current?.position.set(L.x, y0 + 0.035, L.z);
       crater.current?.rotation.set(-Math.PI / 2, 0, Math.random() * Math.PI * 2);
-      ring.current?.position.set(L.x, 0.08, L.z);
-      flash.current?.position.set(L.x, 1.2, L.z);
+      // a fresh set of broken slabs, in the colour of what you landed on
+      if (shardMesh.current) {
+        shardMesh.current.geometry.dispose();
+        shardMesh.current.geometry = buildShards(y0 > 0 ? '#5b6376' : '#2b303d');
+      }
+      shards.current?.position.set(L.x, y0, L.z);
+      shards.current?.rotation.set(0, Math.random() * Math.PI * 2, 0);
+      ring.current?.position.set(L.x, y0 + 0.08, L.z);
+      flash.current?.position.set(L.x, y0 + 1.2, L.z);
       for (const r of rocks) {
         const a = Math.random() * Math.PI * 2;
         const d = 0.3 + Math.random() * 1.4;
-        r.p.set(L.x + Math.cos(a) * d, 0.05, L.z + Math.sin(a) * d);
+        r.p.set(L.x + Math.cos(a) * d, y0 + 0.05, L.z + Math.sin(a) * d);
         const sp = 2 + Math.random() * 4.5;
         r.v.set(Math.cos(a) * sp * 0.6, 3 + Math.random() * 5, Math.sin(a) * sp * 0.6);
         r.r.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
@@ -225,6 +350,12 @@ export default function HeroLanding() {
     mats.dark.opacity = Math.min(1, t / 0.05) * fadeOut;
     mats.glow.opacity = Math.min(1, t / 0.05) * (0.25 + 0.75 * (1 - THREE.MathUtils.smoothstep(t, 0.2, ZAP_S + 0.6))) * fadeOut * (0.85 + Math.random() * 0.15);
     if (crater.current) crater.current.scale.setScalar(0.7 + 0.3 * Math.min(1, t / 0.12));
+    // the slabs burst up in the first instant, then at the end settle flat back into the street
+    if (shards.current) {
+      const up = Math.min(1, t / 0.08);
+      shards.current.scale.set(1, Math.max(0.001, up * (1 + 0.25 * Math.max(0, 1 - t / 0.25)) * fadeOut), 1);
+    }
+    mats.under.opacity = Math.min(1, t / 0.05) * (0.35 + 0.65 * (1 - THREE.MathUtils.smoothstep(t, 0.3, ZAP_S + 1))) * fadeOut;
 
     // shockwave
     if (ring.current) {
@@ -240,14 +371,14 @@ export default function HeroLanding() {
     if (debris.current) {
       debris.current.visible = t < 6;
       rocks.forEach((r, i) => {
-        if (r.p.y > 0.02 || r.v.y > 0) {
+        if (r.p.y > gy.current + 0.02 || r.v.y > 0) {
           r.v.y -= 15 * dt;
           r.p.addScaledVector(r.v, dt);
           r.r.x += r.w.x * dt;
           r.r.y += r.w.y * dt;
           r.r.z += r.w.z * dt;
-          if (r.p.y < r.s / 2) {
-            r.p.y = r.s / 2;
+          if (r.p.y < gy.current + r.s / 2) {
+            r.p.y = gy.current + r.s / 2;
             r.v.set(r.v.x * 0.3, Math.abs(r.v.y) > 2 ? -r.v.y * 0.25 : 0, r.v.z * 0.3);
             r.w.multiplyScalar(0.4);
           }
@@ -288,12 +419,12 @@ export default function HeroLanding() {
           // crawling along the arm, down to the road by the fist
           fist.copy(FIST).lerp(SHOULDER, Math.random() * 0.5);
           arm.current.localToWorld(fist);
-          tmp.b.set(fist.x + Math.cos(ang) * (0.4 + Math.random() * 1.1), 0.02, fist.z + Math.sin(ang) * (0.4 + Math.random() * 1.1));
+          tmp.b.set(fist.x + Math.cos(ang) * (0.4 + Math.random() * 1.1), gy.current + 0.02, fist.z + Math.sin(ang) * (0.4 + Math.random() * 1.1));
           l.geometry.setPositions(bolt(fist, tmp.b, SEGS, 0.45, tmp.pts));
         } else if (i < 6) {
           // up round your body
           const r0 = 0.45 + Math.random() * 0.3;
-          fist.set(L.x + Math.cos(ang) * r0, 0.02, L.z + Math.sin(ang) * r0);
+          fist.set(L.x + Math.cos(ang) * r0, gy.current + 0.02, L.z + Math.sin(ang) * r0);
           const a2 = ang + (Math.random() - 0.5) * 1.2;
           tmp.b.set(L.x + Math.cos(a2) * 0.4, 0.6 + Math.random() * 0.9, L.z + Math.sin(a2) * 0.4);
           l.geometry.setPositions(bolt(fist, tmp.b, SEGS, 0.5, tmp.pts));
@@ -301,8 +432,8 @@ export default function HeroLanding() {
           // racing along the cracks over the road
           const r0 = 0.3 + Math.random() * 0.6;
           const r1 = r0 + 1.2 + Math.random() * 2.2 * (0.4 + zap * 0.6);
-          fist.set(L.x + Math.cos(ang) * r0, 0.04, L.z + Math.sin(ang) * r0);
-          tmp.b.set(L.x + Math.cos(ang) * r1, 0.04, L.z + Math.sin(ang) * r1);
+          fist.set(L.x + Math.cos(ang) * r0, gy.current + 0.04, L.z + Math.sin(ang) * r0);
+          tmp.b.set(L.x + Math.cos(ang) * r1, gy.current + 0.04, L.z + Math.sin(ang) * r1);
           l.geometry.setPositions(bolt(fist, tmp.b, SEGS, 0.35, tmp.pts));
         }
         (l.material as LineMaterial).opacity = 0.4 + 0.5 * zap;
@@ -318,6 +449,15 @@ export default function HeroLanding() {
         </mesh>
         <mesh material={mats.glow} renderOrder={3}>
           <planeGeometry args={[CRATER, CRATER]} />
+        </mesh>
+      </group>
+      <group ref={shards} visible={false}>
+        <mesh ref={shardMesh} material={mats.slab} name="Crater slabs" />
+        <mesh material={mats.under} rotation-x={-Math.PI / 2} position={[0, 0.012, 0]}>
+          <circleGeometry args={[2.45, 32]} />
+        </mesh>
+        <mesh material={mats.pit} rotation-x={-Math.PI / 2} position={[0, 0.03, 0]} renderOrder={2}>
+          <circleGeometry args={[0.75, 24]} />
         </mesh>
       </group>
       <mesh ref={ring} material={mats.ring} rotation-x={-Math.PI / 2} visible={false} renderOrder={4}>

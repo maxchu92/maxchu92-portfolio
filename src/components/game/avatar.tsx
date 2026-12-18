@@ -71,6 +71,8 @@ function buildRig(): Rig {
   };
 
   const root = new THREE.Group();
+  root.name = 'Player';
+  root.userData.noPick = true;
   const body = group(root, 0, 0, 0);
   body.scale.setScalar(SCALE);
 
@@ -141,6 +143,7 @@ export default function Avatar() {
         const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(1.15), transparent: true, depthWrite: false, depthFunc: THREE.LessDepth, toneMapped: false });
         const g = new THREE.Group();
         g.visible = false;
+        g.userData.noPick = true;
         const parts = rig.meshes.map((m) => {
           const gm = new THREE.Mesh(m.geometry, mat);
           gm.matrixAutoUpdate = false;

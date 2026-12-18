@@ -5,6 +5,7 @@
  * how high the ground is, whether you're indoors, and where each area (district) is. Nothing else imports a map.
  */
 import { CURRENT } from './maps';
+import { EDGE_INSET } from './maps/kit/map-data';
 import type { DistrictId, Spot } from './maps/types';
 
 export type { DistrictId, Spot };
@@ -21,9 +22,12 @@ export const BOUNDS = { minX: -H, maxX: H, minZ: -H, maxZ: H };
 /** where a new game starts */
 export const SPAWN = CURRENT.spawn;
 
-/** is the player (radius r) blocked here? By the edge of the square and by buildings. */
+/** the fence and the roadblocks round the edge (maps/kit/cyber-props.tsx): you stop at their inner face */
+const WALL = H - EDGE_INSET - 0.2;
+
+/** is the player (radius r) blocked here? By the fence and roadblocks round the edge, by buildings and benches. */
 export function blocked(x: number, z: number, r = 0.35) {
-  if (x - r < BOUNDS.minX || x + r > BOUNDS.maxX || z - r < BOUNDS.minZ || z + r > BOUNDS.maxZ) return true;
+  if (Math.abs(x) + r > WALL || Math.abs(z) + r > WALL) return true;
   return CURRENT.collision.hitsBuilding(x, z, r);
 }
 

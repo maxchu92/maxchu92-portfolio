@@ -20,6 +20,8 @@ import { NEON } from './palette';
 import { env } from './env';
 import { Effects, SkyAndLights } from './environment';
 import Town from './maps/kit/town';
+import PerfCounter from './perf-overlay';
+import DebugPick from './debug-pick';
 import { CURRENT } from './maps';
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -205,6 +207,13 @@ const INTRO_S = 3.6;
 const LAND_AT = 0.42;
 const STAND_AT = 0.8;
 const CROUCH = 0.72;
+/**
+ * A tight, slightly telephoto view for the dense, miniature feel of a PS2-era city: 45° on foot, 40° over the
+ * shoulder. The chase camera stands a little further back to make up for it.
+ */
+const FOV_FIRST = 45;
+const FOV_THIRD = 40;
+const CHASE_PULLBACK = 1.35;
 
 function CameraRig() {
   const { camera } = useThree();
@@ -270,7 +279,7 @@ function CameraRig() {
       const hz = pl.z + rz * 0.45;
       // smooth the wheel zoom
       zoom.current += (game.camDist - zoom.current) * Math.min(1, dt * 8);
-      const far = zoom.current;
+      const far = zoom.current * CHASE_PULLBACK;
       let back = far;
       for (let d = 0.4; d <= far; d += 0.2) {
         if (blocked(hx - dx * d, hz - dz * d)) {
@@ -342,6 +351,12 @@ function CameraRig() {
       look.current.x += (Math.random() - 0.5) * a * 2;
     }
     camera.lookAt(look.current);
+    const cam = camera as THREE.PerspectiveCamera;
+    const fov = FOV_FIRST + (FOV_THIRD - FOV_FIRST) * viewK.current;
+    if (Math.abs(cam.fov - fov) > 0.01) {
+      cam.fov = fov;
+      cam.updateProjectionMatrix();
+    }
   });
   return null;
 }
@@ -375,7 +390,9 @@ export default function Scene({ low, onNearby }: { font: string; low: boolean; o
       <Player onNearby={onNearby} />
       <CameraRig />
       <Listener />
-      <Effects low={low} />
+      {!low && <Effects />}
+      <PerfCounter />
+      <DebugPick />
     </>
   );
 }

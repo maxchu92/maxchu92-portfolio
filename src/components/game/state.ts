@@ -53,7 +53,14 @@ export const game = {
   travel: { phase: 'idle' as 'idle' | 'out' | 'hold' | 'in', t: 0, to: '' as string },
   /** the superhero landing at the end of the drop: seconds since impact (-1 = none) and where */
   land: { t: -1, x: 0, z: 0, yaw: 0 },
+  /** debug mode (from the pause menu): position and heading on the minimap, the model under the crosshair named */
+  debug: false,
+  /** debug mode: the model under the crosshair, reported a few times a second (null = nothing within reach) */
+  onDebugLook: null as null | ((d: DebugLook | null) => void),
 };
+
+/** what the debug readout says about the model under the crosshair */
+export type DebugLook = { name: string; detail: string; dist: number; x: number; y: number; z: number };
 
 export function resetGame(skipIntro: boolean) {
   // on the pavement outside the works gallery, facing its door

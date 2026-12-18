@@ -10,6 +10,7 @@ import { useFrame } from '@react-three/fiber';
 import { env, onEnv } from '../../env';
 import { HACHIKO, SCREEN_CORNER, CYLINDER, GATE } from './data';
 import type { Pt } from '../kit/map-data';
+import { ledScreen } from '../kit/textures';
 
 /* ------------------------------------------------------------- landmarks */
 
@@ -81,6 +82,9 @@ function ScreenCorner() {
     paint(0);
     return { geo: g, tex: t, draw: paint };
   }, []);
+  // a physical LED wall: a pixel grid and scanlines over the picture (about 0.25 m pixels on the 19 x 24 m screen)
+  const mat = useMemo(() => ledScreen(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }), 80, 96), [tex]);
+  useEffect(() => onEnv(() => mat.color.setScalar(0.6 + env.num.glow * 0.28)), [mat]);
   const last = useRef(0);
   useFrame(({ clock }) => {
     const now = clock.elapsedTime;
@@ -89,11 +93,7 @@ function ScreenCorner() {
       draw(now);
     }
   });
-  return (
-    <mesh geometry={geo}>
-      <meshBasicMaterial map={tex} toneMapped={false} side={THREE.DoubleSide} />
-    </mesh>
-  );
+  return <mesh geometry={geo} material={mat} />;
 }
 
 /** canvas pictures for Shibuya 109's drum: the red name, and the poster down its front (illustrative colours) */
@@ -142,13 +142,8 @@ function CylinderTower() {
         <cylinderGeometry args={[r + 0.08, r + 0.08, 0.5, 24]} />
         <meshStandardMaterial color="#3d4147" roughness={0.6} />
       </mesh>
-      {/* panel joints */}
-      {Array.from({ length: Math.floor(top / 1.7) }, (_, i) => (
-        <mesh key={i} position-y={(i + 1) * 1.7}>
-          <cylinderGeometry args={[r + 0.02, r + 0.02, 0.06, 24, 1, true]} />
-          <meshStandardMaterial color="#a3a9af" />
-        </mesh>
-      ))}
+      {/* panel joints: one instanced ring, one draw call */}
+      <Joints r={r} top={top} />
       <mesh position-y={top - 3.3} material={nameMat}>
         <cylinderGeometry args={[r + 0.15, r + 0.15, 5.2, 24, 1, true, FRONT - 0.75, 1.5]} />
       </mesh>
@@ -163,6 +158,26 @@ function CylinderTower() {
         </mesh>
       ))}
     </group>
+  );
+}
+
+/** the drum's horizontal panel joints, every 1.7 m */
+function Joints({ r, top }: { r: number; top: number }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const n = Math.floor(top / 1.7);
+  useEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < n; i++) mesh.setMatrixAt(i, m.makeTranslation(0, (i + 1) * 1.7, 0));
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [n]);
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, n]}>
+      <cylinderGeometry args={[r + 0.02, r + 0.02, 0.06, 24, 1, true]} />
+      <meshLambertMaterial color="#a3a9af" />
+    </instancedMesh>
   );
 }
 
@@ -284,10 +299,18 @@ export default function Landmarks({ low }: { low: boolean }) {
   void low;
   return (
     <>
-      <ScreenCorner />
-      <CylinderTower />
-      <CenterGaiGate />
-      <Hachiko />
+      <group name="Landmark: QFRONT screen corner">
+        <ScreenCorner />
+      </group>
+      <group name="Landmark: 109 drum tower">
+        <CylinderTower />
+      </group>
+      <group name="Landmark: Center Gai gate">
+        <CenterGaiGate />
+      </group>
+      <group name="Landmark: Hachiko statue">
+        <Hachiko />
+      </group>
     </>
   );
 }

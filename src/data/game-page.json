@@ -151,6 +151,11 @@
     "sound": "Sound",
     "soundOn": "On",
     "soundOff": "Off",
+    "debug": "Debug mode",
+    "debugOn": "On",
+    "debugOff": "Off",
+    "debugLooking": "Looking at",
+    "debugNothing": "Nothing within 300 m",
     "leave": "Leave the town",
     "close": "Close"
   },
