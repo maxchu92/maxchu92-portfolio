@@ -1,9 +1,9 @@
 'use client';
 
 /*
- * The 3D world's engine: sky and weather, the player, the camera, the avatar, effects. The map is Shibuya
- * (shibuya.tsx), built from the Pocket City scene; its rules (where you can walk, the ground, the areas)
- * live in world.ts.
+ * The 3D world's engine: sky and weather, the player, the camera, the avatar, effects. The map is the current one
+ * from maps/index.ts (today Shibuya): the shared kit town (maps/kit/town.tsx) drawn from its data, plus its own
+ * landmarks; its rules (where you can walk, the ground, the areas) live in world.ts.
  */
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -19,7 +19,8 @@ import { blocked, districtAt, groundAt, isIndoors, SPAWN } from './world';
 import { NEON } from './palette';
 import { env } from './env';
 import { Effects, SkyAndLights } from './environment';
-import Shibuya from './shibuya';
+import Town from './maps/kit/town';
+import { CURRENT } from './maps';
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -365,7 +366,8 @@ export default function Scene({ low, onNearby }: { font: string; low: boolean; o
   return (
     <>
       <SkyAndLights low={low} />
-      <Shibuya low={low} />
+      <Town map={CURRENT} low={low} />
+      <CURRENT.Landmarks low={low} />
       <Confetti />
       <HeroLanding />
       <Avatar />

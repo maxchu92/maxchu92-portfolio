@@ -1,20 +1,20 @@
 'use client';
 
 /*
- * Shibuya's streets and buildings in a chunky, flat-shaded low-poly style: panelled walls in a slate,
- * teal and plum palette, framed windows standing proud of the wall (lit ones glow at night), floor ledges,
+ * The kit town every map shares: its streets and buildings in a chunky, flat-shaded low-poly style (panelled walls
+ * in the map's palette; by default Shibuya's slate, teal and plum), framed windows standing proud of the wall (lit ones glow at night), floor ledges,
  * corner pilasters, parapets, rooftop clutter (AC units, water tanks, vents, antennas), blade and wall neon
  * signs, raised kerbs, lane dashes and street lamps. All geometry is generated here from the map; the
- * signs carry the shop names OpenStreetMap records (MAP.pois).
+ * signs carry the shop names OpenStreetMap records (the map's pois). A map changes the look through its `style`
+ * (../types.ts) and gets the crossing hologram if it gives `holo`.
  */
-import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { env, onEnv } from './env';
-import { MAP, hitsBuilding, inside, onRoad, type Pt } from './shibuya-data';
-
-const FLOOR = MAP.meta.level;
+import { env, onEnv } from '../../env';
+import { inside, type Pt } from './map-data';
+import type { GameMap, TownStyle } from '../types';
 
 const hash = (s: string) => {
   let h = 2166136261;
@@ -26,13 +26,29 @@ const rng = (seed: number) => () => {
   return seed / 4294967296;
 };
 
-/** wall panels: slate blues, teal, plum and warm greys */
-const WALLS = ['#3e4f7a', '#2f3d63', '#4a5f8f', '#2f6a78', '#3c7d80', '#5b3f78', '#74507e', '#8a4a5a', '#6e7896', '#9a6a4a', '#283456', '#5a6f9a', '#b07a3c', '#3a8a8a'];
-const TRIM = ['#1c2233', '#9aa6c0', '#181d2b', '#c4ccda', '#2a3350', '#e0b040'];
-const GLASS = '#1c2433';
-const PIPE = ['#5d6577', '#7a5a4a', '#3f4a5f', '#8a8f9c', '#4f6a6a'];
-const AWNING = ['#c9302c', '#1d6fb8', '#e8e4da', '#2b2f38', '#3f9a5a', '#e86a1c', '#7a3f8f'];
-const LIT = ['#ffd98a', '#ffe7a8', '#bfe8ff', '#7ff3ff', '#ff9ee8', '#fff3c4'];
+/** the default look (Shibuya's): wall panels in slate blues, teal, plum and warm greys, neon signs */
+export const DEFAULT_STYLE: TownStyle = {
+  walls: ['#3e4f7a', '#2f3d63', '#4a5f8f', '#2f6a78', '#3c7d80', '#5b3f78', '#74507e', '#8a4a5a', '#6e7896', '#9a6a4a', '#283456', '#5a6f9a', '#b07a3c', '#3a8a8a'],
+  trim: ['#1c2233', '#9aa6c0', '#181d2b', '#c4ccda', '#2a3350', '#e0b040'],
+  glass: '#1c2433',
+  pipes: ['#5d6577', '#7a5a4a', '#3f4a5f', '#8a8f9c', '#4f6a6a'],
+  awnings: ['#c9302c', '#1d6fb8', '#e8e4da', '#2b2f38', '#3f9a5a', '#e86a1c', '#7a3f8f'],
+  lit: ['#ffd98a', '#ffe7a8', '#bfe8ff', '#7ff3ff', '#ff9ee8', '#fff3c4'],
+  neon: ['#ff3fd1', '#26e3ff', '#ffc531', '#5dff8a', '#ff6a1f', '#b18cff', '#ff3b3b', '#7ff3ff'],
+  road: '#2b303d',
+  paving: '#5b6376',
+  kerb: '#6f7890',
+  grass: '#3f7a56',
+};
+const styleOf = (g: GameMap): TownStyle => ({ ...DEFAULT_STYLE, ...g.style });
+
+/** the map the town is drawn for, given to every part by <Town> */
+const TownMap = createContext<GameMap | null>(null);
+const useMap = () => {
+  const g = useContext(TownMap);
+  if (!g) throw new Error('kit town parts must be inside <Town>');
+  return g;
+};
 
 const plotArea = (r: Pt[]) =>
   r.reduce((s, p, i) => {
@@ -117,11 +133,10 @@ function useInstances(ref: RefObject<THREE.InstancedMesh | null>, list: Inst[]) 
 
 // shop names come from OpenStreetMap (MAP.pois); each name gets a slot in one 2048 px atlas:
 // wall boards 256 x 64 (8 across, 24 rows), blade signs 64 x 256 along the bottom (32 across)
-const NEON_COLS = ['#ff3fd1', '#26e3ff', '#ffc531', '#5dff8a', '#ff6a1f', '#b18cff', '#ff3b3b', '#7ff3ff'];
 const BOARDS = 192;
 const BLADES = 32;
 
-function signAtlas(boards: string[], blades: string[]) {
+function signAtlas(boards: string[], blades: string[], NEON_COLS: string[]) {
   const S = 2048;
   const c = document.createElement('canvas');
   c.width = c.height = S;
@@ -187,7 +202,7 @@ const boardUV = (j: number) => {
 const bladeUV = (i: number) => [i / 32, 0, (i + 1) / 32, 512 / 2048] as const;
 
 /** each shop goes on the nearest wall of a building that has shops, with its distance along that wall */
-function shopsByWall() {
+function shopsByWall(MAP: GameMap['data']) {
   const walls = new Map<string, { n: string; t: number }[]>();
   const rings = MAP.buildings.filter((b) => b.min < 0.5 && b.h > 4.5 && !b.noShops).map((b) => ({ id: b.id, ring: ccwPlot(b.r) }));
   for (const p of MAP.pois) {
@@ -230,7 +245,10 @@ function quad(q: Quads, x: number, y: number, z: number, w: number, h: number, n
 
 /* ------------------------------------------------------------- the town, generated once */
 
-function buildTown() {
+function buildTown(g: GameMap) {
+  const MAP = g.data;
+  const FLOOR = MAP.meta.level;
+  const { walls: WALLS, trim: TRIM, pipes: PIPE, awnings: AWNING, lit: LIT } = styleOf(g);
   const shell = newMesh(); // walls, ledges, pilasters, parapets, sign frames
   const roofs = newMesh();
   const windowsDark: Inst[] = [];
@@ -242,7 +260,7 @@ function buildTown() {
   const masts: Inst[] = [];
   const signs: Quads = { p: [], uv: [] };
   const shops: Quads = { p: [], uv: [] };
-  const walls = shopsByWall();
+  const walls = shopsByWall(MAP);
   const boardNames: string[] = [];
   const bladeNames: string[] = [];
   const boardSlot = (n: string) => {
@@ -451,9 +469,13 @@ function buildTown() {
   return { boardNames, bladeNames, holoSpots: holoSpots.slice(0, 14), shell: toGeometry(shell), roofs: toGeometry(roofs), windowsDark, windowsLit, sills, ac, tanks, masts, signs: sg, shops: shg };
 }
 
-let townCache: ReturnType<typeof buildTown> | null = null;
-/** the town is generated once and shared (buildings, holograms) */
-const getTown = () => (townCache ??= buildTown());
+const townCache = new WeakMap<GameMap, ReturnType<typeof buildTown>>();
+/** each map's town is generated once and shared (buildings, holograms) */
+const getTown = (g: GameMap) => {
+  let t = townCache.get(g);
+  if (!t) townCache.set(g, (t = buildTown(g)));
+  return t;
+};
 
 /** shopfronts: glazed ground floors with fascias and lit interiors, eight to a texture */
 function shopTexture() {
@@ -489,7 +511,9 @@ function shopTexture() {
 /* ------------------------------------------------------------- streets */
 
 /** raised pavements, lane dashes and street lamps */
-function buildStreets() {
+function buildStreets(g: GameMap) {
+  const MAP = g.data;
+  const { onRoad, hitsBuilding } = g.collision;
   const dashes: Inst[] = [];
   const lamps: Inst[] = [];
   let side = 1;
@@ -565,21 +589,23 @@ function Many({ list, children, castShadow }: { list: Inst[]; children: ReactNod
 }
 
 function Buildings({ low }: { low: boolean }) {
-  const town = useMemo(getTown, []);
+  const g = useMap();
+  const town = useMemo(() => getTown(g), [g]);
+  const S = useMemo(() => styleOf(g), [g]);
   const mats = useMemo(
     () => ({
       shell: new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.72, metalness: 0.12 }),
       roof: new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 }),
-      glass: new THREE.MeshStandardMaterial({ color: GLASS, roughness: 0.18, metalness: 0.6, flatShading: true }),
+      glass: new THREE.MeshStandardMaterial({ color: S.glass, roughness: 0.18, metalness: 0.6, flatShading: true }),
       lit: new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }),
       sill: new THREE.MeshStandardMaterial({ color: '#2a3142', roughness: 0.6, flatShading: true }),
-      signs: new THREE.MeshBasicMaterial({ map: signAtlas(town.boardNames, town.bladeNames), toneMapped: false, side: THREE.DoubleSide }),
+      signs: new THREE.MeshBasicMaterial({ map: signAtlas(town.boardNames, town.bladeNames, S.neon), toneMapped: false, side: THREE.DoubleSide }),
       shops: new THREE.MeshBasicMaterial({ map: shopTexture(), toneMapped: false }),
       props: new THREE.MeshStandardMaterial({ color: '#ffffff', flatShading: true, roughness: 0.6, metalness: 0.25 }),
       mast: new THREE.MeshStandardMaterial({ color: '#7d8698', flatShading: true, roughness: 0.5, metalness: 0.5 }),
       blink: new THREE.MeshBasicMaterial({ color: '#ff3b3b', toneMapped: false }),
     }),
-    [town],
+    [town, S],
   );
   useEffect(
     () =>
@@ -644,8 +670,11 @@ function Buildings({ low }: { low: boolean }) {
 }
 
 function Streets({ low }: { low: boolean }) {
+  const g = useMap();
+  const MAP = g.data;
+  const S = useMemo(() => styleOf(g), [g]);
   const { kerbs, lawns, road, paving, kerb, grass, dashes, lamps, lampGeo, bulb } = useMemo(() => {
-    const s = buildStreets();
+    const s = buildStreets(g);
     const lg = newMesh();
     // a lamp: square post, an arm reaching out over the road, a flat head
     box(lg, 0, 3.2, 0, 0.18, 6.4, 0.18, 0, '#4a5262');
@@ -654,16 +683,16 @@ function Streets({ low }: { low: boolean }) {
     box(lg, 1.75, 6.15, 0, 0.8, 0.22, 0.4, 0, '#2c3240');
     return {
       ...s,
-      kerbs: slabGeometry(MAP.walk, 0.15, 0.15),
-      lawns: slabGeometry(MAP.lawns, 0.25, 0.25),
-      road: new THREE.MeshStandardMaterial({ color: '#2b303d', roughness: 0.6, flatShading: true }),
-      paving: new THREE.MeshStandardMaterial({ color: '#5b6376', roughness: 0.8, flatShading: true }),
-      kerb: new THREE.MeshStandardMaterial({ color: '#6f7890', roughness: 0.75, flatShading: true }),
-      grass: new THREE.MeshStandardMaterial({ color: '#3f7a56', roughness: 0.9, flatShading: true }),
+      kerbs: slabGeometry(g.data.walk, 0.15, 0.15),
+      lawns: slabGeometry(g.data.lawns, 0.25, 0.25),
+      road: new THREE.MeshStandardMaterial({ color: S.road, roughness: 0.6, flatShading: true }),
+      paving: new THREE.MeshStandardMaterial({ color: S.paving, roughness: 0.8, flatShading: true }),
+      kerb: new THREE.MeshStandardMaterial({ color: S.kerb, roughness: 0.75, flatShading: true }),
+      grass: new THREE.MeshStandardMaterial({ color: S.grass, roughness: 0.9, flatShading: true }),
       lampGeo: toGeometry(lg),
       bulb: new THREE.MeshBasicMaterial({ color: '#bff6ff', toneMapped: false }),
     };
-  }, []);
+  }, [g, S]);
   useEffect(
     () =>
       onEnv(() => {
@@ -722,15 +751,17 @@ function Streets({ low }: { low: boolean }) {
 /** the ground between the roads and buildings that the map leaves blank: paved, a kerb high */
 function OffRoad({ paving }: { paving: THREE.Material }) {
   // everything in the square that isn't road (worked out by the exporter)
-  const geo = useMemo(() => slabGeometry(MAP.blocks, 0.12, 0.12), []);
+  const g = useMap();
+  const geo = useMemo(() => slabGeometry(g.data.blocks, 0.12, 0.12), [g]);
   return <mesh geometry={geo} material={paving} receiveShadow />;
 }
 
 /** zebra crossings: white bars across each mapped crossing, each bar running with the road */
 function Crossings() {
+  const g = useMap();
   const bars = useMemo(() => {
     const out: Inst[] = [];
-    for (const [a, b] of MAP.crossings) {
+    for (const [a, b] of g.data.crossings) {
       const dx = b[0] - a[0];
       const dz = b[1] - a[1];
       const L = Math.hypot(dx, dz);
@@ -741,7 +772,7 @@ function Crossings() {
       }
     }
     return out;
-  }, []);
+  }, [g]);
   return (
     <Many list={bars}>
       <boxGeometry />
@@ -752,16 +783,17 @@ function Crossings() {
 
 /** low-poly trees: a square trunk and a faceted crown */
 function Trees() {
+  const g = useMap();
   const { trunks, crowns } = useMemo(() => {
     const t: Inst[] = [];
     const c: Inst[] = [];
-    for (const p of MAP.trees) {
+    for (const p of g.data.trees) {
       const s = 0.85 + hash(p.join()) * 0.4;
       t.push({ x: p[0], y: 1.6 * s + 0.25, z: p[1], sx: s, sy: s, sz: s, yaw: hash(p.join() + 'y') * 6 });
       c.push({ x: p[0], y: 4.4 * s + 0.25, z: p[1], sx: 2.4 * s, sy: 2.2 * s, sz: 2.4 * s, yaw: hash(p.join() + 'c') * 6 });
     }
     return { trunks: t, crowns: c };
-  }, []);
+  }, [g]);
   return (
     <>
       <Many list={trunks} castShadow>
@@ -778,12 +810,13 @@ function Trees() {
 
 /** traffic signals: a pole and a lamp box, red and green by turns, every crossing green at once */
 function Signals() {
+  const g = useMap();
   const { poles, heads } = useMemo(
     () => ({
-      poles: MAP.signals.map((p) => ({ x: p[0], y: 1.75, z: p[1], sx: 1, sy: 1, sz: 1, yaw: 0 })),
-      heads: MAP.signals.map((p) => ({ x: p[0], y: 3.3, z: p[1], sx: 1, sy: 1, sz: 1, yaw: 0 })),
+      poles: g.data.signals.map((p) => ({ x: p[0], y: 1.75, z: p[1], sx: 1, sy: 1, sz: 1, yaw: 0 })),
+      heads: g.data.signals.map((p) => ({ x: p[0], y: 3.3, z: p[1], sx: 1, sy: 1, sz: 1, yaw: 0 })),
     }),
-    [],
+    [g],
   );
   const lamp = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ff4a3d', toneMapped: false }), []);
   useFrame(({ clock }) => {
@@ -807,7 +840,10 @@ function Signals() {
 /* ------------------------------------------------------------- cables */
 
 /** wires strung across the streets from wall to wall, sagging, every 11 m or so; a few glow */
-function buildCables() {
+function buildCables(g: GameMap) {
+  const MAP = g.data;
+  const { hitsBuilding } = g.collision;
+  const NEON_COLS = styleOf(g).neon;
   const dark: Inst[] = [];
   const glow: Inst[] = [];
   const r = rng(23);
@@ -862,7 +898,8 @@ function buildCables() {
 }
 
 function Cables() {
-  const { dark, glow } = useMemo(buildCables, []);
+  const g = useMap();
+  const { dark, glow } = useMemo(() => buildCables(g), [g]);
   const glowMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), []);
   useEffect(() => onEnv(() => glowMat.color.setScalar(0.5 + env.num.glow * 0.5)), [glowMat]);
   return (
@@ -1011,7 +1048,8 @@ function RoofHolo({ x, y, z, k, size, atlas, phase }: { x: number; y: number; z:
 
 /** over the scramble crossing: a ring of floating text and a big koi swimming round it */
 function CrossingHolo({ atlas }: { atlas: THREE.Texture }) {
-  const C = { x: 62, z: -15 };
+  const g = useMap();
+  const C = g.holo!;
   const koi = useRef<THREE.Mesh>(null);
   const ring = useRef<THREE.Mesh>(null);
   const { koiMat, ringMat } = useMemo(() => {
@@ -1028,7 +1066,7 @@ function CrossingHolo({ atlas }: { atlas: THREE.Texture }) {
     g.fillStyle = '#5ef6ff';
     g.shadowColor = '#5ef6ff';
     g.shadowBlur = 16;
-    const text = 'SHIBUYA  ✦  スクランブル交差点  ✦  WELCOME  ✦  渋谷  ✦  ';
+    const text = C.text;
     let x = 10;
     while (x < 2048) {
       g.fillText(text, x, 66);
@@ -1042,7 +1080,7 @@ function CrossingHolo({ atlas }: { atlas: THREE.Texture }) {
     rt.wrapS = THREE.RepeatWrapping;
     rt.repeat.set(2, 1);
     return { koiMat: holoMaterial(t), ringMat: holoMaterial(rt) };
-  }, [atlas]);
+  }, [atlas, C.text]);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     const a = t * 0.18;
@@ -1072,27 +1110,29 @@ function CrossingHolo({ atlas }: { atlas: THREE.Texture }) {
 }
 
 function Holograms() {
+  const g = useMap();
   const atlas = useMemo(holoAtlas, []);
-  const spots = useMemo(() => getTown().holoSpots, []);
+  const spots = useMemo(() => getTown(g).holoSpots, [g]);
   return (
     <>
       {spots.map((s, i) => (
         <RoofHolo key={i} {...s} atlas={atlas} phase={i * 1.7} />
       ))}
-      <CrossingHolo atlas={atlas} />
+      {g.holo && <CrossingHolo atlas={atlas} />}
     </>
   );
 }
 
-export default function Town({ low }: { low: boolean }) {
+/** the kit town for one map: streets, buildings, trees, signals, cables and holograms */
+export default function Town({ map, low }: { map: GameMap; low: boolean }) {
   return (
-    <>
+    <TownMap.Provider value={map}>
       <Streets low={low} />
       <Buildings low={low} />
       {!low && <Trees />}
       <Signals />
       {!low && <Cables />}
       <Holograms />
-    </>
+    </TownMap.Provider>
   );
 }

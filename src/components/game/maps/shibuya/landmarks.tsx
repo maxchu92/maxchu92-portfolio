@@ -1,22 +1,15 @@
 'use client';
 
 /*
- * The Shibuya map: a 270 m square round the scramble crossing, Center-gai, Shibuya 109 and
- * Hachikō Square, built from the Pocket City scene (OpenStreetMap footprints and heights) exported by
- * pocket-city/export_game.py into src/data/shibuya-map.json. Metres; plot x is game x, plot y is game -z.
- *
- * The streets and buildings are generated in shibuya-town.tsx (a chunky, flat-shaded low-poly style); this
- * file adds the hand-built landmarks (QFRONT and its screen, Shibuya 109, the Center-gai gate and
- * Hachikō), which follow the Pocket City ones. No real shop or building names appear anywhere.
+ * Shibuya's hand-built landmarks, drawn over the kit town: QFRONT and its screen, Shibuya 109, the Center-gai gate
+ * and Hachikō, which follow the Pocket City ones. No real shop or building names appear anywhere.
  */
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import Town from './shibuya-town';
-import { env, onEnv } from './env';
-import { HACHIKO, SCREEN_CORNER, CYLINDER, GATE, type Pt } from './shibuya-data';
-
-
+import { env, onEnv } from '../../env';
+import { HACHIKO, SCREEN_CORNER, CYLINDER, GATE } from './data';
+import type { Pt } from '../kit/map-data';
 
 /* ------------------------------------------------------------- landmarks */
 
@@ -287,10 +280,10 @@ function Hachiko() {
   );
 }
 
-export default function Shibuya({ low }: { low: boolean }) {
+export default function Landmarks({ low }: { low: boolean }) {
+  void low;
   return (
     <>
-      <Town low={low} />
       <ScreenCorner />
       <CylinderTower />
       <CenterGaiGate />

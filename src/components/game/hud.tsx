@@ -10,7 +10,7 @@ import { game } from './state';
 import { BOUNDS, DISTRICTS, ITEMS, type DistrictId, type Info } from './world-data';
 import { NEON, CLEAR_KEYS, type Weather } from './palette';
 import { env } from './env';
-import { MAP as CITY } from './shibuya-data';
+import { MAP as CITY } from './world';
 import { isMuted, onMuted, setMuted } from '@/lib/sfx';
 
 const H = copy.hud;
