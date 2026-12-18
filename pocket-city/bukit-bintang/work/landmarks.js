@@ -89,7 +89,10 @@ function solid(ring, z0, z1, col, top = col, deco = null, faces = bbFaces(ring))
   // walls far to near, each followed by what is drawn on it (deco), and the roof last, so nothing on a far wall is
   // painted over a nearer wall or the roof
   let s = '';
-  for (const f of faces.filter(f => vis([...f.n, 0])).sort((p, q) => depthOf([...p.a, 0]) - depthOf([...q.a, 0]))) {
+  // segOrder (added to the page by pocket-city/fix_order.py) orders the walls of an L- or U-shaped ring properly; sorting by
+  // one corner can paint a far wing's wall over a nearer one
+  const shown = faces.filter(f => vis([...f.n, 0]));
+  for (const f of typeof segOrder === 'function' ? segOrder(shown, f => [f.a, f.b]) : shown.sort((p, q) => depthOf([...p.a, 0]) - depthOf([...q.a, 0]))) {
     s += shape([along(f, 0, 0, z0), along(f, f.L, 0, z0), along(f, f.L, 0, z1), along(f, 0, 0, z1)], tone([...f.n, 0], soft(col)), .5);
     if (deco) s += deco(f);
   }
@@ -429,12 +432,14 @@ function wolo() {
   const GZ = PZ + .8, G = 'rgba(160,200,212,.36)', FIT = '#eef6f8';
   const glass = () => {
     const wStart = west.a === wEnd ? west.b : west.a, cFar = Math.hypot(corner.a[0] - wStart[0], corner.a[1] - wStart[1]) < .5 ? corner.b : corner.a;
-    const roof = [A, B, C, D, wEnd, wStart, cFar, A0];
-    let s = shape(ccw(roof).map(([x, y]) => [x, y, GZ]), 'rgba(196,222,228,.2)', .2);
-    for (const [p, q] of [[A, B], [B, C], [C, D]]) {
+    // the strip of glass roof between each glass wall and the brick behind it is drawn with that wall, and only when the
+    // wall faces the reader: seen from behind, it lies behind the podium and tower and must not be painted over them
+    let s = '';
+    for (const [p, q, qi, pi] of [[A, B, cFar, A0], [B, C, wStart, cFar], [C, D, wEnd, wStart]]) {
       const L = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
       let n = [u[1], -u[0]]; if (n[0] * ((p[0] + q[0]) / 2 + 76) + n[1] * ((p[1] + q[1]) / 2 - 36) < 0) n = [-n[0], -n[1]];
       if (!vis([...n, 0])) continue;
+      s += shape(ccw([p, q, qi, pi]).map(([x, y]) => [x, y, GZ]), 'rgba(196,222,228,.2)', 0);
       const k = Math.max(1, Math.round(L / 2.4)), at = (t, z) => [p[0] + u[0] * t, p[1] + u[1] * t, z];
       for (let i = 0; i < k; i++) {
         const t0 = L * i / k, t1 = L * (i + 1) / k, m = [p[0] + u[0] * (t0 + t1) / 2, p[1] + u[1] * (t0 + t1) / 2];
@@ -875,11 +880,20 @@ function starhill() {
     }, fs);
     return s;
   };
-  const drum = () => {
+  // part 'low' / 'high': only what lies below / above the block's roof (z = H), so seen from behind the block the crown's
+  // top can be drawn after the roof it rises out of; 'all' draws everything
+  const cutZ = (q, keep) => { const o = [];
+    for (let e = 0; e < q.length; e++) { const A = q[e], B = q[(e + 1) % q.length], ia = keep(A[2]), ib = keep(B[2]);
+      if (ia) o.push(A); if (ia !== ib) { const t = (H - A[2]) / (B[2] - A[2]); o.push(A.map((v, k) => v + (B[k] - v) * t)); } }
+    return o.length > 2 ? o : null; };
+  const drum = (part = 'all') => {
+    const lowOK = part !== 'high', keep = part === 'all' ? () => true : part === 'low' ? z => z <= H : z => z >= H;
     const P = (a, r, z) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r, z];
     const aS = Math.atan2(16 - cy, 110 - cx);                       // the side facing the street corner
     // ground floor: full-height glass with mullions, two grey portal frames on the street side
-    let s = loft(circ(R - .6, 0), circ(R - .6, 6.4), n => tone(n, soft('#8fb0bf')));
+    let s = '';
+    if (lowOK) {
+    s += loft(circ(R - .6, 0), circ(R - .6, 6.4), n => tone(n, soft('#8fb0bf')));
     for (let i = 0; i < 36; i++) { const a = i / 36 * 2 * Math.PI; if (vis([Math.cos(a), Math.sin(a), 0])) s += edge(P(a, R - .5, 0), P(a, R - .5, 6.4), '#dfe6e9', .05); }
     for (const da of [-.3, .3]) {
       const a = aS + da, n = [Math.cos(a), Math.sin(a)], u = [-n[1], n[0]], c0 = P(a, R - .6, 0);
@@ -898,6 +912,7 @@ function starhill() {
       else s += wallWord('BOOKS AND EVERYTHING', along(f, f.L / 2, .1), n, 10.35, .22, '#3a3a3a', .03, 0) + wallWord('IN BETWEEN', along(f, f.L / 2, .1), n, 9.95, .22, '#3a3a3a', .03, 0); }
     s += loft(circ(R + 2.8, 7.2), circ(R + 2.8, 8.2), n => tone(n, soft('#cfe3ea')));
     s += loft(circ(R + 1.6, 11.2), circ(R + 1.6, 12.2), n => tone(n, soft('#efefec'))) + shape(circ(R + 1.6, 12.2), '#e2e2de', .3);
+    }
     // the faceted crown, as in the 2024 photos: a low-poly band of big flat facets. Seven top corners on a wider ring
     // over seven bottom corners turned half a step: large dark-glass triangles pointing down between upward ones,
     // some of those in white tile with a grid, the rest lighter glass
@@ -921,21 +936,22 @@ function starhill() {
       const tile = tileUp.has(i);
       facets.push({ q: out([P(tm, r0, Z0), P(tn, r0, Z0), B]), col: tile ? '#c9c2b4' : '#2f3741', line: tile ? '#8f8b83' : '#5b6670', k: tile ? 14 : 5, grid: tile });
     }
-    for (const { q, col, line, k, grid } of facets) { const n = vNewell(q); if (!vis(n)) continue;
+    for (const { q: q0, col, line, k, grid } of facets) { const n = vNewell(q0); if (!vis(n)) continue;
+      const q = cutZ(q0, keep); if (!q) continue;
       s += shape(q, tone(n, soft(col)), .25) + lines(q, k, line);
-      if (grid) { const ap = q.reduce((m, p) => p[2] > m[2] ? p : m), [p0, p1] = q.filter(p => p !== ap), mid = mix(p0, p1, .5);   // the tiles' vertical joints
+      if (grid && part === 'all') { const ap = q.reduce((m, p) => p[2] > m[2] ? p : m), [p0, p1] = q.filter(p => p !== ap), mid = mix(p0, p1, .5);   // the tiles' vertical joints
         for (let j = 1; j < 8; j++) { const u = j / 8, b = mix(p0, p1, u), h = 1 - Math.abs(2 * u - 1); s += edge(b, b.map((v, d) => v + (ap[d] - mid[d]) * h), line, .03); } }
     }
-    s += shape(Array.from({ length: N }, (_, i) => P((i / N) * 2 * Math.PI + aS - Math.PI / N, r1, Z1)), '#8f8f8c', .3);   // the flat top, on the seven corners
+    if (part !== 'low') s += shape(Array.from({ length: N }, (_, i) => P((i / N) * 2 * Math.PI + aS - Math.PI / N, r1, Z1)), '#8f8f8c', .3);   // the flat top, on the seven corners
     // the sign: STARHILL in white serif capitals, curved round the ring above the canopy
-    if (vis([Math.cos(aS), Math.sin(aS), 0])) {
+    if (lowOK && vis([Math.cos(aS), Math.sin(aS), 0])) {
       s += arcWord('STARHILL', [cx, cy], R + 1.75, aS, 12.35, 1.9, '#ffffff', .3);
     }
     return s;
   };
   // the drum stands in front of the block when the reader faces the corner, behind it otherwise
   const toDrum = [cx - 145, cy + 62, 0];   // from inside the block, behind the corner
-  const front = obj(ring, 25.5, () => vis(toDrum) ? body() + drum() : drum() + body());
+  const front = obj(ring, 25.5, () => vis(toDrum) ? body() + drum() : drum('low') + body() + drum('high'));
   // the rest of the block, south of the cut fix_scene.py makes, as its own part so each sorts against the hotel
   const rb = findBuilding(STARHILL_B); if (!rb) return front;
   const rring = ccw(rb.ring);

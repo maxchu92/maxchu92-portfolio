@@ -6,8 +6,10 @@ writes scene.json, so it can be run again after any change here.
 - OpenStreetMap maps the covered walkways and entrance canopies along Jalan Bukit Bintang as building=roof with no
   height; drawn as ordinary buildings they would stand as 3-6 storey boxes. They become thin canopies 3.4-4 m up.
 - Shapes the hand-built landmarks replace or cover: Pavilion Elite's outline (mapped as a roof, inside the part of
-  Pavilion this plot shows), the monorail station's outline (hand-built over the road) and the canopy in Pavilion's
-  entrance recess.
+  Pavilion this plot shows), the monorail station's outline (hand-built over the road) and the two canopy roofs in
+  Pavilion's entrance recess.
+- Outlines mapped on top of each other: the Grand Millennium's podium has its core cut out, a small piece inside both is
+  dropped, and the 2-level copy of the 9-level Yayasan Selangor outline is dropped (its name moves to the other).
 - The ANSA hotel's pieces, merged into one building.
 - Low rows of shops and kiosks the map leaves without a height (from street photos).
 - Shop signs. The engine gives each wall of a building one sign, taken from the building's shop list in turn, so a
@@ -107,7 +109,13 @@ def obb_of(ring):
     c = poly.minimum_rotated_rectangle.centroid
     return {'c': [round(c.x, 2), round(c.y, 2)], 'ax': [round(ax[0] / L, 4), round(ax[1] / L, 4)], 'L': round(L, 2), 'W': round(W, 2), 'fill': round(poly.area / (L * W), 3)}
 DROP = {'w583403042', 'w583403043', 'w582785945', 'w583392346', 'w583392347', 'w583392348', 'w583392349',
-        'w583392350', 'w583392351', 'w457840929', 'w24375094', 'w585538313'}
+        'w583392350', 'w583392351', 'w457840929', 'w24375094', 'w585538313',
+        'w585538314'}   # the second canopy roof over Pavilion's entrance recess (drawn as a floating block)
+# overlapping outlines that the painter cannot order (two solids in the same space): the small round piece inside the
+# Grand Millennium's core and podium, and the 2-level copy of the 9-level Yayasan Selangor outline (its name is kept)
+DROP |= {'w583407964', 'w708742099'}
+NAME_TO = {'w1508014654': 'w708742099'}
+CARVE = {'w583407966': ['w583407965']}   # the Grand Millennium podium block, with the core that rises through it cut out
 # hand-built in landmarks.js, with their own façade signs
 LANDMARK_IDS = {'w516568217', 'w516568217b', 'w190885803', 'w28271276', 'w190885797', 'w190885799', 'w1409378396',
                 'w708742104', 'w708742105', 'w760247744',
@@ -395,6 +403,19 @@ def main(path):
         merged = {**first, 'ring': [[round(x, 2), round(y, 2)] for x, y in list(u.exterior.coords)[:-1]], 'lv': m['lv'], 'n': name}
         merged.pop('h', None)
         s['buildings'] = [merged if b is first else b for b in s['buildings'] if b is first or b['id'] not in m['ids']]
+    byid = {b['id']: b for b in s['buildings']}
+    for bid, cutters in CARVE.items():
+        if bid not in byid:
+            continue
+        g = Polygon(byid[bid]['ring']).buffer(0).difference(unary_union([Polygon(byid[c]['ring']).buffer(.3, join_style=2) for c in cutters if c in byid]))   # .3 m: open the notch to the edge
+        g = max(getattr(g, 'geoms', [g]), key=lambda h: h.area)
+        byid[bid]['ring'] = [[round(x, 2), round(y, 2)] for x, y in list(g.exterior.coords)[:-1]]
+        if 'obb' in byid[bid]:
+            byid[bid]['obb'] = obb_of(byid[bid]['ring'])
+    prep_names = {b['id']: b.get('n') for b in json.load(open(prep, encoding='utf-8'))['buildings']}
+    for bid, src in NAME_TO.items():
+        if bid in byid and prep_names.get(src):
+            byid[bid]['n'] = prep_names[src]
     osm = json.load(open(os.path.join(work, 'osm.json'), encoding='utf-8'))
     plot = json.load(open(os.path.join(work, 'plot.json'), encoding='utf-8'))
     shops = street_shops(osm, plot, plot['size'] / 2)
