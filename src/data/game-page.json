@@ -228,5 +228,134 @@
       "SALON": "Barber: haircuts",
       "KEDAI MAINAN": "Toy shop"
     }
+  },
+  "pause": {
+    "badge": "ST",
+    "world": "Max Chu",
+    "worldSub": "Virtual portfolio world",
+    "status": "Session paused",
+    "kicker": "Player menu",
+    "footer": "Virtual portfolio world / pause menu",
+    "leave": "Leave the world",
+    "pages": {
+      "missions": "Missions",
+      "game": "Game",
+      "sound": "Sound",
+      "controls": "Controls",
+      "graphics": "Graphics"
+    },
+    "missions": {
+      "kicker": "00 / Mission log",
+      "title": "MISSIONS",
+      "intro": "Track your objectives and travel to each mission location.",
+      "list": "Mission list",
+      "count": "{n} missions",
+      "done": "Complete",
+      "progress": "In progress",
+      "new": "Not started",
+      "objectives": "{n}/{total} objectives",
+      "travel": "Travel to {name}",
+      "travelShort": "Travel to location",
+      "more": "+ {n} more",
+      "weatherHint": "Tap the clock under the minimap to change the time and weather.",
+      "you": "You",
+      "target": "Target"
+    },
+    "game": {
+      "kicker": "01 / Settings",
+      "title": "GAME SETTINGS",
+      "intro": "Choose your camera view and what appears in the debug overlay.",
+      "camera": "Camera",
+      "view": "Camera view",
+      "viewHint": "Switch between first- and third-person perspectives.",
+      "overlay": "Debug overlay",
+      "debug": "Debug mode",
+      "debugHint": "Enable the in-game debug overlay.",
+      "fps": "Show FPS",
+      "fpsHint": "Display the current frame rate.",
+      "coords": "Show position coordinates",
+      "coordsHint": "Display your X and Y position and heading under the minimap.",
+      "look": "Show viewed object",
+      "lookHint": "Display the name of the object you're looking at.",
+      "note": "Overlay readouts appear only when Debug mode is on."
+    },
+    "sound": {
+      "kicker": "02 / Settings",
+      "title": "Sound settings",
+      "intro": "Adjust the mix for effects and the world around you.",
+      "mix": "Volume mix",
+      "master": "Master volume",
+      "masterHint": "Overall game volume.",
+      "fx": "Sound effects",
+      "fxHint": "Footsteps, interactions, and other effects.",
+      "ambient": "Ambient sound",
+      "ambientHint": "The city, the trains and the rain.",
+      "playback": "Playback",
+      "mute": "Mute all sound",
+      "muteHint": "Silence the game without resetting volume levels."
+    },
+    "controls": {
+      "kicker": "03 / Settings",
+      "title": "Controls settings",
+      "intro": "Look up the default keyboard and mouse controls.",
+      "introTouch": "Look up the touch controls.",
+      "group": "Movement & interaction",
+      "keyboard": "Keyboard & mouse",
+      "touch": "Touch",
+      "touchList": [
+        {
+          "key": "STICK",
+          "label": "Walk (push further to run)"
+        },
+        {
+          "key": "DRAG",
+          "label": "Look around"
+        },
+        {
+          "key": "JUMP",
+          "label": "Jump"
+        },
+        {
+          "key": "TAP",
+          "label": "View a stand (its prompt)"
+        },
+        {
+          "key": "MAP",
+          "label": "Map (tap the minimap)"
+        },
+        {
+          "key": "MENU",
+          "label": "Menu"
+        }
+      ]
+    },
+    "graphics": {
+      "kicker": "04 / Settings",
+      "title": "Graphics settings",
+      "intro": "Balance visual detail and performance for your display.",
+      "display": "Display",
+      "mode": "Display mode",
+      "modeHint": "Choose how the game is shown on screen.",
+      "windowed": "Windowed",
+      "fullscreen": "Full screen",
+      "fps": "Frame rate limit",
+      "fpsHint": "Cap the frame rate.",
+      "unlimited": "Display rate",
+      "dof": "Depth of field",
+      "dofHint": "Blur the far streets.",
+      "dofOff": "Needs the High quality preset.",
+      "focus": "Focus distance",
+      "focusHint": "How far the view stays sharp. Auto follows you.",
+      "auto": "Auto",
+      "aperture": "Aperture",
+      "apertureHint": "How strong the blur is.",
+      "quality": "Visual quality",
+      "preset": "Quality preset",
+      "presetHint": "Set the overall level of visual detail. High adds glow and depth of field.",
+      "autoDev": "Auto ({q})",
+      "high": "High",
+      "low": "Low"
+    },
+    "resume": "Resume game"
   }
 }

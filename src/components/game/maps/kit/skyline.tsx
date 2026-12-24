@@ -1,7 +1,7 @@
 'use client';
 
 /*
- * The dummy city past the edge of the map, beyond the real buildings of the 50 m band (outer-world.tsx): a street
+ * The dummy city past the edge of the map, beyond the real buildings of the band round it (outer-world.tsx): a street
  * grid of blocks, podiums with towers on them, dark with sparse windows and every box outlined in neon, like a
  * wireframe of the city; a blinking red light on the tallest. One draw call for the boxes, one for the outlines, one
  * for the lights.
@@ -23,19 +23,19 @@ const TONES = ['#2a3248', '#232b40', '#30384e', '#22323c', '#2c2a42', '#33333f']
 /** the towers past the map edge are outlined in neon, like a wireframe of the city */
 const EDGE = ['#22f0ff', '#22f0ff', '#ff44aa', '#3dff8a', '#8a5cff'];
 
-/** the real buildings fill the first 50 m past the edge (outer-world.tsx); the dummy city starts after them */
-export const OUTER_BAND = 50;
+/** the real buildings fill the first metres past the edge (outer-world.tsx; meta.band says how many, 50 without it); the dummy city starts after them */
+export const outerBand = (map: GameMap) => map.data.meta.band ?? 50;
 
 /**
  * A dummy city past the band: a street grid of blocks, each a podium filling most of the block with one or two
  * towers rising from it (so neighbouring masses read as connected buildings), taller further out. Some blocks are
  * left empty, as plazas.
  */
-function placeTowers(half: number, reach: number) {
+function placeTowers(half: number, band: number, reach: number) {
   const r = rng(Math.floor(half * 1000) + 7);
   const towers: Inst[] = [];
   const lights: Inst[] = [];
-  const inner = half + OUTER_BAND + 4;
+  const inner = half + band + 4;
   const CELL = 46;
   const STREET = 12;
   const w = CELL - STREET;
@@ -112,7 +112,7 @@ function towerEdges(towers: Inst[]) {
 
 export function Skyline({ map, low }: { map: GameMap; low: boolean }) {
   const { towerMesh, lightMesh, towerMat, lightMat, edges, edgeMat } = useMemo(() => {
-    const { towers, lights } = placeTowers(map.data.meta.half, low ? 230 : 380);
+    const { towers, lights } = placeTowers(map.data.meta.half, outerBand(map), low ? 230 : 380);
     const edges = towerEdges(towers);
     const edgeMat = new THREE.LineBasicMaterial({ vertexColors: true, toneMapped: false, fog: false });
     const tex = skylineTextures();

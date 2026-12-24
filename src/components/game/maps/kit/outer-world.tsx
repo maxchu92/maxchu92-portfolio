@@ -2,7 +2,7 @@
 
 /*
  * Past the edge of the map the city turns digital: a dark ground ruled with a triangular neon grid that pulses
- * outward; in the first 50 m the real buildings and roads (from OpenStreetMap) as dark low-poly blocks outlined in
+ * outward; in the first 100 m the real buildings and roads (from OpenStreetMap) as dark low-poly blocks outlined in
  * neon; beyond them the dummy city (skyline.tsx); thin beams of light rising out of the grid. Everything here is out
  * of bounds: it reads as the edge of a simulated world.
  *
@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { env, onEnv } from '../../env';
 import type { GameMap } from '../types';
+import { outerBand } from './skyline';
 
 const NEONS = ['#22f0ff', '#ff44aa', '#3dff8a', '#8a5cff', '#22f0ff'];
 
@@ -23,14 +24,14 @@ const rng = (seed: number) => () => {
 };
 
 /** beams of light shooting up out of the grid, among the dummy city */
-function buildBeams(half: number) {
+function buildBeams(half: number, band: number) {
   const r = rng(Math.floor(half * 97) + 3);
   const lp: number[] = [];
   const lc: number[] = [];
   const c = new THREE.Color();
   for (let i = 0; i < 46; i++) {
     const a = r() * Math.PI * 2;
-    const dist = half + 60 + r() * 300;
+    const dist = half + band + 10 + r() * 300;
     const x = Math.cos(a) * dist;
     const z = Math.sin(a) * dist;
     const h = 60 + r() * 180;
@@ -42,7 +43,7 @@ function buildBeams(half: number) {
 }
 
 /**
- * The real buildings of the 50 m band (OpenStreetMap footprints, simplified): dark low-poly prisms, and their
+ * The real buildings of the band (OpenStreetMap footprints, simplified): dark low-poly prisms, and their
  * outlines (roof edge, corners, a faint foot) added to the neon line set. Plus the band's roads, as dark flat shapes
  * with a neon kerb line.
  */
@@ -148,7 +149,7 @@ export function OuterWorld({ map }: { map: GameMap }) {
     groundMat.customProgramCacheKey = () => 'outerGround';
     const ground = new THREE.PlaneGeometry(H * 2 + 1400, H * 2 + 1400);
     ground.rotateX(-Math.PI / 2);
-    const { lp, lc } = buildBeams(H);
+    const { lp, lc } = buildBeams(H, outerBand(map));
     const { blocks: peaks, roads } = buildOuter(map, lp, lc);
     const lines = new THREE.BufferGeometry();
     lines.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));

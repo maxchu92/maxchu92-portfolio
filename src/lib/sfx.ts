@@ -13,6 +13,9 @@ type Clip = keyof typeof FILES;
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+/** the two mixes under the master: one-off effects (footsteps, UI, impacts) and the world's loops (city, train, rain) */
+let fxBus: GainNode | null = null;
+let ambBus: GainNode | null = null;
 let noiseBuf: AudioBuffer | null = null;
 let muted: boolean | null = null;
 const listeners = new Set<(m: boolean) => void>();
@@ -37,7 +40,7 @@ export function setMuted(m: boolean) {
   } catch {
     /* private mode */
   }
-  if (master && ctx) master.gain.setTargetAtTime(m ? 0 : 0.6, ctx.currentTime, 0.02);
+  applyVolumes();
   listeners.forEach((f) => f(m));
 }
 
@@ -45,6 +48,57 @@ export function onMuted(f: (m: boolean) => void) {
   listeners.add(f);
   return () => {
     listeners.delete(f);
+  };
+}
+
+/* ---------------------------------------------------------------- volume mix (pause menu), 0..1 each, remembered */
+
+const VOL_KEY = 'game-volume';
+export type Volumes = { master: number; fx: number; ambient: number };
+const VOL_DEFAULT: Volumes = { master: 0.8, fx: 0.75, ambient: 0.6 };
+let volumes: Volumes | null = null;
+const volListeners = new Set<(v: Volumes) => void>();
+
+export function getVolumes(): Volumes {
+  if (!volumes) {
+    volumes = { ...VOL_DEFAULT };
+    try {
+      const v = JSON.parse(localStorage.getItem(VOL_KEY) ?? 'null') as Partial<Volumes> | null;
+      if (v) for (const k of Object.keys(VOL_DEFAULT) as (keyof Volumes)[]) if (typeof v[k] === 'number') volumes[k] = Math.min(1, Math.max(0, v[k]!));
+    } catch {
+      /* private mode */
+    }
+  }
+  return volumes;
+}
+
+/** each slider at its default plays the mix as it was made (master 0.6, buses 1); squared, so it feels even to the ear */
+const masterGain = () => (isMuted() ? 0 : 0.6 * (getVolumes().master / VOL_DEFAULT.master) ** 2);
+const busGain = (k: 'fx' | 'ambient') => (getVolumes()[k] / VOL_DEFAULT[k]) ** 2;
+
+function applyVolumes() {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  master?.gain.setTargetAtTime(masterGain(), t, 0.02);
+  fxBus?.gain.setTargetAtTime(busGain('fx'), t, 0.02);
+  ambBus?.gain.setTargetAtTime(busGain('ambient'), t, 0.02);
+}
+
+export function setVolume(k: keyof Volumes, v: number) {
+  volumes = { ...getVolumes(), [k]: Math.min(1, Math.max(0, v)) };
+  try {
+    localStorage.setItem(VOL_KEY, JSON.stringify(volumes));
+  } catch {
+    /* private mode */
+  }
+  applyVolumes();
+  volListeners.forEach((f) => f(volumes!));
+}
+
+export function onVolumes(f: (v: Volumes) => void) {
+  volListeners.add(f);
+  return () => {
+    volListeners.delete(f);
   };
 }
 
@@ -81,11 +135,17 @@ export function unlockAudio() {
     if (!AC) return;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = isMuted() ? 0 : 0.6;
+    master.gain.value = masterGain();
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -12;
     comp.ratio.value = 5;
     master.connect(comp).connect(ctx.destination);
+    fxBus = ctx.createGain();
+    fxBus.gain.value = busGain('fx');
+    fxBus.connect(master);
+    ambBus = ctx.createGain();
+    ambBus.gain.value = busGain('ambient');
+    ambBus.connect(master);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -117,7 +177,7 @@ function play(c: Clip, gain = 1, rate = 1, maxWait = 0.4) {
     src.playbackRate.value = rate;
     const g = context.createGain();
     g.gain.value = gain;
-    src.connect(g).connect(master);
+    src.connect(g).connect(fxBus!);
     src.start();
   });
 }
@@ -130,7 +190,7 @@ function gainEnv(c: AudioContext, t: number, { a = 0.005, d, peak = 1 }: Env) {
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(peak, t + a);
   g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
-  g.connect(master!);
+  g.connect(fxBus!);
   return g;
 }
 
@@ -227,7 +287,7 @@ async function startRain() {
   loop.src.buffer = buf;
   loop.src.loop = true;
   loop.gain.gain.value = 0;
-  loop.src.connect(loop.gain).connect(master!);
+  loop.src.connect(loop.gain).connect(ambBus!);
   loop.src.start(0, Math.random() * buf.duration);
   loop.started = true;
   setRainLevel(rainLevel, true);
@@ -251,7 +311,7 @@ async function startCity() {
   loop.src.loop = true;
   loop.gain.gain.setValueAtTime(0.0001, context.currentTime);
   loop.gain.gain.exponentialRampToValueAtTime(indoors ? 0.0001 : CITY_GAIN, context.currentTime + 4);
-  loop.src.connect(loop.gain).connect(master!);
+  loop.src.connect(loop.gain).connect(ambBus!);
   loop.src.start(0, Math.random() * buf.duration);
   loop.started = true;
 }
@@ -275,7 +335,7 @@ async function startSubway() {
   loop.src.buffer = buf;
   loop.src.loop = true;
   loop.gain.gain.value = 0;
-  loop.src.connect(filter).connect(loop.gain).connect(panner).connect(master!);
+  loop.src.connect(filter).connect(loop.gain).connect(panner).connect(ambBus!);
   loop.src.start(0, Math.random() * buf.duration);
   loop.started = true;
 }

@@ -42,5 +42,27 @@ const gatePosts = [-1, 1].map((side) => {
   return boxRing([c[0] - u[1] * side * half, c[1] + u[0] * side * half], [1, 0], 0.6, 0.6);
 });
 
-/** the buildings, Shibuya 109's round tower, Hachikō's pedestal and the gate's posts */
-export const COLLISION = makeCollision(MAP, [circleRing(CYLINDER.c, CYLINDER.r), boxRing(HACHIKO.c, HACHIKO.f, 1.7, 1.2), ...gatePosts]);
+/**
+ * The building site south of Hachikō Square (OSM way 904652296, landuse=construction: the station's west exit
+ * being rebuilt), the part inside the map, clipped at the edge fence. A painted hoarding runs round it
+ * (construction.tsx) and you can't walk in.
+ */
+export const SITE: Pt[] = [
+  [130.12, 24.15],
+  [132.35, 27.93],
+  [132.35, 75.85],
+  [117.75, 84.86],
+  [115.8, 84.89],
+  [112.34, 83.95],
+  [108.97, 82.22],
+  [104.44, 78.86],
+  [101.56, 75.69],
+  [99.21, 72.18],
+  [94.94, 63.18],
+  [93.78, 59.64],
+  [92.8, 51.05],
+  [89.58, 45.18],
+];
+
+/** the buildings, Shibuya 109's round tower, Hachikō's pedestal, the gate's posts and the building site */
+export const COLLISION = makeCollision(MAP, [circleRing(CYLINDER.c, CYLINDER.r), boxRing(HACHIKO.c, HACHIKO.f, 1.7, 1.2), ...gatePosts, SITE]);

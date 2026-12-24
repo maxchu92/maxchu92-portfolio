@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { Award, BookOpen, Bug, BugOff, Check, ExternalLink, CloudRain, Eye, Flag, Gamepad2, Moon, Navigation, PersonStanding, Signpost, Store, Sun, Ticket, Tv, Volume2, VolumeX, ImageIcon } from 'lucide-react';
+import { Award, BookOpen, Check, ExternalLink, CloudRain, Eye, Flag, Gamepad2, Moon, Navigation, Signpost, Store, Sun, Ticket, Tv, ImageIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { fill } from '@/components/ai/rich-text';
 import copy from '@/data/game-page.json';
@@ -11,7 +10,6 @@ import { BOUNDS, DISTRICTS, ITEMS, type DistrictId, type Info } from './world-da
 import { NEON, CLEAR_KEYS, type Weather } from './palette';
 import { env } from './env';
 import { MAP as CITY } from './world';
-import { isMuted, onMuted, setMuted } from '@/lib/sfx';
 
 const H = copy.hud;
 const M = copy.menu;
@@ -629,7 +627,6 @@ export function Legends({ items }: { items: { key: string; label: string }[] }) 
 
 /* ----------------------------------------------------------- pause menu */
 
-const CONTROLS = H.controls;
 
 /** the clock face colour for an hour: the horizon colour of the sky at that time */
 function skyAt(h: number) {
@@ -798,132 +795,3 @@ export function TimePopup({ weather, onHour, onWeather, onClose }: { weather: We
   );
 }
 
-export function PauseMenu({
-  view,
-  onView,
-  visited,
-  onResume,
-  onTeleport,
-  leave,
-  debug,
-  onDebug,
-}: {
-  view: 'first' | 'third';
-  onView: (v: 'first' | 'third') => void;
-  debug: boolean;
-  onDebug: (on: boolean) => void;
-  visited: number;
-  onResume: () => void;
-  onTeleport: (id: DistrictId) => void;
-  leave: (href: string, variant: 'ai' | 'classic') => (e: React.MouseEvent) => void;
-}) {
-  const first = useRef<HTMLButtonElement>(null);
-  useEffect(() => first.current?.focus(), []);
-  const [mute, setMute] = useState(isMuted);
-  useEffect(() => onMuted(setMute), []);
-  const heading = 'cy-mono mb-2 text-[0.65rem] uppercase tracking-[0.25em] text-[#5ef6ff]/70';
-  return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-black/55 p-4 backdrop-blur-[2px]" onClick={onResume}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={M.title}
-        onClick={(e) => e.stopPropagation()}
-        className="game-zap cy-panel relative max-h-[calc(100vh-2rem)] w-full max-w-3xl overflow-y-auto p-5 md:p-6"
-      >
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="cy-mono text-[0.65rem] uppercase tracking-[0.3em] text-[#5ef6ff]/60">{H.title}</p>
-            <h2 className="cy-red text-3xl font-semibold uppercase tracking-wide">{M.title}</h2>
-          </div>
-          {ITEMS.length > 0 && <span className="cy-mono cy-yellow text-xs tabular-nums">{fill(M.progress, { n: Math.min(visited, ITEMS.length), total: ITEMS.length })}</span>}
-        </div>
-
-        <button ref={first} type="button" onClick={onResume} className="cy-btn mt-5 flex w-full items-center justify-between px-4 py-3 text-base font-medium">
-          <span>▶ {M.resume}</span>
-          <span className="cy-key !h-6 text-[0.65rem]">ESC</span>
-        </button>
-
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <section>
-            <h3 className={heading}>{M.camera}</h3>
-            <div className="mb-5 flex gap-1.5">
-              {(
-                [
-                  ['first', Eye],
-                  ['third', PersonStanding],
-                ] as const
-              ).map(([v, Icon]) => (
-                <button key={v} type="button" aria-pressed={view === v} onClick={() => onView(v)} className="cy-btn flex flex-1 items-center justify-center gap-1.5 px-3 py-2 text-sm">
-                  <Icon className="h-4 w-4" /> {M[v]}
-                </button>
-              ))}
-            </div>
-
-            <h3 className={heading}>{M.sound}</h3>
-            <div className="mb-5 flex gap-1.5">
-              {(
-                [
-                  [false, Volume2, M.soundOn],
-                  [true, VolumeX, M.soundOff],
-                ] as const
-              ).map(([m, Icon, label]) => (
-                <button key={label} type="button" aria-pressed={mute === m} onClick={() => setMuted(m)} className="cy-btn flex flex-1 items-center justify-center gap-1.5 px-3 py-2 text-sm">
-                  <Icon className="h-4 w-4" /> {label}
-                </button>
-              ))}
-            </div>
-
-            <h3 className={heading}>{M.debug}</h3>
-            <div className="mb-5 flex gap-1.5">
-              {(
-                [
-                  [true, Bug, M.debugOn],
-                  [false, BugOff, M.debugOff],
-                ] as const
-              ).map(([on, Icon, label]) => (
-                <button key={label} type="button" aria-pressed={debug === on} onClick={() => onDebug(on)} className="cy-btn flex flex-1 items-center justify-center gap-1.5 px-3 py-2 text-sm">
-                  <Icon className="h-4 w-4" /> {label}
-                </button>
-              ))}
-            </div>
-
-            <h3 className={heading}>{M.goTo}</h3>
-            <ul className="grid grid-cols-2 gap-1.5">
-              {DISTRICTS.map((d) => (
-                <li key={d.id}>
-                  <button type="button" onClick={() => onTeleport(d.id)} className="cy-btn flex w-full items-center gap-2 px-2.5 py-2 text-left text-sm">
-                    <span aria-hidden className="h-2 w-2 shrink-0 rotate-45" style={{ background: NEON[d.id], boxShadow: `0 0 6px ${NEON[d.id]}` }} />
-                    <span className="truncate">{d.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section>
-            <h3 className={heading}>{M.controls}</h3>
-            <ul className="grid gap-1.5">
-              {CONTROLS.map((c) => (
-                <li key={c.label} className="flex items-center gap-3">
-                  <span className="cy-legend-key min-w-[4.2rem] justify-center">{c.key}</span>
-                  <span className="text-sm text-[#d8fbff]/85">{c.label}</span>
-                </li>
-              ))}
-            </ul>
-
-            <h3 className={cn(heading, 'mt-5')}>{M.leave}</h3>
-            <div className="flex flex-col gap-1.5">
-              <Link href="/ai" onClick={leave('/ai', 'ai')} className="cy-btn px-3 py-2 text-sm">
-                ← {M.backAi}
-              </Link>
-              <Link href="/" onClick={leave('/', 'classic')} className="cy-btn px-3 py-2 text-sm">
-                ← {M.backClassic}
-              </Link>
-            </div>
-          </section>
-        </div>
-      </div>
-    </div>
-  );
-}

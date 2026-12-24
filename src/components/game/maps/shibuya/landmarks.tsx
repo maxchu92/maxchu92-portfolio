@@ -11,6 +11,7 @@ import { env, onEnv } from '../../env';
 import { HACHIKO, SCREEN_CORNER, CYLINDER, GATE } from './data';
 import type { Pt } from '../kit/map-data';
 import { ledScreen } from '../kit/textures';
+import ConstructionSite from './construction';
 
 /* ------------------------------------------------------------- landmarks */
 
@@ -310,6 +311,9 @@ export default function Landmarks({ low }: { low: boolean }) {
       </group>
       <group name="Landmark: Hachiko statue">
         <Hachiko />
+      </group>
+      <group name="Construction site (west exit)">
+        <ConstructionSite />
       </group>
     </>
   );

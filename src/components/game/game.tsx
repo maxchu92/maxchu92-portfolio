@@ -11,21 +11,22 @@ import { openSheet, SHEET_MS } from '@/components/blueprint-transition';
 import Scene from './scene';
 import { type Weather } from './palette';
 import { env, onWeatherRoll, setHour, setWeather as setEnvWeather } from './env';
+import { useSettings } from './settings';
 import { game, resetGame, saveProgress, saveVisited } from './state';
 import { DISTRICTS, ITEMS, type DistrictId, type Info } from './world-data';
 import { fill } from '@/components/ai/rich-text';
 import LandingOverlay from './landing-overlay';
 import TravelClock, { startTravel } from './travel-overlay';
+import PauseMenu from './pause-menu';
 import { boot } from './boot';
 import type { Pointing } from './hud';
-import { actionsFor, BigMap, Clock, DebugLookTip, InfoPanel, Joystick, Legends, Minimap, Missions, PauseMenu, PointTip, Prompt, TimePopup } from './hud';
+import { actionsFor, BigMap, Clock, DebugLookTip, InfoPanel, Joystick, Legends, Minimap, Missions, PointTip, Prompt, TimePopup } from './hud';
 import { sfx, startWorldSound, stopWorldSound, unlockAudio } from '@/lib/sfx';
 
 // the HUD's typeface (the signs in the 3D town are drawn with the page font passed in as `font`)
 const H = copy.hud;
 const WEATHER_KEY = 'game-weather';
 /** debug mode (pause menu), remembered between visits */
-const DEBUG_KEY = 'game-debug-mode';
 
 export default function Game({ font }: { font: string }) {
   const router = useRouter();
@@ -73,23 +74,16 @@ export default function Game({ font }: { font: string }) {
       game.onPointing = null;
     };
   }, []);
-  // debug mode (pause menu): coordinates under the minimap, the model under the crosshair; remembered
-  const [debugMode, setDebugMode] = useState(false);
+  // the pause menu's settings: the debug overlay's readouts (coordinates under the minimap, the model under the
+  // crosshair, the frame counter) and the graphics
+  const settings = useSettings();
+  const showCoords = settings.debug && settings.showCoords;
+  const showLook = settings.debug && settings.showLook;
   useEffect(() => {
-    try {
-      setDebugMode(localStorage.getItem(DEBUG_KEY) === '1');
-    } catch {
-      /* private mode */
-    }
-  }, []);
-  useEffect(() => {
-    game.debug = debugMode;
-    try {
-      localStorage.setItem(DEBUG_KEY, debugMode ? '1' : '0');
-    } catch {
-      /* private mode */
-    }
-  }, [debugMode]);
+    game.debug = showLook;
+  }, [showLook]);
+  // quality: auto follows the device (phones and small screens draw the lighter version)
+  const lowGfx = settings.quality === 'auto' ? low : settings.quality === 'low';
   const [camView, setCamView] = useState<'first' | 'third'>('first');
   // every visit starts in first person; V or the scroll wheel switch to third for this visit
   useEffect(() => {
@@ -567,7 +561,8 @@ export default function Game({ font }: { font: string }) {
           camera={{ fov: 45, near: 0.1, far: 600, position: [0, 40, 48] }}
           // pixel ratio capped (1.5, and 1.25 on phones and small screens); no tone mapping, so phones (drawn
           // straight to the screen) match desktop (drawn through the glow pass, which doesn't tone map)
-          dpr={low ? [1, 1.25] : [1, 1.5]}
+          dpr={lowGfx ? [1, 1.25] : [1, 1.5]}
+          frameloop={settings.fpsCap ? 'never' : 'always'}
           flat
           gl={{ antialias: false, powerPreference: 'high-performance' }}
           onCreated={() => {
@@ -575,11 +570,11 @@ export default function Game({ font }: { font: string }) {
             boot.ready = true;
           }}
         >
-          <Scene font={font} low={low} onNearby={setNearby} />
+          <Scene font={font} low={lowGfx} fpsCap={settings.fpsCap} onNearby={setNearby} />
         </Canvas>
 
       {/* phones skip the glow pass and its vignette: a CSS one costs nothing */}
-      {low && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 55%, rgba(2,6,16,0.55) 100%)' }} />}
+      {lowGfx && <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, transparent 55%, rgba(2,6,16,0.55) 100%)' }} />}
       <LandingOverlay />
       <TravelClock onArrive={teleport} />
       </div>
@@ -603,7 +598,7 @@ export default function Game({ font }: { font: string }) {
           <div className="cy-tilt-right flex flex-col items-end justify-between">
             <div className="mr-1 flex w-[150px] flex-col items-stretch gap-3 md:mr-2 md:w-[200px] md:gap-4">
               <div className="flex flex-col items-end">
-                <Minimap onOpen={() => setBigMap(true)} debug={debugMode} />
+                <Minimap onOpen={() => setBigMap(true)} debug={showCoords} />
                 <Clock onClick={() => setTimeOpen((o) => !o)} />
               </div>
               <Missions state={{ areas, weather: weatherDone, visited }} />
@@ -639,7 +634,7 @@ export default function Game({ font }: { font: string }) {
             </p>
           )}
           {!nearby && !bigMap && <PointTip p={pointing} />}
-          {debugMode && !bigMap && <DebugLookTip />}
+          {showLook && !bigMap && <DebugLookTip />}
         </>
       )}
 
@@ -669,7 +664,6 @@ export default function Game({ font }: { font: string }) {
 
       {paused && (
         <PauseMenu
-          visited={visited}
           onResume={() => setPaused(false)}
           onTeleport={(id) => {
             setPaused(false);
@@ -678,8 +672,8 @@ export default function Game({ font }: { font: string }) {
           view={camView}
           onView={changeView}
           leave={leave}
-          debug={debugMode}
-          onDebug={setDebugMode}
+          touch={touch}
+          missions={{ areas, weather: weatherDone, visited }}
         />
       )}
 

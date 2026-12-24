@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Bloom, DepthOfField, EffectComposer, Vignette } from '@react-three/postprocessing';
 import type { BloomEffect, DepthOfFieldEffect, VignetteEffect } from 'postprocessing';
+import { getSettings, useSettings } from './settings';
 import { game } from './state';
 import { env, onEnv, stepEnv, sunDirection } from './env';
 
@@ -421,12 +422,16 @@ export function Effects() {
   const dof = useRef<DepthOfFieldEffect>(null);
   // depth of field: sharp from the camera out past the player (or ~25 m ahead in first person), softening with
   // distance, so the far streets and the world past the map edge melt into a blur
+  // (pause menu > Graphics: it can be turned off, held at a set distance, and made stronger or softer)
+  const { dof: dofOn } = useSettings();
   useFrame(({ camera }) => {
     const d = dof.current;
     if (!d) return;
+    const s = getSettings();
     const toPlayer = Math.hypot(camera.position.x - game.player.x, camera.position.z - game.player.z);
-    d.cocMaterial.focusDistance = Math.max(25, toPlayer + 18);
+    d.cocMaterial.focusDistance = s.focus > 0 ? s.focus : Math.max(25, toPlayer + 18);
     d.cocMaterial.focusRange = 70;
+    d.bokehScale = s.aperture;
   });
   useEffect(
     () =>
@@ -442,7 +447,7 @@ export function Effects() {
   );
   return (
     <EffectComposer multisampling={4}>
-      <DepthOfField ref={dof} focusDistance={30} focusRange={70} bokehScale={3} resolutionScale={0.5} />
+      {dofOn ? <DepthOfField ref={dof} focusDistance={30} focusRange={70} bokehScale={1} resolutionScale={0.5} /> : <></>}
       <Bloom ref={bloom} mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.25} intensity={0.8} radius={0.78} levels={7} resolutionScale={0.5} />
       <Vignette ref={vignette} offset={0.3} darkness={0.5} />
     </EffectComposer>

@@ -10,6 +10,10 @@ export default {
   ],
   theme: {
     extend: {
+      screens: {
+        // the game's pause menu: its two-panel layout only on a screen wide and tall enough (phones in landscape get the tabs)
+        desk: { raw: '(min-width: 768px) and (min-height: 560px)' },
+      },
       fontFamily: {
         ai: ['var(--font-archivo)', 'Helvetica Neue', 'Arial', 'sans-serif'],
         script: ['var(--font-script)', 'cursive'],

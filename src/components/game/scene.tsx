@@ -377,7 +377,31 @@ function Listener() {
 
 /* ----------------------------------------------------------------- scene */
 
-export default function Scene({ low, onNearby }: { font: string; low: boolean; onNearby: (it: Info | null) => void }) {
+/**
+ * The frame-rate cap (pause menu > Graphics): with a cap the canvas doesn't draw on its own (frameloop "never"), and
+ * this asks for a frame on each display refresh once enough time has passed.
+ */
+function FrameCap({ fps }: { fps: number }) {
+  const advance = useThree((s) => s.advance);
+  useEffect(() => {
+    if (!fps) return;
+    let raf = 0;
+    let last = 0;
+    const step = 1000 / fps;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      // a millisecond of slack, so a 60 Hz display capped at 60 doesn't drop every other frame
+      if (now - last < step - 1) return;
+      last = now - ((now - last) % step) * (now - last < step * 2 ? 1 : 0);
+      advance(now);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [fps, advance]);
+  return null;
+}
+
+export default function Scene({ low, fpsCap = 0, onNearby }: { font: string; low: boolean; fpsCap?: number; onNearby: (it: Info | null) => void }) {
   return (
     <>
       <SkyAndLights low={low} />
@@ -392,6 +416,7 @@ export default function Scene({ low, onNearby }: { font: string; low: boolean; o
       <Listener />
       {!low && <Effects />}
       <PerfCounter />
+      <FrameCap fps={fpsCap} />
       <DebugPick />
     </>
   );

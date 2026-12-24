@@ -6,7 +6,7 @@
 export type Pt = [number, number];
 export type Building = { id: string; r: Pt[]; h: number; min: number; t: string; c?: string; noShops?: boolean };
 export type MapData = {
-  meta: { half: number; north: Pt; rotation: number; lat: number; lon: number; level: number; source: string };
+  meta: { half: number; north: Pt; rotation: number; lat: number; lon: number; level: number; source: string; /** metres of real city past the edge (outskirts.py) */ band?: number };
   buildings: Building[];
   roads: Pt[][][];
   walk: Pt[][][];

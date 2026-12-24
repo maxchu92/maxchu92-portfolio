@@ -2,16 +2,17 @@
 
 /*
  * A small performance readout for checking the game on phones: frames per second, draw calls and triangles per
- * frame (every render pass counted, the glow pass included) and the pixel ratio. Off by default: open the game with
- * ?debug in the address, or press F3 (or the backquote key) to toggle it; the choice is remembered. While it is on,
- * `window.__three` holds the scene, renderer, camera, game clock (env) and game state, for poking at from the browser console.
+ * frame (every render pass counted, the glow pass included) and the pixel ratio. Shown by the debug overlay when its
+ * "Show FPS" is on (pause menu > Game); ?debug in the address or F3 (or the backquote key) turns it on too. While the
+ * debug overlay is on, `window.__three` holds the scene, renderer, camera, game clock (env) and game state, for
+ * poking at from the browser console.
  */
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { env } from './env';
 import { game } from './state';
+import { getSettings, onSettings, setSettings } from './settings';
 
-const KEY = 'game-debug';
 
 export default function PerfCounter() {
   const gl = useThree((s) => s.gl);
@@ -28,36 +29,30 @@ export default function PerfCounter() {
       'font:11px/1.3 ui-monospace,Menlo,monospace;color:#9ff3ff;background:rgba(3,8,26,0.72);white-space:pre;display:none';
     document.body.appendChild(div);
     el.current = div;
-    let stored = false;
-    try {
-      stored = localStorage.getItem(KEY) === '1';
-    } catch {
-      /* private mode */
-    }
-    const show = (v: boolean) => {
+    const show = () => {
+      const st = getSettings();
+      const v = st.debug && st.showFps;
       on.current = v;
       div.style.display = v ? 'block' : 'none';
       // count every pass of a frame together: reset by hand at the start of each frame (below), not per render
       gl.info.autoReset = !v;
       const w = window as unknown as { __three?: object };
-      if (v) w.__three = { scene, gl, camera, env, game };
+      if (st.debug) w.__three = { scene, gl, camera, env, game };
       else delete w.__three;
-      try {
-        localStorage.setItem(KEY, v ? '1' : '0');
-      } catch {
-        /* private mode */
-      }
     };
-    show(stored || new URLSearchParams(window.location.search).has('debug'));
+    show();
+    const off = onSettings(show);
     const key = (e: KeyboardEvent) => {
       if (e.code === 'F3' || e.code === 'Backquote') {
         e.preventDefault();
-        show(!on.current);
+        const st = getSettings();
+        setSettings(st.debug && st.showFps ? { showFps: false } : { debug: true, showFps: true });
       }
     };
     window.addEventListener('keydown', key);
     return () => {
       window.removeEventListener('keydown', key);
+      off();
       gl.info.autoReset = true;
       delete (window as unknown as { __three?: object }).__three;
       div.remove();
