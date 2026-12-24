@@ -46,9 +46,9 @@ SPLIT = {'w516568217': (-62, 'w516568217b')}
 # whole, its footprint sorts behind that hotel and the hotel is painted over the corner drum
 YSPLIT = {'w190885799': (-60, 'w190885799b')}
 # the shophouse row east of WOLO (Damascus, Madfoon Palace, Go Tarbush, Hameediyah, Manekineko) is hand-built from
-# WOLO's edge (x = -62) to the party wall east of the karaoke building (x -24.2, a vertex of the mapped outline); the
+# WOLO's edge (x = -62) to the party wall east of the karaoke building (x -13.56, a vertex of the mapped outline); the
 # rest of the row stays generic
-ROW, ROW_REST, ROW_CUT = 'w516568217b', 'w516568217c', -24.2
+ROW, ROW_REST, ROW_CUT = 'w516568217b', 'w516568217c', -13.56
 # WOLO's brick front on Jalan Bukit Bintang is brought forward to the line of its east bay (the mapped outline steps
 # back 4 m west of x = -67.5); the chamfered corner runs on to meet it. The pavement round it is filled in to the
 # building (the map's footway is a 1-2 m strip along the kerb), and the walking route along it is set 2.6 m off the
@@ -71,18 +71,33 @@ def _meet(l, m):
     return (round(p[0] + d[0] * t, 2), round(p[1] + d[1] * t, 2))
 
 
+# the chamfered corner is only as long as the dark portal on it (7.3 m) and a 0.5 m pier each side; the portal stays where
+# the photo puts it on the mapped corner, and the west wall and the Jalan Bukit Bintang wall come in to meet the short corner
+WOLO_PORTAL, WOLO_PIER = (8.22, 7.3), 0.5     # portal centre, metres from the corner's west end, and its width
+
+
+def wolo_lines():
+    """the podium's corner points: south-east, south (end of the corner), west (start of the corner), north-west"""
+    a, b = (-90.19, 31.69), (-83.08, 20.27)            # the corner as the brick front brought forward leaves it
+    L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    c, h = WOLO_PORTAL[0], WOLO_PORTAL[1] / 2 + WOLO_PIER
+    wa = (round(a[0] + u[0] * (c - h), 2), round(a[1] + u[1] * (c - h), 2))
+    sb = (round(a[0] + u[0] * (c + h), 2), round(a[1] + u[1] * (c + h), 2))
+    wd = ((-89.87 + 90.19), (47.31 - 31.69))            # the mapped west wall's direction
+    north = _line((-62.0, 46.57), (-89.87, 47.31))
+    nw = _meet(((wa[0], wa[1]), (wd[0] / math.hypot(*wd), wd[1] / math.hypot(*wd))), north)
+    return (-62.0, 19.69), sb, wa, nw
+
+
 def wolo_front(s):
     b = next((b for b in s['buildings'] if b['id'] == WOLO_ID), None)
     if not b:
         return
-    bay = ((-67.49, 19.84), (-62.0, 19.69))
-    cor = ((-90.19, 31.69), (-85.69, 24.46))
-    west = ((-89.87, 47.31), (-90.19, 31.69))
-    corner = _meet(_line(*bay), _line(*cor))
-    b['ring'] = [list(corner), [-90.19, 31.69], [-89.87, 47.31], [-62.0, 46.57], [-62.0, 19.69]]
+    se, sb, wa, nw = wolo_lines()
+    b['ring'] = [list(sb), list(wa), list(nw), [-62.0, 46.57], list(se)]
     b['obb'] = obb_of(b['ring'])
     # the walk: each wall's line taken so that its right side is outward
-    sL, cL, wL = _line(*bay, WOLO_WALK), _line(*cor, WOLO_WALK), _line(*west, WOLO_WALK)
+    sL, cL, wL = _line(sb, se, WOLO_WALK), _line(wa, sb, WOLO_WALK), _line(nw, wa, WOLO_WALK)
     run = [_meet(sL, cL), _meet(cL, wL), (round(wL[0][0] + wL[1][0] * (47.0 - wL[0][1]) / wL[1][1], 2), 47.0)]
     for r in s['routes']:
         if r['kind'] != 'ped':
@@ -94,7 +109,7 @@ def wolo_front(s):
         i0, i1 = near[0], near[-1]
         east_first = pts[i0 - 1][0] > -79 if i0 > 0 else False
         r['p'] = pts[:i0] + [list(p) for p in (run if east_first else run[::-1])] + pts[i1 + 1:]
-    fill = WOLO_KERB + [(-89.87, 47.31), (-90.19, 31.69), corner, (-62.0, 19.69), (-58.6, 19.6)]
+    fill = WOLO_KERB + [nw, wa, sb, se, (-58.6, 19.6)]
     s['paths'].append([[list(p) for p in fill]])
 
 
@@ -114,10 +129,16 @@ DROP = {'w583403042', 'w583403043', 'w582785945', 'w583392346', 'w583392347', 'w
 # overlapping outlines that the painter cannot order (two solids in the same space): the small round piece inside the
 # Grand Millennium's core and podium, and the 2-level copy of the 9-level Yayasan Selangor outline (its name is kept)
 DROP |= {'w583407964', 'w708742099'}
+# Fahrenheit 88's podium is mapped with a notch on its west side, filled by an entrance canopy and an unnamed block, with
+# a wing of the KL Plaza tower coming down to the ground in it; the glass podium runs straight down that side instead
+# (the tower wing then stands on it), and the two pieces inside it go
+F88_ID, F88_NOTCH = 'w190885797', [[1.82, -54.41], [2.19, -53.65], [3.72, -52.86], [17.27, -52.75], [17.15, -34.54],
+                                   [28.96, -35.04], [29.0, -39.3], [33.86, -39.28], [33.67, -19.99]]
+DROP |= {'w583403044', 'w583403045'}
 NAME_TO = {'w1508014654': 'w708742099'}
 CARVE = {'w583407966': ['w583407965']}   # the Grand Millennium podium block, with the core that rises through it cut out
 # hand-built in landmarks.js, with their own façade signs
-LANDMARK_IDS = {'w516568217', 'w516568217b', 'w190885803', 'w28271276', 'w190885797', 'w190885799', 'w1409378396',
+LANDMARK_IDS = {'w1409378415', 'w1409378397', 'w1409378410', 'w1409378403', 'w479807869', 'w1409378412', 'w1409378409', 'w1409378401', 'w1409378406', 'w1409378405', 'w1409378414', 'w1409378402', 'w708742106', 'w708742107', 'w585538315', 'w794862587', 'w516568217', 'w516568217b', 'w516568217c', 'w190885803', 'w28271276', 'w190885797', 'w190885799', 'w1409378396',
                 'w708742104', 'w708742105', 'w760247744',
                 # Grand Millennium: tower, porte-cochère, podium
                 'w122300607', 'w583407967', 'w583407968', 'w583407969', 'w583407970', 'w583407971', 'w583407972',
@@ -285,6 +306,469 @@ def place_signs(s, shops):
     return signed, split, unplaced
 
 
+# ---------------------------------------------------------------- the Jalan Sultan Ismail junction
+# Redrawn from an aerial photograph (Google Maps, 2026, crossings marked on it by hand): the photograph was fitted to
+# the plot on the McDonald's MRT entrance roof, the monorail and the kerbs of Jalan Bukit Bintang (36 degrees, 15.3
+# px/m). Jalan Sultan Ismail has three lanes on its west carriageway and two on its east, either side of a kerbed
+# median planted with shrubs right under the monorail; Jalan Bukit Bintang has three lanes.
+# - North of the junction the mapped carriageways, island and slip road agree with the photograph and the median is
+#   mapped 2-3 m west of where the monorail was drawn: the monorail moves onto it (landmarks.js reads SCENE.monorail).
+# - South of it the mapped carriageways lie 4-6 m west of the photograph's (The Cube stands at the kerb, and the
+#   crossing over the arm reaches 11 m west and 8 m east of the monorail): they are redrawn round the monorail, west
+#   carriageway 10 m, median 2 m, east carriageway 6.8 m. The strip of the old west carriageway becomes pavement.
+# - The scramble is two diagonals, one crossing over each arm,
+#   and the mapped crossing over the slip road east of the island.
+MONO_A = [[-175.0, -136.4], [-135.5, -33.1], [-117.4, 20.5], [-106.2, 49.2], [-95.5, 74.0], [-72.1, 124.4], [-59.8, 144.0],
+          [-48.8, 157.8], [-31.5, 175.0]]
+MONO_B = [[-27.6, 175.0], [-46.7, 156.4], [-58.4, 142.2], [-70.1, 123.0], [-81.6, 99.2], [-93.3, 72.9], [-115.1, 19.4],
+          [-133.0, -34.1], [-157.5, -100.4], [-175.0, -144.6]]
+# Jalan Sultan Ismail north of the junction is mapped 2-3.4 m west of the line the south arm and the monorail run on
+# (Google Maps shows the track and both arms nearly straight through the junction, Dec 2026): its road moves east by
+# this much (m, along x, by y), tapering out where it leaves the plot. The north-east corner pavement shrinks with it.
+NORTH_SHIFT = [(8, 0), (18, 3.4), (33, 3.0), (49, 2.7), (62, 2.4), (74, 2.4), (87, 1.2), (100, 0)]
+# the crossings as marked on the photograph (plot coordinates); each is clipped to the kerbs (none is painted on the
+# pavement of the corner plaza in front of McDonald's)
+SCRAMBLE = {
+    'north': [(-110.19, 15.16), (-130.49, 11.9)], 'east': [(-104.76, 8.95), (-106.01, -3.22)],
+    'west': [(-139.5, 8.51), (-140.62, -1.83)], 'south': [(-137.36, -7.67), (-117.83, -9.82)],
+    'ne-sw': [(-107.68, 10.6), (-135.73, -1.99)], 'se-nw': [(-109.85, -6.17), (-132.27, 10.12)],
+}
+NE_ISLAND = [(-105.7, 28.0), (-97.7, 16.6)]       # the north-east edge of the corner island (the slip road's kerb)
+NW_KERB = [(-126.6, 19.24), (-126.48, 19.56), (-124.5, 19.9), (-124.5, 17.5), (-129.5, 11.5), (-130.49, 11.9)]   # the step cut off the north-west corner
+ISLANDS = [((-103, 15), 1.5), ((-143.5, -4.5), .9)]   # the corner islands (north-east, south-west) and how round their tips are
+# the crossings over Jalan Beremi and Jalan Berangan where they meet Sultan Ismail: mapped askew, the first one out on
+# Sultan Ismail itself. Redrawn kerb to kerb, square to the side street and set back from the main road.
+SIDE_CROSSINGS = {(-67.01, 150.4): [(-69.8, 150.9), (-66.7, 159.4)], (-108.09, 86.1): [(-106.2, 85.9), (-104.4, 90.9)]}
+BEREMI_CORNER = [(-66.14, 157.71), (-63.05, 156.65), (-61.67, 158.46), (-62.07, 159.09), (-61.9, 160.3), (-66.6, 160.5)]   # a mapped notch in the pavement at the tower's corner
+SI_LINES = [-7.6, -4.3, 4.3]                 # Sultan Ismail's lane lines, metres east of the monorail's axis
+SI_LANES = [-9.0, -5.95, -2.65, 2.65, 5.8]   # and the middle of its lanes
+# the middle of Jalan Bukit Bintang, west to east, from the mapped line and the kerbs
+BB_AXIS = [(-175, 7.4), (-168, 7.0), (-141, 5.5), (-106.3, 4.4), (-77.8, 3.55), (-38.75, 4.26), (-.7, 5.14), (14, 5.87), (40.4, 6.03), (66, 6.2),
+           (102.9, 6.5), (107.9, 6.39), (111.7, 5.26), (114.8, 3.85), (117.5, 2.17), (121.9, -.37), (130.9, -6.07), (146.1, -15.68), (168.7, -30), (175, -33.96)]
+SI_WEST, SI_MED, SI_EAST = -11.0, 1.0, 7.8          # south arm, metres across from the monorail (east positive)
+
+
+def _xat(line, y):
+    for a, b in zip(line, line[1:]):
+        if min(a[1], b[1]) <= y <= max(a[1], b[1]) and a[1] != b[1]:
+            return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])
+    return None
+
+
+def _interp(table, y):
+    if y <= table[0][0]:
+        return table[0][1]
+    for (y0, v0), (y1, v1) in zip(table, table[1:]):
+        if y <= y1:
+            return v0 + (v1 - v0) * (y - y0) / (y1 - y0)
+    return table[-1][1]
+
+
+def _polys(g):
+    return [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > .05]
+
+
+def _rings(g):
+    r = lambda c: [[round(x, 2), round(y, 2)] for x, y in list(c.coords)[:-1]]
+    return [[r(p.exterior)] + [r(h) for h in p.interiors] for p in _polys(g)]
+
+
+def sultan_ismail(s, plot):
+    half = plot['size'] / 2
+    square = box(-half, -half, half, half)
+    # the north arm moves east onto the monorail's line: everything within its corridor (kerbs, people, furniture),
+    # fading out 5 m beyond it so the side streets stay joined
+    mono0 = lambda y: (_xat(MONO_A, y) + _xat(MONO_B, y)) / 2
+    def nudge(x, y):
+        if not (NORTH_SHIFT[0][0] < y < NORTH_SHIFT[-1][0]):
+            return x
+        d = x - mono0(y)
+        w = 1.0 if -16 <= d <= 6 else max(0.0, 1 - (-16 - d) / 5) if d < -16 else max(0.0, 1 - (d - 6) / 5)
+        return x + _interp(NORTH_SHIFT, y) * w
+    def warp_ring(r):
+        g = LineString(r + [r[0]]).segmentize(1.0)
+        pts = [[round(nudge(x, y), 2), round(y, 2)] for x, y in list(g.coords)[:-1]]
+        return [[round(x, 2), round(y, 2)] for x, y in list(Polygon(pts).simplify(.03).exterior.coords)[:-1]] if len(pts) > 3 else pts
+    before = unary_union([Polygon(r[0], r[1:]).buffer(0) for r in s['roads'] if len(r[0]) >= 3])
+    s['roads'] = [[warp_ring(r) for r in rings] for rings in s['roads']]
+    for r in s['routes']:
+        r['p'] = [[round(nudge(x, y), 2), y] for x, y in r['p']]
+    for f in s['furniture']:
+        f['x'] = round(nudge(f['x'], f['y']), 2)
+    for t in s['trees']:
+        t[0] = round(nudge(t[0], t[1]), 2)
+    s['zebra'] = [[[round(nudge(x, y), 2), y] for x, y in z] for z in s['zebra']]
+    old = unary_union([Polygon(r[0], r[1:]).buffer(0) for r in s['roads'] if len(r[0]) >= 3])
+    # the monorail, moved onto the north median
+    A, B = MONO_A, MONO_B
+    s['monorail'] = {'A': A, 'B': B}   # its mapped line, straight over the junction
+    mono = lambda y: (_xat(A, y) + _xat(B, y)) / 2
+
+    def frame(y):
+        x, d = mono(y), .5
+        u = (mono(y + d) - mono(y - d), 2 * d)
+        L = math.hypot(*u)
+        u = (u[0] / L, u[1] / L)
+        return (x, y), (u[1], -u[0])                     # the point on the monorail, and across it (east)
+
+    def band(y0, y1, f, step=1.0):
+        left, right, y = [], [], y0
+        while y <= y1 + 1e-9:
+            (cx, cy), n = frame(y)
+            a, b = f(y)
+            left.append((cx + n[0] * a, cy + n[1] * a)); right.append((cx + n[0] * b, cy + n[1] * b))
+            y += step
+        return Polygon(left + right[::-1]).buffer(0)
+
+    # south arm: the old west strip becomes pavement (tapering in where the slip road from the west arm joins), the
+    # carriageways are laid round the monorail, and the median is cut out
+    Y0 = -135.5
+    taper = lambda y: SI_WEST if y <= -34 else (-18 if y >= -22 else -18 + (SI_WEST + 18) * (-22 - y) / 12)
+    removed = band(Y0, -9, lambda y: (-18, taper(y))).difference(band(Y0, -9, lambda y: (-30, -18)))
+    removed = removed.intersection(old)
+    carriage = band(Y0, -2, lambda y: (SI_WEST, SI_EAST))
+    med_s = band(Y0, -11.5, lambda y: (-SI_MED, SI_MED))
+    # the monorail leaves the plot at Y0, but the road's east side goes on some 20 m more: straight on to the edge
+    (sx, sy), sn = frame(Y0 + 1)
+    south_on = lambda y: (sx + sn[1] / sn[0] * (sy - y), y)          # its axis south of Y0 (along the rails' direction)
+    def strip(a, b):
+        p, q = south_on(Y0 + 2), south_on(Y0 - 40)
+        return Polygon([(p[0] + sn[0] * a, p[1] + sn[1] * a), (p[0] + sn[0] * b, p[1] + sn[1] * b), (q[0] + sn[0] * b, q[1] + sn[1] * b), (q[0] + sn[0] * a, q[1] + sn[1] * a)])
+    carriage = carriage.union(strip(SI_WEST, SI_EAST)); med_s = med_s.union(strip(-SI_MED, SI_MED))
+    # north arm: a 2 m median right under the monorail, from the crossing to the plot's north edge (planted all the
+    # way, as on the photographs); the mapped median runs 2-3 m west of it north of the bend, so the road is laid
+    # continuous across both and the carriageways either side are made whole: 3 lanes west, 2 east
+    NY1 = half - .6
+    gap = [(mono(y), y) for y in [15 + i for i in range(int(NY1 - 15))] + [NY1]]
+    north_fill = unary_union([band(14, NY1, lambda y: (-3.5, 3.5)), band(78, NY1, lambda y: (-11.2, 7.2))])
+    med_n = LineString(gap).buffer(1.0, cap_style=2) if len(gap) > 1 else Polygon()
+    medians = unary_union([med_s, med_n]).intersection(square)
+    # the junction itself: its corners are cut back to the ends of the crossings (the photograph's kerbs)
+    junction = unary_union([LineString(v) for v in SCRAMBLE.values()]).convex_hull
+    junction = junction.union(junction.buffer(1.6).intersection(old.buffer(1.2).buffer(-1.2)))   # and the median's mapped tip
+    road = old.difference(removed).union(carriage).union(junction).union(north_fill).difference(medians).intersection(square)
+    # the north-east corner: the mapped pavement between the north arm and the slip road runs 36 m up to where they
+    # meet; on the map it is a small island at the corner, the slip road leaving the carriageway just north of it.
+    # Everything of it north-east of the island's edge becomes road.
+    a, b = NE_ISLAND
+    d = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
+    p1, p2 = (a[0] - d[0] * 20, a[1] - d[1] * 20), (b[0] + d[0] * 5, b[1] + d[1] * 5)
+    beyond = Polygon([p1, p2, (p2[0] + 15, p2[1]), (p2[0] + 15, 60), (p1[0], 60)])
+    wedge = [g for g in _polys(box(-113, 8, -93, 52).difference(road).difference(medians)) if g.distance(Point(-102, 35)) < 1]
+    if wedge:
+        road = road.union(unary_union(wedge).intersection(beyond).buffer(.05))
+    # kerbs at the junction, where the pavement stuck out over the road: the north-west corner stepped 1.5 m into the
+    # carriageway north of the crossing (now one line from the kerb to the crossing's end), and the two islands ended
+    # in spikes (now rounded); slivers of pavement left in the middle of the road go too
+    road = road.union(Polygon(NW_KERB)).difference(Polygon(BEREMI_CORNER))
+    land = _polys(box(-150, -30, -80, 52).difference(road).difference(medians))
+    for at, r in ISLANDS:
+        isle = min(land, key=lambda g: g.distance(Point(at)))
+        road = road.union(isle.difference(isle.buffer(-r).buffer(r)).buffer(.02))
+    road = road.union(unary_union([g for g in land if g.area < 1.5]).buffer(.02)).difference(medians).intersection(square)
+    # hairline gaps where two mapped pieces of road meet showed as pale lines across it: closed
+    road = road.union(road.buffer(.3, join_style=2).buffer(-.3, join_style=2)).difference(medians).intersection(square)
+    s['roads'] = _rings(road)
+    # pavements: nothing paved on the road, and what the road gave up is paved
+    onroad = road.union(medians).buffer(.02)
+    clipped = lambda groups: [r for g in groups if len(g[0]) >= 3 for r in _rings(Polygon(g[0], g[1:]).buffer(0).difference(onroad)) if Polygon(r[0]).area > .5]
+    s['walk'], s['paths'] = clipped(s['walk']), clipped(s['paths'])
+    s['paths'] += [r for r in _rings(before.difference(onroad).intersection(square)) if Polygon(r[0]).area > .5]
+    # in pieces 4 m long (across y), so people and cars depth-sort against each piece
+    pieces = []
+    for k in range(int(-half // 4) - 1, int(half // 4) + 1):
+        pieces += _rings(medians.intersection(box(-half, k * 4, half, (k + 1) * 4)))
+    s['medians'] = [p[0] for p in pieces if len(p[0]) >= 3]
+
+    # the crossings, clipped to the kerbs
+    def clip(a, b):
+        L = LineString([a, b]); d = ((b[0] - a[0]) / L.length, (b[1] - a[1]) / L.length)
+        ext = LineString([(a[0] - d[0] * 6, a[1] - d[1] * 6), (b[0] + d[0] * 6, b[1] + d[1] * 6)])
+        pieces = [p for p in getattr(ext.intersection(road.union(medians)), 'geoms', [ext.intersection(road.union(medians))]) if p.geom_type == 'LineString']
+        best = max(pieces, key=lambda p: p.intersection(L.buffer(.01)).length)
+        return [[round(x, 2), round(y, 2)] for x, y in best.coords]
+    lines = {k: clip(*v) for k, v in SCRAMBLE.items()}
+    s['scramble'] = list(lines.values())
+    box_ = unary_union([LineString(lines[k]) for k in ('north', 'east', 'west', 'south')]).convex_hull.buffer(1.0)
+    s['zebra'] = [z for z in s['zebra'] if not (-160 < z[0][0] < -102 and -20 < z[0][1] < 20 and box_.buffer(4).intersects(LineString(z)))]
+    for i, z in enumerate(s['zebra']):
+        new = next((v for k, v in SIDE_CROSSINGS.items() if math.dist(k, z[0]) < .5), None)
+        if new:
+            g = max(getattr(LineString(new).intersection(road), 'geoms', [LineString(new).intersection(road)]), key=lambda q: q.length)
+            s['zebra'][i] = [[round(x, 2), round(y, 2)] for x, y in g.coords]
+            s.setdefault('sideCrossings', []).append(s['zebra'][i])
+    painted = unary_union([LineString(z).buffer(2.2) for z in s['zebra'] + s['scramble'] if len(z) > 1]).union(box_)
+
+    # lane lines
+    def runs(samples):
+        out, cur = [], []
+        for q in samples:
+            if q is None or painted.contains(Point(q)):
+                if len(cur) > 1:
+                    out.append(cur)
+                cur = []
+            else:
+                cur.append([round(q[0], 2), round(q[1], 2)])
+        if len(cur) > 1:
+            out.append(cur)
+        return out
+    # Each line keeps a constant distance from its road's own axis, so it runs straight along the road and past the
+    # mouths of side streets and slip roads (measuring thirds of the road at each point bent it towards every opening).
+    def smooth(pts, r=4):
+        out = []
+        for i in range(len(pts)):
+            m = min(r, i, len(pts) - 1 - i); w = pts[i - m:i + m + 1]
+            out.append((sum(q[0] for q in w) / len(w), sum(q[1] for q in w) / len(w)))
+        return out
+    def offset(axis, dist):
+        out = []
+        for i, q in enumerate(axis):
+            u, v = axis[max(0, i - 1)], axis[min(len(axis) - 1, i + 1)]
+            d = (v[0] - u[0], v[1] - u[1]); dl = math.hypot(*d) or 1
+            k = dist(q) if callable(dist) else dist
+            out.append((q[0] + d[1] / dl * k, q[1] - d[0] / dl * k))
+        return out
+    inner = road.buffer(-.4)
+    line = lambda axis, dist: [r for r in runs([q if inner.contains(Point(q)) else None for q in offset(axis, dist)]) if LineString(r).length > 6]
+    lanes = []
+    # Sultan Ismail, along the monorail: two lines west of the median, one east
+    si_axis = smooth([south_on(Y0 + .5 - i) for i in range(35, 0, -1)] + [(mono(y), y) for y in [Y0 + .5 + i for i in range(int(NY1 - Y0 - .5))]])
+    for t in SI_LINES:
+        lanes += line(si_axis, t)
+    # Bukit Bintang: two lines, a third of the road apart (the road is 9.3 m wide west of x = 14 and 12.5 m east of it)
+    bb = LineString(BB_AXIS)
+    bb_axis = smooth([bb.interpolate(k).coords[0] for k in range(int(bb.length) + 1)])
+    for side in (-1, 1):
+        lanes += line(bb_axis, lambda q: side * _interp([(0, 1.55), (30, 2.08)], q[0]))
+    # the side streets keep their mapped centre lines, up to where they meet the two main roads
+    main = LineString(si_axis).buffer(12.5, cap_style=2).union(bb.buffer(6.8)).union(painted)
+    keep = []
+    for c in s['centerlines']:
+        if c.get('name') in ('Jalan Bukit Bintang', 'Jalan Sultan Ismail'):
+            continue
+        g = LineString(c['p']).difference(main)
+        for q in getattr(g, 'geoms', [g]):
+            if q.geom_type == 'LineString' and q.length > 6:
+                keep.append({'name': c['name'], 'p': [[round(x, 2), round(y, 2)] for x, y in q.coords]})
+    s['centerlines'] = keep + [{'name': 'lane', 'p': l} for l in lanes]
+
+    # traffic on the south arm follows its carriageways; people, signals and lamps off the new road
+    def remap(p):
+        x, y = p
+        if not (Y0 < y < -11):
+            return p
+        (cx, cy), n = frame(y)
+        t = (x - cx) * n[0] + (y - cy) * n[1]
+        if abs(t) > 20:
+            return p
+        nt = SI_WEST + (t + 15.5) / 10.2 * 10 if t < -5.0 else 1 + (t + 4.9) / 6.3 * 6.8
+        nt = max(SI_WEST + .8, min(SI_EAST - .8, nt))
+        return [round(cx + n[0] * nt, 2), round(cy + n[1] * nt, 2)]
+    def remap_n(p):
+        # north of the junction: off the median onto its own carriageway (the mapped median is 2.4 m west north of 122)
+        x, y = p
+        if not (16 < y < NY1):
+            return [round(x, 2), round(y, 2)]
+        (cx, cy), n = frame(y)
+        t = (x - cx) * n[0] + (y - cy) * n[1]
+        if abs(t) > 14:
+            return [round(x, 2), round(y, 2)]
+        nt = max(1.9, min(6.0, t)) if t > (-2.4 if y >= 122 else 0) else min(-1.9, max(-10.2, t))
+        return [round(cx + n[0] * nt, 2), round(cy + n[1] * nt, 2)]
+    blocked = road.union(medians)
+    def off_road(p, clear=1.0):
+        q = Point(p)
+        if not blocked.contains(q):
+            return p
+        best = None
+        for poly in _polys(blocked):
+            if poly.contains(q):
+                b = poly.exterior.interpolate(poly.exterior.project(q))
+                for h in poly.interiors:
+                    hb = h.interpolate(h.project(q))
+                    if hb.distance(q) < b.distance(q):
+                        b = hb
+                best = b
+        if best is None:
+            return p
+        v = (best.x - q.x, best.y - q.y); l = math.hypot(*v) or 1
+        return [round(best.x + v[0] / l * clear, 2), round(best.y + v[1] / l * clear, 2)]
+    moved = 0
+    for r in s['routes']:
+        if r['kind'] == 'car':
+            dense = []
+            for a, b in zip(r['p'], r['p'][1:]):
+                L = math.dist(a, b); k = max(1, int(L // 4))
+                dense += [[a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k] for i in range(k)]
+            dense.append(r['p'][-1])
+            r['p'] = [remap(p) if (Y0 < p[1] < -11) else remap_n(p) for p in dense]
+        else:
+            new = []
+            for p in r['p']:
+                q = p if old.contains(Point(p)) else off_road(p)
+                moved += q != p
+                new.append(q)
+            r['p'] = new
+    for f in s['furniture']:
+        q = off_road([f['x'], f['y']], .8)
+        if q != [f['x'], f['y']]:
+            f['x'], f['y'] = q; moved += 1
+
+    # one way, as Google Maps' arrows show (Dec 2026): Jalan Sultan Ismail runs north on both carriageways, Jalan
+    # Bukit Bintang south-west, through the junction and on along its west arm. The mapped routes that turned south
+    # down the south arm go on south-west instead, and new routes come up the south arm, one a lane.
+    cars = [r for r in s['routes'] if r['kind'] == 'car']
+    south = [r for r in cars if r['p'][-1][1] < -100 and r['p'][-1][0] < -150]
+    tails = []
+    for r in cars:
+        if r in south:
+            continue
+        for i, p in enumerate(r['p']):
+            if 20 < p[1] < 90 and abs(p[0] - mono(p[1])) < 18:
+                tails.append(r['p'][i:]); break
+    si_lane = [offset(si_axis, t) for t in SI_LANES]
+    def section(y):
+        """lane centres across Jalan Sultan Ismail at y: three west of the median, two east"""
+        i = min(range(len(si_axis)), key=lambda i: abs(si_axis[i][1] - y))
+        return [[round(v, 2) for v in si_lane[k][i]] for k in range(5)]
+    lanes_n = [[] for _ in range(5)]
+    y = si_axis[0][1]
+    while y <= NY1 - 1:
+        sec = section(y) if (y <= -11 or y >= 16) else None
+        if sec:
+            for k in range(5):
+                lanes_n[k].append(sec[k])
+        y += 2
+    added = []
+    for k, ln in enumerate(lanes_n):
+        last = ln[-1]
+        cand = [(math.dist(q, last), t, i) for t in tails for i, q in enumerate(t) if q[1] > last[1] + 3]
+        if cand:
+            _, t, i = min(cand)
+            ln = ln + t[i:]
+        added.append({'kind': 'car', 'name': 'Jalan Sultan Ismail', 'p': ln})
+    # the south-west arm of Jalan Bukit Bintang: three lanes across what the road outline gives there
+    arm, prev = [], 7.0
+    for xx in range(-145, -176, -2):
+        h = LineString([(xx, -25), (xx, 40)]).intersection(road)
+        segs = [(min(q.coords[0][1], q.coords[-1][1]), max(q.coords[0][1], q.coords[-1][1])) for q in getattr(h, 'geoms', [h]) if q.geom_type == 'LineString' and q.length > 4]
+        if not segs:
+            continue
+        a, b = min(segs, key=lambda iv: abs((iv[0] + iv[1]) / 2 - prev))
+        if b - a > 16:                                   # the mouth by the junction: keep to the arm's line
+            a, b = prev - 5, prev + 5
+        prev = (a + b) / 2
+        arm.append((xx, a, b))
+    for k, r in enumerate(south):
+        i = next((i for i, p in enumerate(r['p']) if math.dist(p, (-125.0, 5.0)) < 14), None)
+        if i is None:
+            continue
+        f = (k % 3 + .5) / 3
+        r['p'] = r['p'][:i] + [[xx, round(a + (b - a) * f, 2)] for xx, a, b in arm]
+    s['routes'] += added
+    return len(lines), len(lanes), moved
+
+
+# crossings the landmarks paint besides SCENE.zebra and SCENE.scramble (landmarks.js ZEBRA_ADD), and mapped ones it drops
+ZEBRA_EXTRA = [[[113.87, -3.21], [120.7, 7.22]], [[78.92, 16.96], [71.59, 16.9]], [[14.65, 16.43], [10.45, 16.25]]]
+ZEBRA_GONE = {'119.6,4.84', '80.44,16.97', '20.87,16.68'}
+
+
+def station_solids():
+    """what stands on the pavements by the monorail station (landmarks.js, stationEntrances): both entrances, out to the
+    kerb, the Al-Sultan stall and the noodle shop under the Lot 10 side's hall. w across the road, t along it, as in landmarks.js"""
+    o, u = (-134.05, -33), (.3516, .9362)
+    at = lambda w, t: (o[0] + u[1] * w + u[0] * t, o[1] - u[0] * w + u[1] * t)
+    return [Polygon([at(a, c), at(b, c), at(b, d), at(a, d)]) for a, b, c, d in [(-20.4, -10.6, -25.4, -3.4), (7.4, 17.2, -25.4, -5.6), (-26.4, -20.4, -4, 2.4), (12.2, 17.8, -40.8, -30.2)]]
+
+
+def keep_off_roads(s, plot):
+    """People walk on pavements and cross only on the painted crossings: walking routes are slid off the road onto
+    the nearest pavement, and where one would still cross a road away from a crossing it is cut there."""
+    from shapely.ops import nearest_points
+    half = plot['size'] / 2 - .5
+    road = unary_union([Polygon(r[0], r[1:]).buffer(0) for r in s['roads'] if len(r[0]) >= 3]
+                       + [Polygon(m).buffer(0) for m in s.get('medians', []) if len(m) >= 3])
+    zl = [z for z in s['zebra'] if ','.join(str(v) for v in z[0]) not in ZEBRA_GONE] + ZEBRA_EXTRA + s.get('scramble', [])
+    ok = unary_union([LineString(z).buffer(1.5) for z in zl if len(z) > 1])
+    bad = road.difference(ok)
+    houses = unary_union([Polygon(b['ring']).buffer(.2) for b in s['buildings'] if len(b['ring']) >= 3 and not b.get('min')] + station_solids())
+    blocked = bad.union(houses)
+    walk = box(-half, -half, half, half).difference(blocked)
+    kept, moved, cut = [], 0, 0
+    side = s.pop('sideCrossings', [])
+    def over(pts, a, b):
+        """a walk that crosses this side street anywhere near the crossing a-b uses the crossing"""
+        L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        t = [(p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1] for p in pts]
+        near = [abs((p[0] - a[0]) * u[1] - (p[1] - a[1]) * u[0]) < 9 for p in pts]
+        at = lambda k: (a[0] + u[0] * k, a[1] + u[1] * k)
+        out, i = [], 0
+        while i < len(pts):
+            j = i
+            while j < len(pts) and near[j] and 0 < t[j] < L:
+                j += 1
+            if j > i and i and j < len(pts) and (t[i - 1] <= 0) != (t[j] <= 0):
+                ks = [-.7 + k * (L + 1.4) / 8 for k in range(9)]
+                out += [at(k) for k in (ks if t[i - 1] <= 0 else ks[::-1])]
+            else:
+                out += pts[i:j]
+            if j == i:
+                out.append(pts[i]); j += 1
+            i = j
+        return out
+    for r in s['routes']:
+        if r['kind'] != 'ped':
+            kept.append(r); continue
+        dense = []
+        for a, b in zip(r['p'], r['p'][1:]):
+            k = max(1, int(math.dist(a, b) // 1.0))
+            dense += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
+        dense.append(tuple(r['p'][-1]))
+        for a, b in side:
+            dense = over(dense, a, b)
+        pts = []
+        for p in dense:
+            q = Point(p)
+            if blocked.contains(q):
+                e = nearest_points(walk, q)[0]
+                v = (e.x - q.x, e.y - q.y); l = math.hypot(*v) or 1
+                q2 = Point(e.x + v[0] / l * .6, e.y + v[1] / l * .6)
+                q = q2 if walk.contains(q2) else e
+                moved += 1
+            pts.append((round(q.x, 2), round(q.y, 2)))
+        pieces, cur = [], [pts[0]]
+        for a, b in zip(pts, pts[1:]):
+            if a == b:
+                continue
+            if LineString([a, b]).intersection(bad).length > .25 or LineString([a, b]).intersection(houses).length > .25:
+                pieces.append(cur); cur = [b]; cut += 1
+            else:
+                cur.append(b)
+        pieces.append(cur)
+        for pc in pieces:
+            if len(pc) > 1 and LineString(pc).length >= 12:
+                g = LineString(pc).simplify(.15)
+                kept.append({**r, 'p': [[x, y] for x, y in g.coords]})
+    n0 = sum(r['kind'] == 'ped' for r in s['routes'])
+    s['routes'] = kept
+    return n0, sum(r['kind'] == 'ped' for r in kept), cut
+
+
+# McDonald's: its corner lot faces the junction square on (street photograph from the crossing, May 2024), so the party
+# wall with its second lot moves 3 m west along the row, and the corner front becomes one face centred on the junction
+MCD_LOTS, MCD_PARTY, MCD_PARTY_TO = ('w1409378396', 'w1409378415'), [-146.41, 27.94], [-149.34, 27.27]
+
+
+def mcd_lots(s):
+    n = 0
+    for b in s['buildings']:
+        if b['id'] in MCD_LOTS:
+            b['ring'] = [list(MCD_PARTY_TO) if math.dist(p, MCD_PARTY) < .05 else p for p in b['ring']]
+            b['obb'] = obb_of(b['ring']); n += 1
+    return n
+
+
 def crossings(s, osm, plot):
     P = projector(plot)
     # crossing ways run kerb to kerb; the road outlines do not cover the whole junction, so they are only kept to
@@ -308,18 +792,31 @@ def crossings(s, osm, plot):
 
 
 # café tables put by hand: (x, y) by the table's index. 44 was inside MRT entrance D (in front of Lot 10); the gap
-# between the entrance and Lot 10 is where its side door opens, so it goes on the paving off the entrance's west end
-CAFE_AT = {44: (-100.0, -5.0)}
+# between the entrance and Lot 10 is where its side door opens, so it goes on the paving off the entrance's west end.
+# 52 to 54 were under the monorail station's west entrance: set out behind the Al-Sultan stall
+CAFE_AT = {44: (-100.0, -5.0), 52: (-158.72, -31.85), 53: (-162.47, -33.01), 54: (-160.22, -36.42)}
+
+
+def stay_on_map(s, plot):
+    """Cut every route at the plot's edge, so nobody walks or drives beyond it; the direction of each is kept."""
+    half = plot['size'] / 2 if 'size' in plot else 175
+    out = []
+    for r in s['routes']:
+        g = LineString(r['p']).intersection(box(-half + .3, -half + .3, half - .3, half - .3))
+        parts = [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'LineString' and q.length >= (12 if r['kind'] == 'ped' else 20)]
+        for q in parts:
+            out.append({**r, 'p': [[round(x, 2), round(y, 2)] for x, y in q.coords]})
+    s['routes'] = out
 
 
 def settle_cafes(s, clear=2.2):
     """prep.py sets café tables (illustrative) outside bars and restaurants without looking at canopies and station
     entrances: move any table standing inside a building (or within a step of its wall) to the nearest open pavement, off the roads."""
     import math
-    walls = unary_union([Polygon(b['ring']).buffer(0) for b in s['buildings'] if len(b.get('ring', [])) >= 3]).buffer(clear)
+    walls = unary_union([Polygon(b['ring']).buffer(0) for b in s['buildings'] if len(b.get('ring', [])) >= 3] + station_solids()).buffer(clear)
     roads = unary_union([Polygon(r[0]).buffer(0) for r in s.get('roads', []) if r and len(r[0]) >= 3]).buffer(1.0)
     blocked = walls.union(roads)
-    inside = unary_union([Polygon(b['ring']).buffer(0) for b in s['buildings'] if len(b.get('ring', [])) >= 3]).buffer(.8)
+    inside = unary_union([Polygon(b['ring']).buffer(0) for b in s['buildings'] if len(b.get('ring', [])) >= 3] + station_solids()).buffer(.8)
     moved = 0
     for f in s.get('furniture', []):
         if f.get('k') != 'cafe' or not inside.contains(Point(f['x'], f['y'])):
@@ -379,6 +876,10 @@ def main(path):
         i = s['buildings'].index(r)
         s['buildings'][i:i + 1] = [{**r, 'ring': west, 'obb': obb_of(west)}, {**r, 'id': ROW_REST, 'ring': east, 'obb': obb_of(east)}]
     wolo_front(s)
+    for b in s['buildings']:
+        if b['id'] == F88_ID and all(p in b['ring'] for p in F88_NOTCH):
+            b['ring'] = [p for p in b['ring'] if p not in F88_NOTCH]
+            b['obb'] = obb_of(b['ring'])
     for bid, (cut, rest_id) in YSPLIT.items():
         for b in list(s['buildings']):
             if b['id'] != bid:
@@ -421,11 +922,17 @@ def main(path):
     shops = street_shops(osm, plot, plot['size'] / 2)
     signed, split, unplaced = place_signs(s, shops)
     nways, nnodes = crossings(s, osm, plot)
+    nscr, nlanes, nmoved = sultan_ismail(s, plot)
+    nped0, nped, ncut = keep_off_roads(s, plot)
+    mcd_lots(s)
+    stay_on_map(s, plot)
     cafes = settle_cafes(s)
     json.dump(s, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f'fix_scene: {canopies} roofs made canopies, {dropped} outlines dropped; '
           f'{len(shops)} street-level shops, {signed} signed on their own wall ({split} walls split), '
-          f'{len(unplaced)} not near a street wall; crossings: {nways} drawn from mapped ways, {nnodes} from nodes; {cafes} café tables moved off buildings')
+          f'{len(unplaced)} not near a street wall; crossings: {nways} drawn from mapped ways, {nnodes} from nodes; {cafes} café tables moved off buildings; '
+          f'junction: {nscr} crossings, {nlanes} lane lines, {nmoved} points moved off the road; '
+          f'walking routes {nped0} -> {nped} ({ncut} road crossings away from a zebra cut)')
     if unplaced:
         print('  not placed:', ', '.join(sorted(unplaced)))
 

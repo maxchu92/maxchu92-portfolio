@@ -1,4 +1,4 @@
-"""Add street detail and the city round the edge to the game's Shibuya map, straight from OpenStreetMap.
+"""Add street detail to the game's Shibuya map, straight from OpenStreetMap.
 
     pocket-city/.venv/bin/python -I pocket-city/osm_extras.py pocket-city/work/scene.json pocket-city/work/osm.json \
         pocket-city/work/plot.json src/data/shibuya-map.json
@@ -11,15 +11,12 @@ and OpenStreetMap, so running it again gives the same file:
 - signals: a pedestrian signal at each end of a signalled crossing, set back onto the pavement and facing across:
   [x, z, yaw];
 - benches: one at each bus stop and one every ~40 m along the sidewalks, on the side away from the road: [x, z, yaw];
-- outer: the real buildings in a 50 m band round the square (footprints simplified, clipped to the band),
-  {r: ring, h: height};
-- outerRoads: the roads in that band, as polygons (outer ring + holes).
+The city past the edge (outer, outerRoads) comes from outskirts.py.
 Coordinates as everywhere in the game file: metres, game x = plot x, game z = -plot y.
 """
 import json
 import math
 import sys
-import zlib
 
 from shapely.geometry import LineString, Point, Polygon, MultiPolygon, box
 from shapely.ops import unary_union
@@ -28,10 +25,7 @@ sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from export_game import areas, ring_out  # noqa: E402
 
 R = lambda v: round(v, 2)
-BAND = 50
 SIDEWALK_HALF = 1.6
-WIDTH = {'motorway': 9, 'trunk': 8, 'primary': 7, 'secondary': 6, 'tertiary': 5, 'unclassified': 4, 'residential': 4,
-         'service': 3, 'trunk_link': 5, 'primary_link': 5, 'pedestrian': 4, 'living_street': 4}
 
 
 def polys(g):
@@ -64,8 +58,6 @@ def main(scene_p, osm_p, plot_p, dst):
         return (x * cr - y * sr, x * sr + y * cr)
 
     SQ = box(-H, -H, H, H)
-    BIG = box(-H - BAND, -H - BAND, H + BAND, H + BAND)
-    RING = BIG.difference(SQ)
     els = osm['elements']
     ways = [e for e in els if e['type'] == 'way' and e.get('geometry')]
     nodes = [e for e in els if e['type'] == 'node']
@@ -181,47 +173,9 @@ def main(scene_p, osm_p, plot_p, dst):
                 d += 40
     out['benches'] = benches
 
-    # ---- the real city in a 50 m band round the square
-    inside_ids = {b['id'] for b in out['buildings']}
-    outer = []
-    for e in ways:
-        t = e.get('tags', {})
-        if 'building' not in t or f"w{e['id']}" in inside_ids or len(e['geometry']) < 4:
-            continue
-        try:
-            p = Polygon([P(g['lat'], g['lon']) for g in e['geometry']]).buffer(0)
-        except Exception:
-            continue
-        if not p.intersects(RING):
-            continue
-        p = p.intersection(RING).simplify(0.8)
-        h = None
-        try:
-            h = float(str(t.get('height', '')).replace('m', '').strip())
-        except ValueError:
-            pass
-        if not h and t.get('building:levels'):
-            try:
-                h = float(t['building:levels']) * level
-            except ValueError:
-                pass
-        if not h:
-            h = (3 + zlib.crc32(str(e['id']).encode()) % 6) * level
-        for q in polys(p):
-            if q.area > 6:
-                outer.append({'r': ring_out(q.exterior.coords), 'h': R(h)})
-    out['outer'] = outer
-    rl = []
-    for e in ways:
-        w = WIDTH.get(e.get('tags', {}).get('highway', ''))
-        if w:
-            rl.append(line(e).buffer(w, cap_style=2))
-    out['outerRoads'] = [game_poly(p.simplify(0.3)) for p in polys(unary_union(rl).intersection(RING)) if p.area > 4]
-
     json.dump(out, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f"roads {len(out['roads'])}, +{len(polys(paved))} sidewalk areas, {len(crossings)} crossings, "
-          f"{len(signals)} signals, {len(benches)} benches, {len(outer)} outer buildings, "
-          f"{len(out['outerRoads'])} outer road areas -> {dst}")
+          f"{len(signals)} signals, {len(benches)} benches -> {dst}")
 
 
 if __name__ == '__main__':

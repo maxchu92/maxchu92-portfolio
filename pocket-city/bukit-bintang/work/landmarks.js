@@ -289,15 +289,45 @@ function donkiFront(f, e) {
   s += wallLogo(f, m, 9.0, 1, .53, [Array.from({ length: 15 }, (_, i) => { const a = Math.PI * i / 14; return [Math.cos(a) * 1.3, 1.25 + Math.sin(a) * 1.3]; })], '#1d3f8f', 0);
   s += wallLogo(f, m, 9.0, 1, .54, [ellipsePts(-.45, 1.85, .28, .28, 12)], '#ffc20e', 0) + wallLogo(f, m, 9.0, 1, .54, [ellipsePts(.45, 1.85, .28, .28, 12)], '#ffc20e', 0);
   s += wallWord('OPEN', along(f, m, .55), f.n, 9.72, .3, '#1d3f8f', .09, 0) + wallWord('24HR', along(f, m, .55), f.n, 9.12, .38, '#e60012', .11, 0);
-  // street level: the DONKI door with its sign post and arrow, and the poster box
-  { const [t0, t1] = span(2.2, 4.8); s += panel(f, t0, t1, 0, 3.6, '#1b1b1e', .12, .15); }
-  { const [t0, t1] = span(.7, 1.8); s += wallBox(f, t0, t1, 0, 3.8, .35, '#141417') + panel(f, t0 + .08, t1 - .08, 2.7, 3.5, '#ffc20e', .37, 0); }
-  const pm = mid(.7, 1.8);
-  s += wallWord('DONKI', along(f, pm, .38), f.n, 2.95, .2, '#141417', .06, 0);
-  s += wallLogo(f, pm, 1.2, 1, .37, [[[-.3, .5], [0, 1.1], [.3, .5], [.1, .5], [.1, 0], [-.1, 0], [-.1, .5]]], '#ffc20e', 0);
-  { const [t0, t1] = span(5.4, 8.2); s += wallBox(f, t0, t1, .3, 3.4, .45, '#f2f0ea');
-    const cols = ['#e60012', '#ffc20e', '#1f5fbf', '#2aa84a', '#e5197e'], w = (t1 - t0 - .3) / cols.length;
-    cols.forEach((c, i) => { s += panel(f, t0 + .15 + i * w, t0 + .15 + (i + 1) * w, .55 + (i % 2) * .4, 3.1 - (i % 3) * .3, c, .47, 0); }); }
+  // street level, from street photographs (June 2024, July 2026), from the corner: the entrance to Lot 10 Hutong (the
+  // food hall), the DON DON DONKI mural, then the JONETZ by DON DON DONKI entrance
+  // Lot 10 Hutong: a red frame round a wall of red tiles hung with small framed signs, the dark name board over the door
+  { const [t0, t1] = span(.5, 3.9), m = (t0 + t1) / 2;
+    s += wallBox(f, t0, t0 + .35, 0, 4.3, .5, '#b3262e') + wallBox(f, t1 - .35, t1, 0, 4.3, .5, '#b3262e') + wallBox(f, t0, t1, 4.1, 4.6, .55, '#b3262e');
+    s += panel(f, t0 + .35, t1 - .35, 0, 4.1, '#8e1f24', .1, .1);
+    for (let z = .6; z < 3; z += .55) for (let t = t0 + .55; t < t1 - .7; t += .5) if (Math.abs(t - m) > .75 || z > 2.9) s += panel(f, t, t + .36, z, z + .4, (Math.round(t * 7 + z * 3) % 3) ? '#f2e6c8' : '#f2c230', .13, .05);
+    s += panel(f, m - .7, m + .7, 0, 2.6, '#2a1c18', .12, .1) + panel(f, m - 1.2, m + 1.2, 2.9, 3.6, '#1b1b1d', .16, .05);
+    s += word(f, 'HUTONG', m, 3.05, .38, '#e5bd72', .07, .18);
+    s += panel(f, t1 + .1, t1 + .5, .3, 3.6, '#f4e2b0', .12, .05); }                    // the lit column beside it
+  // the mural: Donpen on a crescent moon between the Malaysian flag and the red sun, a tiger, mountains and towers
+  { const [t0, t1] = span(4.3, 8.4), W = t1 - t0, at = p => t0 + p * W;
+    s += wallBox(f, t0, t1, .6, 3.9, .3, '#e9b42a');
+    s += panel(f, t0 + .15, t1 - .15, .75, 3.75, '#f6efe2', .31, .05) + panel(f, t0 + .15, t1 - .15, 2.9, 3.75, '#bfe0ee', .32, 0);
+    for (const [p, c] of [[.2, '#8f7fb8'], [.32, '#9fb0c8'], [.5, '#f4f4f2'], [.62, '#b58a5a'], [.82, '#f0b9c6']]) s += panel(f, at(p) - .25, at(p) + .25, 2.9, 3.55, c, .33, 0);
+    for (let i = 0; i < 6; i++) s += panel(f, at(.1), at(.42), 1.25 + i * .25, 1.37 + i * .25, i % 2 ? '#f4f4f2' : '#d8363a', .33, 0);
+    s += panel(f, at(.1), at(.24), 2.0, 2.75, '#1d3b8a', .34, 0) + disc(f, at(.16), 2.38, .16, '#f2c230', .35);
+    s += disc(f, at(.72), 2.1, .42, '#e2231a', .34, 0, 18);
+    s += disc(f, at(.18), 1.0, .3, '#e8833a', .34) + disc(f, at(.85), 1.1, .28, '#f4f4f2', .34);
+    s += disc(f, at(.5), 2.0, .62, '#f2c230', .335, 0, 18) + wallArt(f, at(.5), 1.05, 1.1, .35, DONPEN, 1.1); }
+  // JONETZ by DON DON DONKI: a black fascia with yellow stripes and the name, the windows wrapped in jungle prints
+  // framed in yellow, glass doors in the middle and the Donpen statue on his plinth beside them
+  { const [t0, t1] = span(8.8, 13.2), W = t1 - t0, m = (t0 + t1) / 2;
+    s += wallBox(f, t0, t1, 3.1, 4.3, .35, '#141417');
+    for (const z of [3.35, 3.65, 3.95]) { s += panel(f, t0 + .2, t0 + W * .28, z, z + .14, '#ffc20e', .36, 0); s += panel(f, t1 - W * .28, t1 - .2, z, z + .14, '#ffc20e', .36, 0); }
+    s += wallBox(f, m - 1.05, m - .55, 3.35, 4.05, .4, '#141417') + panel(f, m - 1.0, m - .6, 3.4, 4.0, '#ffc20e', .41, 0) + panel(f, m - .94, m - .66, 3.46, 3.94, '#141417', .42, 0);
+    s += wallLogo(f, m + .45, 3.62, .26, .37, DONDON.polys, '#ffc20e', DONDON.width) + wallLogo(f, m + .45, 3.28, .32, .37, DONKI_W.polys, '#ffc20e', DONKI_W.width);
+    s += panel(f, t0, t1, 0, 3.1, '#f4f4f2', .08, .1);
+    const nW = 4, pw = (W - .2) / nW;
+    for (let i = 0; i < nW; i++) {
+      const a = t0 + .1 + i * pw, door = i === 1 || i === 2;
+      for (const [z0, z1] of [[.1, 2.2], [2.3, 3.0]]) {
+        s += panel(f, a + .05, a + pw - .05, z0, z1, '#ffc20e', .1, .05);
+        if (door && z0 < 1) { s += panel(f, a + .12, a + pw - .12, z0 + .05, z1 - .05, '#c9dbe0', .11, .05); continue; }
+        s += panel(f, a + .12, a + pw - .12, z0 + .05, z1 - .05, '#2f7a3e', .11, 0);
+        s += panel(f, a + pw * .3, a + pw * .55, z0 + .2, z1 - .25, '#6bb04a', .12, 0) + panel(f, a + pw * .6, a + pw * .8, z0 + .4, z1 - .1, '#e8833a', .12, 0);
+      }
+    }
+    s += wallArt(f, t1 + .6, 0, 1.1, 1.0, DONPEN, 1.1); }
   // the green-glass canopy reaching out over the MRT entrance, on thin struts
   { const [t0, t1] = span(13.0, 20.0), D = 3.2, g = (t, k, z) => along(f, t, k, z);
     const q = [g(t0, 0, 9), g(t1, 0, 9), g(t1, D, 6.6), g(t0, D, 6.6)];
@@ -321,7 +351,7 @@ function grassBed() {
 
 /* THE CUBE @ Bukit Bintang: a black cube of LED screens on a low plinth on the plaza in front of Lot 10's corner and
    MRT entrance D (street photo of the junction). What the screens show is illustrative. */
-const CUBE = { c: [-116.6, -17.5], s: 5.6, plinth: 1.1 };
+const CUBE = { c: [-114.7, -19.1], s: 5.6, plinth: 1.1 };
 function theCube() {
   const { c: [x, y], s: S, plinth: P0 } = CUBE, h = S / 2;
   const sq = (r, z) => atZ([[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]], z);
@@ -359,16 +389,16 @@ function arch(f, t0, t1, z0, z1, col, k) {
   pts.push(along(f, t0, k, z1 - r));
   return shape(pts, col, .12);
 }
-const GLASS_OFF = 1.0;
-// the block as OpenStreetMap maps it, before fix_scene.py brings the brick front forward to the line of its east bay
-const WOLO_TOWER_FP = [[-85.69, 24.46], [-90.19, 31.69], [-89.87, 47.31], [-62.0, 46.57], [-62.0, 19.69]];
+const GLASS_OFF = .3;   // the glass skin stands just in front of the brick, the same length as the wall
+// the tower stands on the podium's outline as fix_scene.py shapes it (the short corner, the west wall brought in to it)
+const WOLO_TOWER_FP = [[-83.65, 21.19], [-88.04, 28.23], [-87.65, 47.25], [-62.0, 46.57], [-62.0, 19.69]];
 function wolo() {
   const b = findBuilding(WOLO); if (!b) return null;
   const ring = ccw(b.ring), fs = bbFaces(ring), PZ = 14.4, BRICK = '#a9563b', STONE = '#ece6da';
   // the chamfered corner facing the junction (its wall runs on to the brick front fix_scene.py brings forward)
   const corner = fs.filter(f => f.n[0] < -.5 && f.n[1] < -.3).sort((p, q) => q.L - p.L)[0] || bbFacing(fs, JUNCTION);
-  // the portal, right of the corner wall's middle as seen from the street
-  const P0 = corner.L / 2 + 1.5 - 3.65, P1 = P0 + 7.3;
+  // the portal: a dark box 5.4 m wide standing out through the glass skin (street photo, 2024)
+  const PW = 5.4, P0 = (corner.L - PW) / 2, P1 = P0 + PW;
   const south = faceTo(fs.filter(f => f !== corner), [-78, 0], 12);
   // the tower: on the mapped outline of the block (before its brick front was brought forward), set in a metre
   const tRing = ccw(WOLO_TOWER_FP.map(([x, y]) => [x + (-76 - x) * .06, y + (36 - y) * .06]));
@@ -389,8 +419,13 @@ function wolo() {
       return s;
     }, fs);
     s += solid(ring, PZ, PZ + 1, '#262a30', '#3a3f45');
+    return s;
+  };
+  // the portal, drawn after the glass skin it stands out through
+  const portal = () => {
+    let s = '';
     if (vis([...corner.n, 0])) {   // the portal
-      const L = corner.L, d = GLASS_OFF + .15;   // the portal stands through the glass skin
+      const L = corner.L, d = GLASS_OFF + .45;   // the portal stands just proud of the glass skin
       const m = (P0 + P1) / 2;
       s += wallBox(corner, P0, P1, 0, 12.6, d, '#1c2025');
       s += panel(corner, P0 + .7, P1 - .7, 0, 8.2, '#3b4954', d + .05, .1);
@@ -435,18 +470,32 @@ function wolo() {
     // the strip of glass roof between each glass wall and the brick behind it is drawn with that wall, and only when the
     // wall faces the reader: seen from behind, it lies behind the podium and tower and must not be painted over them
     let s = '';
-    for (const [p, q, qi, pi] of [[A, B, cFar, A0], [B, C, wStart, cFar], [C, D, wEnd, wStart]]) {
+    // the corner piece spans B to C, GLASS_OFF in front of the brick, as tall as the rest (placed by hand on the page, Dec 2026)
+    const T = {};
+    const tOf = P => (P[0] - corner.a[0]) * corner.u[0] + (P[1] - corner.a[1]) * corner.u[1];
+    const tB = Math.min(tOf(B), tOf(C)), tC = Math.max(tOf(B), tOf(C));
+    const cOut = T.out ?? GLASS_OFF, cTop = T.top ?? GZ, c0 = tB + (T.shift || 0) - (T.left || 0), c1 = tC + (T.shift || 0) + (T.right || 0);
+    const onCorner = (t, o) => [corner.a[0] + corner.u[0] * t + corner.n[0] * o, corner.a[1] + corner.u[1] * t + corner.n[1] * o];
+    const pieces = [[A, B, cFar, A0, GZ, null], [C, D, wEnd, wStart, GZ, null]];
+    if (c1 - c0 > .1) pieces.splice(1, 0, [onCorner(c0, cOut), onCorner(c1, cOut), onCorner(c1, 0), onCorner(c0, 0), cTop, c0]);
+    for (const [p, q, qi, pi, top, cT0] of pieces) {
+      const GZ = top;
       const L = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
       let n = [u[1], -u[0]]; if (n[0] * ((p[0] + q[0]) / 2 + 76) + n[1] * ((p[1] + q[1]) / 2 - 36) < 0) n = [-n[0], -n[1]];
       if (!vis([...n, 0])) continue;
       s += shape(ccw([p, q, qi, pi]).map(([x, y]) => [x, y, GZ]), 'rgba(196,222,228,.2)', 0);
-      const k = Math.max(1, Math.round(L / 2.4)), at = (t, z) => [p[0] + u[0] * t, p[1] + u[1] * t, z];
-      for (let i = 0; i < k; i++) {
-        const t0 = L * i / k, t1 = L * (i + 1) / k, m = [p[0] + u[0] * (t0 + t1) / 2, p[1] + u[1] * (t0 + t1) / 2];
-        const tc = (m[0] - corner.a[0]) * corner.u[0] + (m[1] - corner.a[1]) * corner.u[1];
-        if (p === B && tc > P0 - .3 && tc < P1 + .3) continue;                      // the portal
-        s += shape([at(t0, 0), at(t1, 0), at(t1, GZ), at(t0, GZ)], G, 0) + edge(at(t0, 0), at(t0, GZ), FIT, .08) + edge(at(t1, 0), at(t1, GZ), FIT, .08);
-        for (const z of [4.8, 9.6]) s += edge(at(t0, z), at(t1, z), FIT, .06);
+      const at = (t, z) => [p[0] + u[0] * t, p[1] + u[1] * t, z];
+      // panels about 2.4 m wide; on the corner they stop at the portal's sides, and over the portal only the part above it
+      const spans = [];
+      const fill = (t0, t1, z0) => { if (t1 - t0 < .05) return; const k = Math.max(1, Math.round((t1 - t0) / 2.4)); for (let i = 0; i < k; i++) spans.push([t0 + (t1 - t0) * i / k, t0 + (t1 - t0) * (i + 1) / k, z0]); };
+      if (cT0 !== null) {
+        const pa = Math.min(L, Math.max(0, P0 - cT0)), pb = Math.min(L, Math.max(0, P1 - cT0));
+        fill(0, pa, 0); fill(pa, pb, 12.6); fill(pb, L, 0);                         // cut round the portal
+      } else fill(0, L, 0);
+      for (const [t0, t1, z0] of spans) {
+        if (t1 - t0 < .05 || z0 >= GZ) continue;
+        s += shape([at(t0, z0), at(t1, z0), at(t1, GZ), at(t0, GZ)], G, 0) + edge(at(t0, z0), at(t0, GZ), FIT, .08) + edge(at(t1, z0), at(t1, GZ), FIT, .08);
+        for (const z of [4.8, 9.6]) if (z > z0 && z < GZ) s += edge(at(t0, z), at(t1, z), FIT, .06);
       }
       s += edge(at(0, GZ), at(L, GZ), '#5d6b70', .1) + edge(at(0, .05), at(L, .05), '#5d6b70', .08);
       if (p === A) {   // Starbucks' round sign on the glass, near the corner
@@ -457,7 +506,155 @@ function wolo() {
     }
     return s;
   };
-  return obj(ccw([A, B, C, D, ...ring.filter(p => p[0] > -63 && p[1] > 40)]), H + 3, () => podium() + tower() + glass());
+  return obj(ccw([A, B, C, D, ...ring.filter(p => p[0] > -63 && p[1] > 40)]), H + 3, () => podium() + tower() + glass() + portal());
+}
+
+/* ------------------------------------------------------------------ Pavilion Suites
+   From two street photographs of its Jalan Bukit Bintang front (June 2024), between the Grand Millennium and Pavilion:
+   a podium of dark granite and glass with ELITE ENTRANCE, under a deep cantilevered canopy clad in grey panels with
+   PAVILION SUITES along its edge (PAVILION on its east end); east of it the COACH store, a grid of glowing gold panels
+   with advertisements, wrapping round the corner towards Pavilion. Over the podium a block of deep blue glass, then a
+   band of pale glass and the tall grey glass tower. Height and levels are OpenStreetMap's (230 m, 50 levels); the
+   heights of the podium, blue block and glass band are read from the photographs. */
+// Pavilion Suites and Pavilion Elite are one building: a podium of shops under a glass skin (after the 2024-25
+// refurbishment, from the developer's rendering; the blue sheeting in the June 2024 street photos is the work in
+// progress), rising a little above Pavilion Connection's roof, with the Suites tower above crowned by the lit PAVILION
+// lattice (night photograph). Heights other than the tower's are illustrative.
+const PODIUM_LOW = 18, PODIUM_H = 36, CROWN = 12;
+const coachFront = (f, t0, t1) => {                                                  // COACH: gold panels in a dark grid
+  const L = t1 - t0;
+  let s = panel(f, t0, t1, 0, 3.6, '#3b2f24', .05, .1) + panel(f, t0, t1, 3.6, 16.5, '#2e2a26', .06, .15);
+  const n = Math.max(2, Math.round(L / 2.6)), w = L / n;
+  for (let i = 0; i < n; i++) for (let z = 4.0; z < 16; z += 3.1) s += panel(f, t0 + i * w + .18, t0 + (i + 1) * w - .18, z, z + 2.7, (i + Math.round(z)) % 7 === 2 ? '#7d9fc4' : '#f7dc9e', .09, .05);
+  if (L > 6) s += word(f, 'COACH', t0 + L / 2, 9.9, .55, '#c9a25a', .09, .14) + word(f, 'COACH', t0 + L / 2, 2.6, .35, '#e5bd72', .05, .1);
+  return s + panel(f, t0, t1, 16.5, PODIUM_LOW, '#2a2a2c', .06, .1);
+};
+const greyWall = (f, t0, t1) => { let s = panel(f, t0, t1, 0, PODIUM_LOW, '#9c9a96', .04, .1); for (let t = t0 + 2; t < t1 - .5; t += 2) s += edge(along(f, t, .06, 0), along(f, t, .06, PODIUM_LOW), '#8a8884', .04); return s; };
+const podiumGlass = f => {                                                           // white fins over glass, two lit shop floors
+  let s = panel(f, 0, f.L, PODIUM_LOW, PODIUM_H, '#a9c3c8', .04, .1);
+  s += panel(f, .3, f.L - .3, 23.5, 30.5, '#e2c48e', .06, .08);
+  for (const z of [23.5, 27, 30.5]) s += panel(f, 0, f.L, z - .25, z + .25, '#5d6a70', .08, 0);
+  for (let t = 1.2; t < f.L - .3; t += 1.2) { s += edge(along(f, t, .12, PODIUM_LOW), along(f, t, .12, 23.5), '#f4f6f6', .06); s += edge(along(f, t, .12, 30.5), along(f, t, .12, PODIUM_H - 1), '#f4f6f6', .06); }
+  return s + panel(f, 0, f.L, PODIUM_H - 1, PODIUM_H, '#e9ecec', .1, .12);
+};
+const pavilionCrown = (f, z0, z1) => {                                               // the lit gold lattice with the name
+  let s = panel(f, 0, f.L, z0, z1, '#d99a3a', .08, .12) + lattice(f, 0, f.L, z0, z1, 1.1, '#ffd98a', .1);
+  return s + word(f, 'PAVILION', f.L / 2, z0 + (z1 - z0) * .3, Math.min(2.2, f.L * .7 / 7.5), '#fff6e0', .3, .16);
+};
+const PSUITES = 'w585538315', PSUITES_CANOPY = 'w794862587';
+function pavilionSuites() {
+  const b = findBuilding(PSUITES); if (!b) return null;
+  // one podium: the Suites' outline and the strip of Pavilion Elite along the forecourt, joined
+  const ring = ccw(SUITES_PODIUM), fs = bbFaces(ring), H = b.h || 230;
+  const midX = f => (f.a[0] + f.b[0]) / 2;
+  const isCoach = f => (f.n[1] < -.7 && midX(f) > 104.2) || (f.n[0] > .3 && f.n[1] < -.3);                              // the store front (it turns the corner on to Elite)
+  const isLobby = f => f.n[1] < -.7 && midX(f) <= 104.2;
+  // shared walls (against Pavilion Elite, which forms one podium with the Suites) are left plain
+  const shared = f => { const m = along(f, f.L / 2, 1.2); return ELITE_PARTS.slice(1).some(r => inRing(r, m[0], m[1])); };
+  const side = eliteSide;
+  const lobby = f => {                                                                // granite piers and a gold-lit glass hall
+    let s = panel(f, 0, f.L, 0, 10.4, '#3a3836', .04, .1) + windows(f, 2, f.L - 4, 0, 8.5, 6, '#b48a4a', '#3a3836', .06);
+    s += panel(f, f.L - 3.8, f.L - .4, 0, 7.5, '#d1a660', .06, .1) + panel(f, f.L - 3.8, f.L - .4, 6.2, 6.8, '#1f1f20', .08, 0) + word(f, 'ELITE ENTRANCE', f.L - 2.1, 6.35, .2, '#f4f3ee', .03, .1);
+    return s + panel(f, 0, f.L, 10.4, PODIUM_LOW, '#9c9a96', .04, .1);
+  };
+  const face = f => {
+    if (shared(f)) return '';
+    if (f.n[0] > .9 && f.L > 10) return side(f);                                     // the long side on the forecourt (Elite)
+    const low = isCoach(f) ? coachFront(f, 0, f.L) : isLobby(f) ? lobby(f) : greyWall(f, 0, f.L);
+    return low + podiumGlass(f);
+  };
+  const tower = f => {
+    let s = '';
+    for (let t = 1.6; t < f.L - .4; t += 1.6) s += edge(along(f, t, .05, PODIUM_H), along(f, t, .05, H - CROWN), '#6f7c88', .035);
+    for (let z = PODIUM_H + 3.6; z < H - CROWN; z += 3.6) s += edge(along(f, 0, .05, z), along(f, f.L, .05, z), '#2c343c', .04);
+    return s + pavilionCrown(f, H - CROWN, H);
+  };
+  // the tower: a plain rectangular slab centred on the Suites' footprint, 27 m by 22 m
+  const c = [96.3, 45.9], ax = [.9996, .0283], sd = [-ax[1], ax[0]], P = (a, w) => [c[0] + ax[0] * a + sd[0] * w, c[1] + ax[1] * a + sd[1] * w];
+  const r3 = ccw([P(-13.5, -11), P(13.5, -11), P(13.5, 11), P(-13.5, 11)]);
+  const draw = () => solid(ring, 0, PODIUM_H, '#c9d3d6', '#b9bdbf', face, fs) + solid(r3, PODIUM_H, H, '#3f4a55', '#2d343b', tower);
+  const out = [obj(ring, H + 1, draw)];
+  // the canopy over the drop-off, cantilevered from the lobby: grey panels, the name along its front edge
+  const cb = findBuilding(PSUITES_CANOPY);
+  if (cb) {
+    const cr = ccw(cb.ring), cfs = bbFaces(cr), Z0 = 10.4, Z1 = 12.6;
+    const cdraw = () => {
+      let s = '';
+      for (const f of cfs) if (f.n[1] < -.7) for (const t of [f.L * .3, f.L * .7]) s += stick(along(f, t, -5, 0), along(f, t, -5, Z0), .35, '#2f2d2b');
+      s += solid(cr, Z0, Z1, '#b9b8b3', '#c9c8c3', f => {
+        if (f.n[1] < -.7) return word(f, 'PAVILION SUITES', f.L / 2, Z0 + .65, .85, '#4a4a48', .16, .06);
+        if (f.n[0] > .7) return word(f, 'PAVILION', f.L / 2, Z0 + .7, .7, '#4a4a48', .13, .06);
+        return '';
+      }, cfs);
+      return s;
+    };
+    out.push(obj(cr, Z1, cdraw));
+  }
+  // Pavilion Connection, set back behind the forecourt between Pavilion Elite and the mall's west wing, from a street photograph (June 2024): shopfronts on the street under COTTON ON, glass above with the shop
+  // signs of each floor showing through (JD, KING OF TRAINERS, MUJI, TOYS R US, DIPNDIP), CONNECTION along the top
+  out.push(...pavilionLink());
+  out.push(...pavilionElite());
+  return out;
+}
+
+// Pavilion Connection: the roof outline OpenStreetMap maps between Pavilion Elite and the mall (w585538314, dropped from
+// the scene by fix_scene.py), set back from the forecourt and turned along Elite's east wall
+const LINK_RING = [[141.17, 55.96], [123.77, 60.4], [139.8, 103.09], [155.9, 97.42]];
+function pavilionLink() {
+  const ring = ccw(LINK_RING), fs = bbFaces(ring), H = 30;
+  const front = f => {
+    const L = f.L, m = L / 2;
+    let s = panel(f, 0, L, 5.2, 7.6, '#2a2a2c', .08, .12) + word(f, 'COTTON ON', m, 5.75, 1.25, '#ffffff', .2, .14);
+    s += panel(f, 0, L, 7.6, H - 3, '#6f8f98', .05, .1);                                      // the glass
+    for (let z = 7.6; z < H - 3; z += 3.9) s += panel(f, 0, L, z, z + .45, '#3c4448', .08, 0) + panel(f, 1, L - 1, z + .45, z + 1.3, '#d8b878', .06, 0);
+    for (let t = 2.5; t < L - .5; t += 2.5) s += edge(along(f, t, .1, 7.6), along(f, t, .1, H - 3), '#b9d2d6', .04);
+    const signs = [['JD', '#ffffff', '#1a1a1a'], ['KING OF TRAINERS', '#ffffff', '#2f3e70'], ['MUJI', '#ffffff', '#7a1f2a'], ['TOYS R US', '#ffd23f', '#1d4fa0'], ['DIPNDIP', '#ffffff', '#5a3a2a']];
+    signs.forEach(([t, c, bg], i) => { const z = 8.5 + i * 3.9, w = Math.min(L * .55, t.length * .62 + 1.2);
+      s += panel(f, m - w / 2, m + w / 2, z + .9, z + 2.6, bg, .14, .08) + word(f, t, m, z + 1.25, .9, c, .14, .2); });
+    s += panel(f, 0, L, H - 3, H, '#4a4e52', .08, .12) + word(f, 'CONNECTION', m, H - 2.2, 1.4, '#f4f3ee', .22, .14);
+    return s;
+  };
+  const glass = f => { let s = ''; for (let z = 7.6; z < H - 3; z += 3.9) s += edge(along(f, 0, .05, z), along(f, f.L, .05, z), '#3c4448', .05); return s; };
+  // a bridge building: the block stands on four corner piers over an open passage, its soffit 5.2 m up
+  const piers = () => { let s = shape(atZ(ring, .02), '#9a9893', 0);
+    const ps = fs.map(f => along(f, .8, -.8, 0));                                      // one pier at each corner, none between
+    for (const p of ps.sort((a, b) => depthOf([...a, 0]) - depthOf([...b, 0]))) s += stick(p, [p[0], p[1], 5.2], .5, '#d9dcdc');
+    return s; };
+  const draw = () => piers() + solid(ring, 5.2, H, '#8fa9b0', '#c9dadd', f => f.n[1] < -.9 && f.L > 12 ? front(f) : glass(f), fs);
+  return [obj(ring, H, draw)];
+}
+
+/* Pavilion Elite (2016), the mall wing behind and beside the Suites: OpenStreetMap's outline (w457840929, mapped as a
+   roof and dropped from the scene by fix_scene.py), drawn here as four convex pieces so they sort cleanly: the wedge
+   between the Suites and the forecourt, two pieces behind the Suites and the north piece against Pavilion. It shares
+   the Suites' podium (see PODIUM_H): COACH turning the corner on to the forecourt side, then a grey wall, glass above. */
+const ELITE_PARTS = [
+  [[114.79, 30.7], [115.81, 31.05], [116.42, 32.33], [123.77, 60.4], [113.74, 62.55], [113.83, 31.76]],
+  [[95.13, 62.38], [113.74, 62.55], [109.62, 99.21]],
+  [[113.74, 62.55], [123.77, 60.4], [139.8, 103.09], [109.62, 99.21]],
+  [[109.62, 99.21], [139.8, 103.09], [142.77, 111.71], [102.87, 125.6], [95.42, 104.23]],
+];
+const SUITES_PODIUM = [[77.84, 62.22], [113.74, 62.55], [123.77, 60.4], [116.42, 32.33], [115.81, 31.05], [114.79, 30.7], [103.81, 29.31], [78.78, 28.86]];
+function pavilionElite() {
+  const H = PODIUM_H, others = [...ELITE_PARTS, LINK_RING, (findBuilding(PSUITES) || { ring: [] }).ring];
+  // a wall shared with a neighbour (another piece, the Suites or Pavilion Connection) is left plain
+  const open = f => { const m = along(f, f.L / 2, 1.2); return !others.some(r => r.length && inRing(r, m[0], m[1])); };
+  const back = f => {
+    if (!open(f) || f.L < 3) return '';
+    let s = greyWall(f, 0, f.L) + windows(f, .5, f.L - .5, 0, 4.8, Math.max(1, Math.round(f.L / 4)), '#d9bf86', '#3e3b37', .06);
+    return s + podiumGlass(f);
+  };
+  return ELITE_PARTS.slice(1).map(r => { const ring = ccw(r), fs = bbFaces(ring);
+    return obj(ring, H, () => solid(ring, 0, H, '#c9d3d6', '#b9bdbf', back, fs)); });
+}
+// the side on the forecourt: COACH turns the corner for its first 8 m, then a grey wall; glass above
+function eliteSide(f) {
+  {
+    if (f.L < 6) return coachFront(f, 0, f.L) + podiumGlass(f);
+    const southFirst = f.a[1] < f.b[1], c = Math.min(8, f.L);
+    const low = southFirst ? coachFront(f, 0, c) + greyWall(f, c, f.L) : greyWall(f, 0, f.L - c) + coachFront(f, f.L - c, f.L);
+    return low + podiumGlass(f) + word(f, 'PAVILION ELITE', f.L / 2, PODIUM_H - 3.6, 1.3, '#4a5458', .2, .14);
+  }
 }
 
 /* ------------------------------------------------------------------ Pavilion front */
@@ -475,7 +672,7 @@ const FOUNTAIN = [126.7, 16.5];
    frame, gold lattice panels and white signs: FINE DINING, GALLERY, BISTRO, HAMEEDIYAH, MULTI CONCEPT DINING) and the
    Manekineko karaoke building (grey tiles; Steinway & Sons, myNEWS and Bentley Music below; the yellow JAPANESE FAMILY
    KARAOKE board with a beckoning cat; the MANEKINEKO crown sign on the roof). Widths are read from the photo along the
-   map's outline from WOLO's edge (x -62) to the party wall east of the karaoke building (x -24.2); heights are
+   map's outline from WOLO's edge (x -62) to the party wall east of the karaoke building (x -13.56); heights are
    illustrative. */
 const ROW = 'w516568217b';
 function clipX(ring, x0, x1) {
@@ -545,12 +742,11 @@ function hameediyahFront(f) {
   s += sign(12.5, 13.6, 'GALLERY', .55) + windows(f, .6, L - .6, 14.0, 15.7, 4, '#2c3236', '#f6f4ec', .1) + sign(16.1, 17.2, 'FINE DINING', .48);
   return s + panel(f, .4, L - .4, 18.1, 19.2, '#f6f4ec', .1, .1) + word(f, 'HAMEEDIYAH DINING', c, 18.45, .38, '#2f5a2a', .06, .12);
 }
-function catFace(f, t, z, r, k) {
-  let s = shape([[-.95, .3], [-.8, 1.15], [-.3, .85]].map(([x, y]) => along(f, t + x * r, k, z + y * r)), '#ffffff', .06) + shape([[.95, .3], [.8, 1.15], [.3, .85]].map(([x, y]) => along(f, t + x * r, k, z + y * r)), '#ffffff', .06);
-  s += disc(f, t, z, r, '#ffffff', k + .01, .07, 18);
-  for (const sx of [-1, 1]) s += edge(along(f, t + sx * .55 * r, k + .02, z + .2 * r), along(f, t + sx * .2 * r, k + .02, z + .25 * r), '#2a2a2a', .06) + disc(f, t + sx * .62 * r, z - .2 * r, .16 * r, '#f3a0a8', k + .02);
-  return s + shape([[-.25, -.35], [.25, -.35], [0, -.6]].map(([x, y]) => along(f, t + x * r, k + .02, z + y * r)), '#e2463c', 0) + panel(f, t - .7 * r, t + .7 * r, z - 1.05 * r, z - .9 * r, '#d6332a', k + .02, 0);
-}
+// the karaoke chain's logo, traced from its brand files: the カラオケ まねきねこ wordmark with its two bells, and the
+// beckoning cat with a microphone. Each layer is one colour, painted in order (largest first).
+const MANEKI_WORD = {"width":2.202,"layers":[["#231816",[[0.332,0.718],[0.355,0.718],[0.358,0.712],[0.37,0.638],[0.375,0.63],[0.445,0.618],[0.535,0.582],[0.538,0.578],[0.528,0.562],[0.528,0.555],[0.568,0.55],[0.568,0.578],[0.712,0.578],[0.712,0.542],[0.758,0.555],[0.792,0.555],[0.84,0.538],[0.86,0.52],[0.975,0.565],[0.958,0.58],[0.972,0.59],[1.062,0.68],[1.07,0.68],[1.115,0.655],[1.14,0.63],[1.145,0.63],[1.158,0.612],[1.25,0.618],[1.26,0.615],[1.275,0.588],[1.302,0.61],[1.312,0.61],[1.36,0.6],[1.392,0.585],[1.395,0.592],[1.532,0.585],[1.548,0.582],[1.545,0.545],[1.592,0.555],[1.632,0.552],[1.655,0.545],[1.682,0.528],[1.685,0.532],[1.68,0.538],[1.68,0.548],[1.7,0.558],[1.705,0.565],[1.76,0.595],[1.805,0.61],[1.882,0.622],[1.932,0.622],[2.007,0.61],[2.045,0.598],[2.095,0.572],[2.14,0.54],[2.152,0.525],[2.158,0.525],[2.158,0.52],[2.202,0.48],[2.13,0.322],[2.025,0.368],[2.038,0.43],[1.995,0.445],[1.94,0.445],[1.88,0.43],[1.825,0.405],[1.77,0.365],[1.762,0.368],[1.75,0.392],[1.75,0.36],[1.85,0.33],[1.815,0.26],[1.835,0.242],[1.885,0.225],[1.955,0.222],[2.002,0.235],[2.042,0.255],[2.1,0.3],[2.202,0.15],[2.14,0.102],[2.095,0.08],[2.058,0.068],[1.978,0.052],[1.905,0.052],[1.842,0.065],[1.802,0.08],[1.765,0.1],[1.715,0.138],[1.71,0.148],[1.745,0.188],[1.745,0.192],[1.732,0.2],[1.71,0.15],[1.68,0.118],[1.628,0.092],[1.605,0.088],[1.565,0.088],[1.532,0.098],[1.5,0.12],[1.362,0.13],[1.365,0.21],[1.36,0.2],[1.335,0.178],[1.335,0.172],[1.33,0.172],[1.318,0.188],[1.312,0.182],[1.305,0.075],[1.178,0.068],[1.03,0.068],[0.992,0.08],[0.96,0.11],[0.93,0.165],[0.912,0.23],[0.908,0.235],[0.9,0.205],[0.875,0.162],[0.845,0.138],[0.808,0.122],[0.758,0.118],[0.72,0.128],[0.702,0.14],[0.568,0.14],[0.568,0.2],[0.55,0.172],[0.518,0.195],[0.512,0.112],[0.408,0.14],[0.38,0.088],[0.328,0.04],[0.285,0.018],[0.245,0.005],[0.205,0.0],[0.14,0.008],[0.085,0.032],[0.035,0.078],[0.012,0.115],[0.002,0.15],[0.0,0.198],[0.015,0.255],[0.035,0.288],[0.062,0.315],[0.092,0.332],[0.048,0.445],[0.05,0.45],[0.072,0.458],[0.072,0.465],[0.04,0.62],[0.152,0.638],[0.225,0.64],[0.21,0.702]]],["#ffffff",[[0.325,0.7],[0.342,0.7],[0.358,0.618],[0.428,0.605],[0.515,0.572],[0.5,0.538],[0.55,0.538],[0.585,0.53],[0.585,0.562],[0.695,0.562],[0.695,0.518],[0.742,0.535],[0.795,0.538],[0.832,0.522],[0.855,0.5],[0.862,0.5],[0.962,0.545],[1.015,0.56],[1.018,0.565],[0.985,0.582],[1.065,0.66],[1.088,0.652],[1.12,0.63],[1.15,0.595],[1.25,0.6],[1.27,0.565],[1.28,0.568],[1.308,0.592],[1.368,0.58],[1.405,0.56],[1.41,0.56],[1.41,0.575],[1.53,0.568],[1.528,0.522],[1.57,0.535],[1.618,0.538],[1.648,0.53],[1.678,0.512],[1.705,0.482],[1.72,0.452],[1.732,0.402],[1.735,0.348],[1.82,0.322],[1.825,0.315],[1.77,0.202],[1.755,0.205],[1.72,0.222],[1.705,0.175],[1.682,0.142],[1.652,0.12],[1.608,0.105],[1.552,0.108],[1.525,0.12],[1.508,0.135],[1.38,0.145],[1.388,0.255],[1.335,0.202],[1.335,0.198],[1.33,0.198],[1.308,0.222],[1.3,0.225],[1.29,0.092],[1.122,0.082],[1.025,0.085],[0.99,0.102],[0.97,0.125],[0.952,0.155],[0.932,0.21],[0.925,0.248],[0.9,0.258],[0.895,0.258],[0.885,0.212],[0.865,0.178],[0.84,0.155],[0.788,0.135],[0.742,0.138],[0.718,0.148],[0.708,0.158],[0.585,0.158],[0.582,0.255],[0.545,0.198],[0.505,0.23],[0.498,0.135],[0.395,0.16],[0.39,0.138],[0.37,0.102],[0.345,0.075],[0.308,0.048],[0.278,0.032],[0.232,0.02],[0.178,0.018],[0.15,0.022],[0.11,0.038],[0.058,0.078],[0.03,0.118],[0.018,0.16],[0.02,0.218],[0.04,0.265],[0.068,0.298],[0.115,0.325],[0.078,0.422],[0.07,0.432],[0.07,0.44],[0.09,0.448],[0.09,0.462],[0.06,0.608],[0.17,0.622],[0.248,0.625],[0.232,0.69]]],["#231816",[[0.552,1.0],[0.59,1.0],[0.615,0.99],[0.635,0.972],[0.648,0.945],[0.67,0.932],[0.69,0.912],[0.69,0.908],[0.692,0.955],[0.748,0.955],[0.748,0.978],[0.868,0.978],[0.868,0.955],[0.938,0.955],[0.938,0.97],[1.205,0.97],[1.205,0.955],[1.3,0.955],[1.3,0.978],[1.42,0.978],[1.42,0.955],[1.448,0.955],[1.45,0.978],[1.575,0.978],[1.572,0.952],[1.69,0.952],[1.692,0.92],[1.702,0.932],[1.722,0.945],[1.73,0.945],[1.745,0.972],[1.765,0.99],[1.788,1.0],[1.828,1.0],[1.865,0.98],[1.878,0.965],[1.885,0.945],[1.908,0.932],[1.942,0.89],[1.96,0.84],[1.96,0.788],[1.952,0.76],[1.938,0.73],[1.902,0.692],[1.868,0.672],[1.832,0.662],[1.782,0.662],[1.755,0.67],[1.718,0.69],[1.695,0.71],[1.675,0.738],[1.662,0.765],[1.658,0.795],[1.64,0.76],[1.612,0.732],[1.582,0.715],[1.518,0.7],[1.43,0.7],[1.425,0.722],[1.418,0.7],[1.3,0.7],[1.298,0.752],[1.278,0.73],[1.255,0.715],[1.228,0.702],[1.175,0.69],[1.17,0.69],[1.17,0.742],[1.158,0.73],[1.125,0.712],[1.07,0.7],[0.95,0.7],[0.95,0.73],[0.91,0.705],[0.88,0.7],[0.8,0.7],[0.8,0.728],[0.795,0.728],[0.76,0.705],[0.702,0.685],[0.692,0.685],[0.69,0.72],[0.685,0.71],[0.662,0.69],[0.625,0.67],[0.595,0.662],[0.548,0.662],[0.525,0.668],[0.488,0.685],[0.442,0.73],[0.428,0.76],[0.42,0.788],[0.42,0.84],[0.43,0.875],[0.455,0.915],[0.482,0.94],[0.495,0.945],[0.502,0.965],[0.518,0.982]]],["#ffffff",[[0.562,0.985],[0.58,0.985],[0.608,0.975],[0.625,0.958],[0.632,0.935],[0.652,0.925],[0.682,0.895],[0.708,0.852],[0.71,0.938],[0.762,0.938],[0.762,0.96],[0.852,0.96],[0.852,0.938],[0.955,0.938],[0.955,0.952],[1.188,0.952],[1.188,0.938],[1.315,0.938],[1.318,0.962],[1.402,0.962],[1.405,0.938],[1.432,0.938],[1.432,0.925],[1.452,0.92],[1.462,0.935],[1.465,0.96],[1.555,0.96],[1.552,0.935],[1.672,0.935],[1.675,0.86],[1.688,0.89],[1.702,0.91],[1.725,0.928],[1.745,0.932],[1.755,0.958],[1.772,0.975],[1.8,0.985],[1.818,0.985],[1.848,0.972],[1.862,0.958],[1.87,0.935],[1.892,0.922],[1.918,0.898],[1.94,0.852],[1.945,0.805],[1.938,0.768],[1.912,0.725],[1.88,0.698],[1.835,0.68],[1.782,0.68],[1.762,0.685],[1.722,0.708],[1.702,0.728],[1.682,0.76],[1.672,0.8],[1.675,0.832],[1.645,0.832],[1.638,0.79],[1.608,0.75],[1.575,0.73],[1.525,0.718],[1.442,0.718],[1.425,0.8],[1.42,0.795],[1.41,0.735],[1.402,0.715],[1.318,0.715],[1.315,0.795],[1.262,0.74],[1.232,0.722],[1.198,0.712],[1.188,0.712],[1.188,0.785],[1.142,0.74],[1.1,0.722],[1.075,0.718],[0.965,0.718],[0.962,0.79],[0.938,0.742],[0.915,0.725],[0.885,0.718],[0.818,0.718],[0.818,0.762],[0.812,0.762],[0.772,0.73],[0.718,0.708],[0.71,0.708],[0.708,0.778],[0.678,0.728],[0.642,0.698],[0.598,0.68],[0.545,0.68],[0.5,0.698],[0.468,0.725],[0.44,0.775],[0.435,0.825],[0.445,0.868],[0.462,0.898],[0.488,0.922],[0.51,0.935],[0.518,0.958],[0.535,0.975]]],["#e60012",[[0.318,0.675],[0.322,0.675],[0.325,0.668],[0.338,0.595],[0.418,0.582],[0.482,0.56],[0.448,0.48],[0.398,0.498],[0.355,0.502],[0.36,0.46],[0.45,0.452],[0.435,0.368],[0.37,0.372],[0.378,0.282],[0.43,0.265],[0.482,0.255],[0.475,0.165],[0.378,0.19],[0.372,0.16],[0.362,0.135],[0.345,0.11],[0.298,0.07],[0.268,0.055],[0.22,0.042],[0.172,0.042],[0.15,0.048],[0.102,0.07],[0.06,0.112],[0.045,0.145],[0.04,0.178],[0.05,0.232],[0.068,0.262],[0.088,0.282],[0.132,0.308],[0.18,0.318],[0.238,0.318],[0.29,0.308],[0.295,0.368],[0.218,0.355],[0.138,0.332],[0.112,0.41],[0.11,0.43],[0.205,0.45],[0.292,0.458],[0.292,0.495],[0.29,0.502],[0.222,0.5],[0.11,0.478],[0.088,0.59],[0.172,0.6],[0.278,0.6],[0.262,0.668]]],["#e60012",[[1.302,0.568],[1.32,0.568],[1.365,0.555],[1.398,0.54],[1.428,0.518],[1.432,0.522],[1.432,0.55],[1.505,0.545],[1.5,0.482],[1.542,0.502],[1.582,0.512],[1.622,0.512],[1.658,0.498],[1.682,0.472],[1.702,0.428],[1.71,0.382],[1.71,0.33],[1.79,0.305],[1.758,0.232],[1.702,0.255],[1.688,0.195],[1.67,0.165],[1.648,0.145],[1.61,0.13],[1.562,0.13],[1.528,0.148],[1.495,0.185],[1.485,0.208],[1.482,0.228],[1.478,0.162],[1.405,0.168],[1.415,0.315],[1.388,0.288],[1.382,0.288],[1.382,0.282],[1.375,0.28],[1.332,0.232],[1.328,0.232],[1.272,0.288],[1.295,0.32],[1.35,0.375],[1.355,0.375],[1.37,0.392],[1.415,0.425],[1.415,0.43],[1.398,0.448],[1.375,0.462],[1.332,0.48],[1.295,0.488]]],["#e60012",[[0.608,0.538],[0.672,0.538],[0.672,0.475],[0.728,0.505],[0.778,0.515],[0.795,0.512],[0.822,0.5],[0.85,0.47],[0.87,0.418],[0.875,0.355],[0.885,0.345],[0.912,0.332],[0.918,0.325],[0.902,0.282],[0.875,0.285],[0.862,0.22],[0.852,0.2],[0.822,0.172],[0.79,0.16],[0.752,0.16],[0.722,0.172],[0.69,0.205],[0.675,0.24],[0.675,0.255],[0.672,0.182],[0.608,0.182],[0.608,0.322],[0.565,0.272],[0.542,0.235],[0.535,0.235],[0.522,0.25],[0.518,0.25],[0.505,0.265],[0.48,0.282],[0.48,0.29],[0.518,0.33],[0.518,0.335],[0.605,0.42],[0.59,0.435],[0.56,0.445],[0.51,0.44],[0.505,0.515],[0.565,0.51],[0.608,0.492]]],["#e60012",[[1.07,0.63],[1.078,0.63],[1.1,0.615],[1.132,0.582],[1.14,0.568],[1.182,0.575],[1.252,0.575],[1.245,0.488],[1.188,0.488],[1.178,0.485],[1.178,0.475],[1.185,0.45],[1.188,0.418],[1.228,0.415],[1.278,0.4],[1.25,0.322],[1.19,0.335],[1.178,0.24],[1.082,0.24],[1.082,0.312],[1.13,0.302],[1.132,0.338],[1.072,0.338],[0.985,0.328],[0.958,0.32],[0.952,0.322],[0.94,0.38],[0.942,0.392],[1.048,0.412],[1.128,0.418],[1.125,0.44],[1.112,0.478],[1.022,0.458],[0.92,0.422],[0.895,0.48],[0.895,0.49],[0.928,0.505],[1.038,0.545],[1.065,0.55],[1.068,0.555],[1.04,0.58],[1.03,0.582],[1.028,0.59]]],["#ffffff",[[1.872,0.605],[1.962,0.602],[2.042,0.58],[2.102,0.548],[2.13,0.522],[2.135,0.522],[2.18,0.478],[2.18,0.468],[2.122,0.345],[2.045,0.378],[2.042,0.382],[2.055,0.425],[2.055,0.44],[2.033,0.452],[1.99,0.462],[1.945,0.462],[1.895,0.452],[1.842,0.432],[1.77,0.39],[1.7,0.54],[1.728,0.56],[1.768,0.58],[1.825,0.598]]],["#ffffff",[[2.092,0.275],[2.098,0.275],[2.105,0.265],[2.18,0.152],[2.132,0.118],[2.08,0.092],[2.002,0.072],[1.945,0.068],[1.9,0.07],[1.852,0.08],[1.805,0.098],[1.772,0.115],[1.732,0.145],[1.808,0.242],[1.828,0.228],[1.865,0.212],[1.902,0.205],[1.95,0.205],[1.998,0.215],[2.027,0.228],[2.065,0.25]]],["#231816",[[0.56,0.96],[0.585,0.96],[0.595,0.955],[0.608,0.942],[0.612,0.918],[0.64,0.905],[0.662,0.882],[0.678,0.855],[0.685,0.818],[0.68,0.78],[0.66,0.742],[0.622,0.712],[0.59,0.702],[0.54,0.705],[0.505,0.722],[0.478,0.75],[0.46,0.792],[0.46,0.835],[0.475,0.875],[0.502,0.905],[0.53,0.918],[0.538,0.945]]],["#231816",[[1.795,0.96],[1.82,0.96],[1.832,0.955],[1.848,0.935],[1.85,0.918],[1.878,0.905],[1.905,0.875],[1.92,0.835],[1.92,0.792],[1.902,0.75],[1.868,0.718],[1.828,0.702],[1.778,0.705],[1.745,0.72],[1.72,0.742],[1.698,0.79],[1.698,0.838],[1.712,0.875],[1.74,0.905],[1.768,0.918],[1.77,0.938]]],["#e60012",[[1.865,0.58],[1.948,0.58],[1.998,0.57],[2.06,0.545],[2.115,0.507],[2.152,0.468],[2.112,0.385],[2.112,0.378],[2.108,0.375],[2.072,0.392],[2.082,0.45],[2.047,0.472],[2.005,0.485],[1.955,0.488],[1.895,0.478],[1.822,0.45],[1.78,0.425],[1.73,0.532],[1.782,0.56]]],["#e60012",[[2.088,0.24],[2.092,0.24],[2.148,0.158],[2.115,0.135],[2.05,0.108],[1.965,0.092],[1.898,0.095],[1.83,0.112],[1.79,0.132],[1.768,0.15],[1.812,0.21],[1.835,0.198],[1.875,0.185],[1.942,0.18],[1.99,0.188],[2.025,0.2],[2.068,0.222]]],["#e60012",[[1.01,0.262],[1.025,0.262],[1.032,0.205],[1.038,0.19],[1.052,0.178],[1.1,0.178],[1.152,0.185],[1.275,0.212],[1.268,0.115],[1.152,0.108],[1.04,0.108],[1.01,0.118],[0.99,0.138],[0.97,0.175],[0.95,0.24],[0.95,0.25]]],["#e60012",[[0.782,0.94],[0.832,0.94],[0.832,0.92],[0.932,0.92],[0.932,0.78],[0.922,0.755],[0.915,0.748],[0.89,0.738],[0.835,0.738],[0.835,0.785],[0.87,0.785],[0.882,0.792],[0.882,0.87],[0.832,0.87],[0.83,0.835],[0.805,0.782],[0.772,0.752],[0.745,0.738],[0.73,0.735],[0.73,0.79],[0.752,0.8],[0.77,0.818],[0.782,0.85],[0.782,0.87],[0.728,0.87],[0.728,0.918],[0.782,0.92]]],["#e60012",[[1.335,0.942],[1.385,0.942],[1.385,0.92],[1.412,0.92],[1.412,0.87],[1.385,0.87],[1.385,0.735],[1.335,0.735],[1.335,0.87],[1.32,0.868],[1.312,0.835],[1.278,0.78],[1.248,0.752],[1.208,0.735],[1.208,0.79],[1.24,0.81],[1.24,0.815],[1.258,0.832],[1.27,0.86],[1.27,0.87],[1.208,0.87],[1.208,0.92],[1.335,0.92]]],["#e60012",[[1.482,0.942],[1.532,0.942],[1.528,0.915],[1.655,0.915],[1.655,0.868],[1.628,0.868],[1.628,0.835],[1.62,0.8],[1.608,0.778],[1.578,0.752],[1.53,0.738],[1.462,0.735],[1.462,0.785],[1.512,0.785],[1.545,0.792],[1.568,0.81],[1.575,0.828],[1.575,0.868],[1.502,0.868],[1.48,0.845],[1.448,0.83],[1.448,0.885],[1.46,0.892],[1.475,0.912]]],["#e60012",[[0.968,0.87],[1.172,0.87],[1.172,0.815],[1.158,0.78],[1.138,0.76],[1.115,0.748],[1.058,0.735],[0.985,0.735],[0.985,0.785],[1.08,0.788],[1.102,0.798],[1.112,0.808],[1.118,0.822],[0.968,0.822]]],["#f5d000",[[0.555,0.902],[0.59,0.902],[0.628,0.885],[0.642,0.87],[0.655,0.848],[0.658,0.83],[0.652,0.82],[0.635,0.805],[0.602,0.792],[0.59,0.808],[0.575,0.812],[0.55,0.805],[0.542,0.792],[0.518,0.8],[0.498,0.812],[0.485,0.83],[0.495,0.862],[0.522,0.89]]],["#f5d000",[[1.79,0.902],[1.828,0.902],[1.868,0.882],[1.885,0.862],[1.895,0.838],[1.888,0.818],[1.868,0.802],[1.84,0.792],[1.83,0.805],[1.81,0.812],[1.79,0.808],[1.78,0.792],[1.738,0.81],[1.722,0.83],[1.732,0.862],[1.752,0.885]]],["#ffffff",[[0.198,0.232],[0.245,0.23],[0.292,0.22],[0.292,0.198],[0.282,0.17],[0.255,0.145],[0.22,0.13],[0.188,0.128],[0.15,0.142],[0.132,0.16],[0.128,0.172],[0.128,0.192],[0.132,0.205],[0.152,0.222]]],["#ffffff",[[1.595,0.442],[1.618,0.438],[1.628,0.425],[1.638,0.388],[1.638,0.348],[1.585,0.348],[1.548,0.338],[1.52,0.322],[1.5,0.302],[1.485,0.275],[1.492,0.382],[1.552,0.425]]],["#ffffff",[[0.758,0.45],[0.78,0.45],[0.8,0.43],[0.81,0.395],[0.812,0.362],[0.76,0.36],[0.72,0.345],[0.685,0.31],[0.672,0.272],[0.672,0.395],[0.712,0.428]]],["#e60012",[[0.975,0.935],[1.168,0.935],[1.168,0.885],[0.975,0.885]]],["#231816",[[0.48,0.492],[0.485,0.48],[0.49,0.41],[0.528,0.42],[0.568,0.418],[0.51,0.362],[0.51,0.358],[0.488,0.338],[0.45,0.288],[0.405,0.298],[0.4,0.31],[0.398,0.348],[0.455,0.34]]],["#231816",[[0.188,0.208],[0.248,0.205],[0.262,0.202],[0.268,0.195],[0.26,0.18],[0.238,0.162],[0.21,0.152],[0.185,0.152],[0.155,0.17],[0.152,0.19],[0.158,0.198]]],["#f5d000",[[0.655,0.792],[0.658,0.788],[0.65,0.77],[0.622,0.74],[0.582,0.725],[0.548,0.728],[0.52,0.74],[0.498,0.762],[0.488,0.782],[0.488,0.79],[0.492,0.79],[0.51,0.778],[0.542,0.77],[0.542,0.765],[0.56,0.75],[0.582,0.75],[0.595,0.758],[0.6,0.77],[0.632,0.778]]],["#f5d000",[[1.722,0.792],[1.748,0.778],[1.78,0.77],[1.782,0.76],[1.798,0.75],[1.82,0.75],[1.832,0.758],[1.838,0.77],[1.87,0.778],[1.888,0.79],[1.892,0.79],[1.892,0.782],[1.882,0.762],[1.855,0.738],[1.832,0.728],[1.798,0.725],[1.758,0.74],[1.735,0.762]]],["#ffffff",[[1.588,0.275],[1.632,0.275],[1.63,0.25],[1.62,0.22],[1.608,0.205],[1.595,0.2],[1.57,0.205],[1.552,0.232],[1.555,0.255],[1.568,0.268]]],["#ffffff",[[0.788,0.3],[0.812,0.298],[0.808,0.255],[0.8,0.238],[0.79,0.228],[0.765,0.222],[0.74,0.245],[0.738,0.272],[0.752,0.29]]],["#231816",[[1.212,0.308],[1.248,0.298],[1.24,0.285],[1.285,0.24],[1.2,0.22]]],["#231816",[[1.592,0.418],[1.602,0.418],[1.608,0.41],[1.612,0.372],[1.552,0.365],[1.515,0.348],[1.518,0.372],[1.558,0.4]]],["#231816",[[0.765,0.428],[0.772,0.428],[0.78,0.415],[0.785,0.385],[0.74,0.38],[0.695,0.358],[0.695,0.382],[0.73,0.41]]],["#231816",[[1.598,0.252],[1.605,0.252],[1.605,0.248],[1.595,0.225],[1.588,0.22],[1.575,0.245]]],["#231816",[[0.78,0.275],[0.785,0.275],[0.785,0.265],[0.778,0.245],[0.772,0.242],[0.76,0.265]]],["#f5d000",[[0.565,0.938],[0.582,0.935],[0.588,0.925],[0.555,0.925]]],["#f5d000",[[1.802,0.938],[1.815,0.938],[1.825,0.925],[1.792,0.925]]]]};
+const MANEKI_CAT = {"width":0.737,"layers":[["#1a1a1a",[[0.164,1.0],[0.195,1.0],[0.212,0.994],[0.263,0.949],[0.274,0.929],[0.362,0.938],[0.418,0.932],[0.435,0.927],[0.446,0.946],[0.494,0.992],[0.514,1.0],[0.548,1.0],[0.565,0.992],[0.585,0.972],[0.605,0.932],[0.61,0.904],[0.61,0.842],[0.605,0.814],[0.61,0.811],[0.613,0.799],[0.619,0.797],[0.627,0.78],[0.641,0.723],[0.667,0.72],[0.689,0.712],[0.723,0.681],[0.734,0.661],[0.737,0.605],[0.732,0.588],[0.706,0.559],[0.698,0.556],[0.703,0.525],[0.701,0.438],[0.686,0.398],[0.672,0.387],[0.698,0.362],[0.715,0.311],[0.72,0.268],[0.715,0.209],[0.703,0.186],[0.703,0.178],[0.689,0.161],[0.689,0.155],[0.653,0.119],[0.607,0.096],[0.607,0.073],[0.596,0.045],[0.568,0.014],[0.562,0.014],[0.554,0.006],[0.534,0.0],[0.506,0.0],[0.475,0.011],[0.455,0.028],[0.398,0.017],[0.314,0.017],[0.274,0.023],[0.243,0.034],[0.234,0.034],[0.232,0.028],[0.209,0.017],[0.164,0.014],[0.124,0.031],[0.088,0.068],[0.056,0.124],[0.048,0.15],[0.048,0.195],[0.054,0.212],[0.062,0.22],[0.062,0.226],[0.09,0.254],[0.11,0.263],[0.113,0.274],[0.102,0.277],[0.071,0.302],[0.068,0.322],[0.076,0.336],[0.056,0.336],[0.045,0.342],[0.017,0.367],[0.003,0.395],[0.0,0.429],[0.011,0.463],[0.048,0.5],[0.096,0.52],[0.141,0.528],[0.141,0.534],[0.116,0.556],[0.116,0.562],[0.099,0.579],[0.082,0.613],[0.068,0.672],[0.068,0.715],[0.079,0.766],[0.093,0.797],[0.107,0.814],[0.102,0.833],[0.102,0.91],[0.11,0.944],[0.124,0.969],[0.147,0.992]]],["#000000",[[0.164,0.992],[0.195,0.992],[0.212,0.986],[0.254,0.949],[0.254,0.944],[0.263,0.938],[0.274,0.918],[0.308,0.927],[0.345,0.929],[0.398,0.927],[0.438,0.918],[0.446,0.935],[0.455,0.941],[0.455,0.946],[0.494,0.983],[0.514,0.992],[0.548,0.992],[0.565,0.983],[0.588,0.955],[0.596,0.932],[0.602,0.904],[0.602,0.842],[0.596,0.814],[0.602,0.811],[0.605,0.799],[0.61,0.797],[0.619,0.78],[0.63,0.743],[0.633,0.715],[0.667,0.712],[0.689,0.703],[0.715,0.681],[0.726,0.661],[0.729,0.605],[0.723,0.588],[0.706,0.568],[0.689,0.562],[0.695,0.525],[0.692,0.438],[0.678,0.398],[0.661,0.384],[0.689,0.362],[0.701,0.333],[0.712,0.268],[0.706,0.209],[0.695,0.186],[0.695,0.178],[0.681,0.161],[0.681,0.155],[0.653,0.127],[0.599,0.099],[0.599,0.073],[0.588,0.045],[0.568,0.023],[0.562,0.023],[0.554,0.014],[0.534,0.008],[0.506,0.008],[0.475,0.02],[0.455,0.037],[0.398,0.025],[0.314,0.025],[0.274,0.031],[0.243,0.042],[0.234,0.042],[0.232,0.037],[0.209,0.025],[0.164,0.023],[0.124,0.04],[0.096,0.068],[0.065,0.124],[0.056,0.15],[0.056,0.195],[0.062,0.212],[0.09,0.246],[0.119,0.257],[0.121,0.282],[0.102,0.285],[0.079,0.302],[0.076,0.322],[0.088,0.345],[0.056,0.345],[0.025,0.367],[0.011,0.395],[0.008,0.429],[0.02,0.463],[0.048,0.492],[0.096,0.511],[0.144,0.517],[0.15,0.528],[0.15,0.534],[0.124,0.556],[0.124,0.562],[0.107,0.579],[0.09,0.613],[0.076,0.672],[0.076,0.715],[0.088,0.766],[0.102,0.797],[0.116,0.814],[0.11,0.833],[0.11,0.91],[0.116,0.935],[0.133,0.969],[0.147,0.983]]],["#ffffff",[[0.316,0.915],[0.353,0.912],[0.356,0.89],[0.387,0.833],[0.418,0.802],[0.424,0.802],[0.446,0.782],[0.523,0.751],[0.576,0.74],[0.605,0.74],[0.613,0.729],[0.613,0.709],[0.59,0.698],[0.568,0.672],[0.568,0.667],[0.523,0.667],[0.5,0.658],[0.492,0.65],[0.5,0.647],[0.517,0.655],[0.562,0.658],[0.556,0.641],[0.5,0.644],[0.494,0.641],[0.494,0.636],[0.554,0.633],[0.562,0.602],[0.576,0.588],[0.588,0.585],[0.576,0.565],[0.54,0.528],[0.5,0.508],[0.497,0.503],[0.489,0.503],[0.477,0.494],[0.469,0.494],[0.446,0.483],[0.418,0.477],[0.418,0.469],[0.444,0.472],[0.455,0.477],[0.463,0.477],[0.463,0.472],[0.438,0.446],[0.404,0.429],[0.387,0.438],[0.353,0.438],[0.342,0.429],[0.325,0.429],[0.288,0.446],[0.28,0.458],[0.274,0.458],[0.277,0.472],[0.316,0.469],[0.319,0.477],[0.282,0.483],[0.285,0.523],[0.271,0.551],[0.24,0.573],[0.198,0.576],[0.172,0.565],[0.155,0.548],[0.119,0.59],[0.099,0.644],[0.099,0.74],[0.121,0.797],[0.144,0.822],[0.144,0.828],[0.172,0.856],[0.178,0.856],[0.186,0.867],[0.212,0.879],[0.215,0.884],[0.263,0.904]]],["#ffffff",[[0.528,0.508],[0.534,0.506],[0.545,0.469],[0.554,0.458],[0.554,0.449],[0.562,0.438],[0.562,0.429],[0.571,0.418],[0.571,0.41],[0.579,0.398],[0.579,0.39],[0.593,0.359],[0.602,0.316],[0.602,0.266],[0.582,0.24],[0.576,0.24],[0.565,0.226],[0.54,0.212],[0.511,0.181],[0.492,0.127],[0.494,0.065],[0.446,0.048],[0.379,0.04],[0.316,0.042],[0.254,0.059],[0.266,0.093],[0.266,0.124],[0.257,0.155],[0.223,0.218],[0.198,0.243],[0.178,0.254],[0.138,0.263],[0.141,0.297],[0.172,0.331],[0.186,0.359],[0.201,0.362],[0.22,0.376],[0.223,0.39],[0.234,0.398],[0.234,0.404],[0.243,0.412],[0.246,0.441],[0.254,0.444],[0.26,0.452],[0.268,0.452],[0.268,0.446],[0.288,0.429],[0.311,0.418],[0.328,0.415],[0.322,0.404],[0.322,0.376],[0.339,0.35],[0.356,0.342],[0.384,0.342],[0.401,0.35],[0.415,0.367],[0.418,0.407],[0.412,0.418],[0.429,0.424],[0.446,0.441],[0.452,0.441],[0.483,0.486],[0.492,0.486],[0.525,0.503]]],["#ffffff",[[0.133,0.243],[0.155,0.243],[0.172,0.237],[0.192,0.22],[0.198,0.22],[0.201,0.212],[0.218,0.195],[0.223,0.178],[0.229,0.175],[0.243,0.147],[0.249,0.13],[0.246,0.079],[0.237,0.062],[0.22,0.045],[0.203,0.037],[0.164,0.037],[0.133,0.051],[0.11,0.073],[0.079,0.13],[0.073,0.147],[0.076,0.201],[0.079,0.206],[0.085,0.206],[0.09,0.198],[0.105,0.201],[0.093,0.226],[0.11,0.24],[0.119,0.234],[0.127,0.218],[0.138,0.218],[0.141,0.226]]],["#94602e",[[0.359,0.918],[0.41,0.915],[0.446,0.907],[0.52,0.873],[0.54,0.853],[0.545,0.853],[0.579,0.816],[0.602,0.777],[0.61,0.749],[0.576,0.751],[0.508,0.771],[0.429,0.811],[0.404,0.833],[0.404,0.839],[0.39,0.85],[0.39,0.856],[0.379,0.867],[0.364,0.895]]],["#ffffff",[[0.599,0.573],[0.633,0.556],[0.678,0.559],[0.681,0.554],[0.681,0.466],[0.672,0.427],[0.661,0.404],[0.65,0.393],[0.619,0.381],[0.599,0.384],[0.599,0.393],[0.588,0.41],[0.579,0.438],[0.542,0.511],[0.542,0.517],[0.548,0.517],[0.585,0.551],[0.585,0.556],[0.593,0.562]]],["#ffffff",[[0.602,0.686],[0.61,0.681],[0.613,0.672],[0.647,0.655],[0.675,0.653],[0.698,0.658],[0.703,0.664],[0.709,0.661],[0.718,0.636],[0.718,0.613],[0.712,0.593],[0.701,0.579],[0.689,0.573],[0.675,0.573],[0.681,0.585],[0.678,0.616],[0.669,0.613],[0.669,0.593],[0.658,0.576],[0.641,0.573],[0.613,0.585],[0.607,0.593],[0.607,0.613],[0.616,0.624],[0.616,0.636],[0.607,0.636],[0.602,0.63],[0.59,0.599],[0.585,0.599],[0.576,0.607],[0.571,0.621],[0.573,0.647],[0.585,0.672]]],["#ffffff",[[0.178,0.5],[0.201,0.494],[0.229,0.469],[0.226,0.463],[0.212,0.475],[0.195,0.472],[0.226,0.444],[0.226,0.412],[0.206,0.438],[0.184,0.446],[0.178,0.444],[0.178,0.432],[0.192,0.429],[0.206,0.415],[0.209,0.395],[0.203,0.381],[0.198,0.376],[0.189,0.376],[0.186,0.387],[0.178,0.395],[0.153,0.41],[0.136,0.412],[0.127,0.41],[0.127,0.404],[0.119,0.398],[0.096,0.356],[0.079,0.353],[0.056,0.359],[0.054,0.364],[0.062,0.367],[0.068,0.379],[0.068,0.418],[0.073,0.432],[0.088,0.444],[0.099,0.444],[0.116,0.432],[0.147,0.432],[0.167,0.441],[0.178,0.452],[0.184,0.466]]],["#c8955f",[[0.13,0.506],[0.167,0.503],[0.167,0.46],[0.144,0.446],[0.119,0.446],[0.099,0.458],[0.088,0.458],[0.071,0.449],[0.062,0.441],[0.054,0.418],[0.056,0.379],[0.048,0.37],[0.042,0.37],[0.025,0.404],[0.025,0.438],[0.031,0.452],[0.062,0.483],[0.085,0.494]]],["#c8955f",[[0.599,0.237],[0.599,0.201],[0.59,0.169],[0.573,0.133],[0.534,0.088],[0.528,0.088],[0.506,0.071],[0.503,0.116],[0.508,0.141],[0.52,0.164],[0.548,0.198],[0.554,0.198],[0.576,0.218],[0.582,0.218]]],["#f07a1c",[[0.198,0.559],[0.229,0.559],[0.249,0.551],[0.26,0.54],[0.268,0.523],[0.271,0.5],[0.26,0.469],[0.249,0.458],[0.243,0.458],[0.24,0.475],[0.215,0.503],[0.195,0.508],[0.189,0.514],[0.161,0.517],[0.161,0.528],[0.169,0.537],[0.169,0.542]]],["#a8a8a8",[[0.136,0.398],[0.155,0.393],[0.158,0.387],[0.172,0.381],[0.178,0.37],[0.164,0.345],[0.158,0.342],[0.158,0.336],[0.144,0.325],[0.144,0.319],[0.124,0.299],[0.113,0.297],[0.09,0.311],[0.09,0.322]]],["#c8955f",[[0.172,0.977],[0.192,0.977],[0.218,0.966],[0.254,0.932],[0.263,0.915],[0.243,0.912],[0.24,0.921],[0.229,0.929],[0.229,0.935],[0.203,0.955],[0.172,0.955],[0.15,0.929],[0.144,0.91],[0.144,0.847],[0.136,0.839],[0.13,0.839],[0.13,0.927],[0.144,0.958]]],["#c8955f",[[0.52,0.977],[0.54,0.977],[0.551,0.972],[0.565,0.96],[0.576,0.941],[0.585,0.907],[0.582,0.839],[0.576,0.839],[0.568,0.847],[0.565,0.918],[0.556,0.938],[0.542,0.952],[0.531,0.958],[0.508,0.955],[0.477,0.929],[0.469,0.912],[0.449,0.915],[0.452,0.927],[0.486,0.96]]],["#ffffff",[[0.582,0.116],[0.588,0.107],[0.588,0.096],[0.579,0.062],[0.573,0.059],[0.568,0.068],[0.556,0.068],[0.562,0.04],[0.556,0.04],[0.548,0.031],[0.54,0.031],[0.531,0.045],[0.52,0.045],[0.523,0.025],[0.503,0.025],[0.475,0.037],[0.477,0.042],[0.494,0.045],[0.542,0.071],[0.573,0.099]]],["#f2b9c0",[[0.181,0.941],[0.195,0.941],[0.206,0.935],[0.229,0.912],[0.229,0.904],[0.203,0.895],[0.201,0.89],[0.189,0.887],[0.167,0.867],[0.161,0.867],[0.161,0.91],[0.167,0.927]]],["#ffffff",[[0.638,0.364],[0.658,0.364],[0.678,0.347],[0.684,0.322],[0.672,0.311],[0.661,0.305],[0.644,0.305],[0.633,0.308],[0.621,0.322],[0.621,0.35]]],["#f2b9c0",[[0.517,0.941],[0.531,0.941],[0.545,0.924],[0.551,0.904],[0.551,0.867],[0.545,0.867],[0.523,0.887],[0.48,0.907],[0.506,0.935]]],["#f0c040",[[0.364,0.427],[0.384,0.424],[0.401,0.412],[0.401,0.407],[0.407,0.404],[0.407,0.39],[0.398,0.381],[0.387,0.376],[0.379,0.376],[0.373,0.381],[0.356,0.376],[0.331,0.393],[0.336,0.41],[0.347,0.421]]],["#c8955f",[[0.624,0.192],[0.63,0.192],[0.63,0.186],[0.644,0.175],[0.672,0.175],[0.667,0.161],[0.636,0.133],[0.621,0.133],[0.61,0.138],[0.605,0.147],[0.61,0.181]]],["#c8955f",[[0.686,0.308],[0.692,0.302],[0.695,0.257],[0.675,0.246],[0.65,0.251],[0.65,0.266],[0.641,0.291],[0.669,0.294]]],["#ffffff",[[0.689,0.24],[0.695,0.24],[0.695,0.234],[0.681,0.186],[0.647,0.189],[0.641,0.195],[0.638,0.209],[0.647,0.22],[0.65,0.237],[0.684,0.234]]],["#c8955f",[[0.633,0.701],[0.655,0.701],[0.675,0.695],[0.686,0.689],[0.701,0.672],[0.638,0.672],[0.613,0.692]]],["#000000",[[0.432,0.602],[0.435,0.588],[0.415,0.562],[0.376,0.548],[0.35,0.548],[0.328,0.554],[0.308,0.565],[0.291,0.588],[0.294,0.599],[0.297,0.588],[0.314,0.571],[0.339,0.559],[0.384,0.559],[0.418,0.573],[0.429,0.588]]],["#000000",[[0.444,0.715],[0.477,0.712],[0.494,0.695],[0.497,0.684],[0.492,0.681],[0.486,0.692],[0.472,0.703],[0.444,0.703],[0.418,0.689],[0.395,0.667],[0.401,0.681],[0.427,0.706]]],["#000000",[[0.249,0.715],[0.277,0.715],[0.288,0.709],[0.319,0.681],[0.325,0.667],[0.305,0.686],[0.299,0.686],[0.294,0.695],[0.277,0.703],[0.249,0.703],[0.226,0.681],[0.226,0.695]]],["#000000",[[0.345,0.633],[0.381,0.633],[0.387,0.627],[0.379,0.616],[0.364,0.61],[0.364,0.576],[0.359,0.613],[0.347,0.616],[0.339,0.624],[0.339,0.63]]],["#000000",[[0.353,0.226],[0.359,0.226],[0.362,0.22],[0.379,0.226],[0.379,0.22],[0.373,0.218],[0.379,0.201],[0.37,0.201],[0.367,0.206],[0.353,0.201],[0.353,0.209],[0.359,0.212],[0.353,0.218]]],["#000000",[[0.153,0.667],[0.189,0.664],[0.212,0.653],[0.181,0.661],[0.136,0.661]]],["#000000",[[0.201,0.624],[0.212,0.621],[0.203,0.621],[0.167,0.599],[0.172,0.61]]],["#000000",[[0.5,0.624],[0.528,0.619],[0.545,0.602]]],["#ffffff",[[0.596,0.136],[0.616,0.121],[0.599,0.116]]],["#000000",[[0.169,0.641],[0.206,0.638],[0.155,0.636]]],["#f0c040",[[0.339,0.37],[0.359,0.364],[0.367,0.353],[0.347,0.359]]],["#f0c040",[[0.395,0.37],[0.401,0.367],[0.393,0.359],[0.373,0.353],[0.381,0.364],[0.39,0.364]]],["#94602e",[[0.5,0.641],[0.534,0.636],[0.497,0.636]]]]};
+const paintLogo = (f, t, z0, h, k, L) => L.layers.map(([col, p]) => wallLogo(f, t, z0, h, k, [p], col, L.width)).join('');
 function manekinekoFront(f) {
   const L = f.L;
   let s = windows(f, 0, L, 0, 4.4, 8, '#3a3e44', '#c8c8c4', .04);
@@ -563,7 +759,7 @@ function manekinekoFront(f) {
   // the yellow board
   s += wallBox(f, .3, L - .2, 10.3, 16.9, .5, '#e9b92c') + panel(f, .5, L - .4, 10.5, 16.7, '#f6c936', .52, .12);
   s += word(f, 'JAPANESE FAMILY KARAOKE', L / 2, 15.7, .5, '#d6332a', .1, .54);
-  s += catFace(f, L / 2, 12.9, 1.3, .55) + disc(f, L / 2 - 1.6, 11.9, .35, '#e2763c', .57, .05);
+  s += paintLogo(f, L / 2, 11.2, 4.25, .55, MANEKI_CAT);
   s += word(f, 'FREE FLOW', L * .25, 12.8, .45, '#d6332a', .09, .54) + word(f, 'ROOM', L * .75, 13.2, .45, '#d6332a', .08, .54) + word(f, 'FACILITY', L * .75, 12.5, .36, '#d6332a', .06, .54);
   return s + word(f, 'OPEN FROM 11AM UNTIL LATE', L * .27, 10.85, .22, '#d6332a', .04, .54) + word(f, 'NOW OPEN AT LEVEL 3A', L * .75, 10.85, .22, '#d6332a', .04, .54);
 }
@@ -576,29 +772,100 @@ function manekinekoCrown(f, z) {
   s += panel(f, .9, L - .7, z, z + 5.6, '#e2566e', .3, .2) + panel(f, 1.2, L - 1.0, z + .3, z + 5.3, '#f6eef0', .32, .1);
   const dome = [[-2.3, 5.0], [-2.3, 7.6], [-1.3, 8.6], [0, 9.0], [1.3, 8.6], [2.3, 7.6], [2.3, 5.0]];
   s += shape(dome.map(([x, y]) => along(f, c + x, .34, z + y)), '#e2566e', .2) + shape(dome.map(([x, y]) => along(f, c + x * .9, .36, z + .2 + y * .95)), '#f6eef0', .1);
-  s += word(f, 'MANEKINEKO', c, z + 7.5, .42, '#d6332a', .07, .38) + disc(f, c, z + 4.9, 1.3, '#2c2f63', .38, .1, 18) + catFace(f, c, z + 4.6, .82, .4);
-  return s + word(f, 'KARAOKE', (1.2 + c - 2.3) / 2, z + 2.2, .4, '#d6332a', .07, .36) + word(f, 'MANEKINEKO', (c + 2.3 + L - 1.0) / 2, z + 3.6, .3, '#d6332a', .05, .36);
+  // the cat on the left of the board, the wordmark beside it, KARAOKE and MANEKINEKO in the dome
+  const ch = 5.0, cw = ch * MANEKI_CAT.width, t1 = 1.5 + cw + .5, ww = L - 1.3 - t1, wh = ww / MANEKI_WORD.width;
+  s += paintLogo(f, 1.5 + cw / 2, z + .3, ch, .4, MANEKI_CAT) + paintLogo(f, t1 + ww / 2, z + 2.8 - wh / 2, wh, .4, MANEKI_WORD);
+  return s + word(f, 'KARAOKE', c, z + 7.2, .55, '#d6332a', .09, .38) + word(f, 'MANEKINEKO', c, z + 6.1, .5, '#d6332a', .08, .38);
 }
+/* ---- east of the karaoke building to the end of the block (x 7.5), from street photographs (June 2024): Patent House
+   (150 Jalan Bukit Bintang), a frameless teal glass front with PATENT HOUSE on its grey parapet, MUROOJ AL OUD in red on
+   the first floor, the food republic and AFFIRM+ names and a TO LET board on the glass; on the street a white PATENT
+   HOUSE sign over the entrance, 7-Eleven, a yellow fries board, SURIA WHOLESALER in blue, a maroon board and the green
+   arabesque sign of Lazeez. Public Bank takes the east corner: dark teal glass behind white fins wrapping on to the
+   side, a dark crown with the red logo, PUBLIC BANK in red along the top of the side wall and over the banking hall.
+   The party wall at x -13.56 is a vertex of the mapped outline; heights and storey counts are illustrative. */
+const ROW_REST = 'w516568217c';
+function patentFront(f) {
+  const L = f.L, H = 27, G = L - .8;
+  let s = windows(f, 0, L, 0, 4.6, 6, '#3b3a36', '#c9c4b8', .04);
+  // the street signs
+  s += panel(f, .2, 3.0, 3.55, 4.5, '#f6f6f2', .12, .1) + word(f, 'PATENT HOUSE', 1.6, 3.85, .26, '#3550a0', .05, .16);
+  s += panel(f, 3.2, 5.6, 3.55, 4.5, '#f6f6f2', .12, .1);
+  for (const [z, col] of [[4.15, '#0f8a4a'], [3.85, '#e2231a']]) s += panel(f, 3.3, 5.5, z - .12, z + .08, col, .14, 0);
+  s += word(f, '7', 4.4, 3.68, .62, '#e2231a', .1, .16);
+  s += panel(f, 5.8, 7.4, 3.55, 4.5, '#f2c230', .12, .1) + panel(f, 7.6, 10.6, 3.55, 4.5, '#2f4f9a', .12, .1) + word(f, 'SURIA', 9.1, 3.85, .3, '#ffffff', .05, .16);
+  s += panel(f, 10.8, 11.8, 3.55, 4.5, '#7a2030', .12, .1);
+  s += panel(f, 12.0, G - .1, 3.45, 4.7, '#5fb24a', .12, .1) + word(f, 'LAZEEZ', (12 + G) / 2, 3.8, .36, '#ffffff', .06, .16);
+  s += wallBox(f, 0, G, 4.7, 5.05, .7, '#9aa0a3');                                                // the grey canopy
+  // the glass front: the lit first floor, then teal glass with floor bands and point-fixed joints
+  s += panel(f, 0, .5, 5.05, H, '#c9ccce', .1, .1) + panel(f, G, L, 0, H, '#e6e8e8', .12, .1);
+  s += panel(f, .5, G, 5.05, 8.2, '#2a3a3c', .06, .1) + word(f, 'MUROOJ AL OUD', G / 2, 6.1, .75, '#e2231a', .14, .1);
+  s += panel(f, .5, G, 8.2, 24, '#4f9aa0', .06, .1);
+  for (let z = 8.2; z < 24; z += 3.4) s += panel(f, .5, G, z, z + .35, '#3f7f86', .08, 0);
+  for (let t = .5 + 1.6; t < G - .2; t += 1.6) s += edge(along(f, t, .09, 5.05), along(f, t, .09, 24), '#a6d8da', .04);
+  s += word(f, 'AFFIRM', L * .5, 9.6, .4, '#f4f3ee', .06, .12) + shape([along(f, L * .5 - .45, .12, 10.15), along(f, L * .5 + .45, .12, 10.15), along(f, L * .5, .12, 11.0)], '#d9d27a', .04);
+  s += word(f, 'FOOD', L * .3, 15.2, .8, '#1f3a7a', .14, .12) + word(f, 'REPUBLIC', L * .58, 15.2, .62, '#9fd0d4', .09, .12);
+  s += panel(f, G - 3.2, G - 1.4, 14.4, 17.4, '#c9d36a', .1, .08) + word(f, 'TO', G - 2.3, 16.3, .32, '#3d4a20', .05, .12) + word(f, 'LET', G - 2.3, 15.6, .32, '#3d4a20', .05, .12);
+  // the parapet with the name, white over a blue edge
+  s += panel(f, .5, G, 24, H, '#b9bdbf', .1, .15);
+  return s + word(f, 'PATENT HOUSE', G / 2 + .07, 24.9, 1.05, '#3550a0', .22, .14) + word(f, 'PATENT HOUSE', G / 2, 25.0, 1.05, '#ffffff', .17, .16);
+}
+// traced from the bank's brand mark (SVG): the red octagon emblem (its cut-outs painted in the sign's white) and
+// the PUBLIC BANK wordmark
+const PBB_MARK = {"width":0.7992,"layers":[["#e42126",[[0.7992,0.7732],[0.5688,1.0],[0.2342,1.0],[0.0,0.7695],[0.0,0.5316],[0.0372,0.4981],[0.0,0.4647],[0.0,0.2268],[0.2305,0.0],[0.5725,0.0],[0.7992,0.223],[0.7992,0.4684],[0.7658,0.4981],[0.7992,0.5279]]],["#f4f4f2",[[0.4015,0.0706],[0.1264,0.3457],[0.1561,0.3755],[0.2305,0.3048],[0.5725,0.3048],[0.6468,0.3792],[0.6803,0.3457]]],["#f4f4f2",[[0.6468,0.6208],[0.5688,0.6952],[0.2342,0.6952],[0.1561,0.6171],[0.1264,0.6506],[0.4015,0.9256],[0.6803,0.6506],[0.6468,0.6208]]],["#f4f4f2",[[0.2788,0.4981],[0.4015,0.6208],[0.5279,0.4981],[0.4015,0.3755]]]]};
+const PBB_WORD = {"width":14.2554,"layers":[["#e42126",[[1.2179,0.6409],[1.2165,0.569],[1.2121,0.5085],[1.2042,0.4574],[1.1924,0.4142],[1.1763,0.377],[1.1554,0.3442],[1.116,0.3102],[1.0739,0.2852],[1.0266,0.2681],[0.9715,0.2575],[0.906,0.252],[0.8275,0.2505],[0.3435,0.2661],[0.3369,0.265],[0.332,0.2621],[0.3279,0.2583],[0.3239,0.2546],[0.3189,0.2517],[0.3123,0.2505],[0.3123,0.2493],[0.3123,0.2459],[0.3123,0.2408],[0.3123,0.2343],[0.3123,0.227],[0.3123,0.2193],[0.3123,0.0007],[0.0,0.0007],[0.0,1.0],[0.8275,1.0],[0.906,0.9997],[0.971,0.9977],[1.0247,0.9922],[1.0693,0.9815],[1.1069,0.9639],[1.1398,0.9376],[1.1673,0.9004],[1.1878,0.8641],[1.2023,0.8244],[1.2115,0.7768],[1.2164,0.7171],[1.2179,0.6409]]],["#f4f4f2",[[0.8119,0.5004],[0.8275,0.5005],[0.8432,0.5015],[0.8588,0.5043],[0.8744,0.5096],[0.89,0.5184],[0.9056,0.5316],[0.9133,0.5473],[0.9207,0.5634],[0.9271,0.5804],[0.9322,0.5987],[0.9356,0.6187],[0.9369,0.6409],[0.9367,0.6565],[0.9357,0.6721],[0.9329,0.6877],[0.9276,0.7033],[0.9188,0.719],[0.9056,0.7346],[0.8846,0.7477],[0.8674,0.7565],[0.8529,0.7619],[0.8397,0.7646],[0.8265,0.7656],[0.8119,0.7658],[0.3435,0.7658],[0.3369,0.7658],[0.3325,0.7658],[0.3299,0.7658],[0.3285,0.7658],[0.328,0.7658],[0.3279,0.7658],[0.3213,0.7591],[0.3169,0.7542],[0.3142,0.7502],[0.3129,0.7461],[0.3124,0.7412],[0.3123,0.7346],[0.3123,0.5316],[0.3124,0.5249],[0.3129,0.52],[0.3142,0.516],[0.3169,0.5119],[0.3213,0.507],[0.3279,0.5004],[0.328,0.5004],[0.3285,0.5004],[0.3299,0.5004],[0.3325,0.5004],[0.3369,0.5004],[0.3435,0.5004],[0.8119,0.5004]]],["#e42126",[[1.5302,0.0788],[1.5016,0.1101],[1.4781,0.1424],[1.4599,0.1764],[1.4469,0.2129],[1.4391,0.253],[1.4365,0.2974],[1.4365,1.0],[1.7332,1.0],[1.7332,0.3598],[1.7522,0.3072],[1.802,0.2719],[1.8717,0.2505],[1.9506,0.2395],[2.0277,0.2355],[2.0923,0.2349],[2.1479,0.2344],[2.2148,0.2361],[2.2835,0.2447],[2.3444,0.265],[2.3879,0.3018],[2.4045,0.3598],[2.4045,1.0],[2.7168,1.0],[2.7168,0.2974],[2.7143,0.2541],[2.707,0.217],[2.6953,0.1842],[2.6798,0.154],[2.6608,0.1246],[2.6388,0.0944],[2.5766,0.0495],[2.4901,0.0215],[2.3889,0.0066],[2.2825,0.0007],[2.1805,0.0001],[2.0923,0.0007],[1.9964,0.0],[1.8875,0.0001],[1.7761,0.0046],[1.6724,0.0169],[1.587,0.0405],[1.5302,0.0788]]],["#e42126",[[4.1064,0.9376],[4.1273,0.9074],[4.1434,0.8785],[4.1552,0.8497],[4.1631,0.8196],[4.1675,0.7868],[4.1689,0.7502],[4.1677,0.7179],[4.1643,0.6848],[4.1591,0.6526],[4.1527,0.623],[4.1454,0.5977],[4.1377,0.5784],[4.1133,0.552],[4.0885,0.5339],[4.0655,0.5218],[4.0463,0.5136],[4.0332,0.5072],[4.0284,0.5004],[4.0343,0.4936],[4.0498,0.4882],[4.0713,0.4828],[4.0955,0.4761],[4.1187,0.4667],[4.1377,0.4535],[4.1586,0.4234],[4.1747,0.3951],[4.1865,0.3676],[4.1944,0.3402],[4.1988,0.3118],[4.2002,0.2818],[4.1987,0.2362],[4.1938,0.1933],[4.1845,0.1529],[4.1701,0.1152],[4.1495,0.0801],[4.122,0.0476],[4.0848,0.0278],[4.0376,0.0146],[3.9835,0.0066],[3.9254,0.0025],[3.8665,0.0009],[3.8098,0.0007],[2.9198,0.0007],[2.9198,1.0],[3.7941,1.0],[3.8574,0.9997],[3.9202,0.9977],[3.9796,0.9922],[4.0324,0.9815],[4.0757,0.9639],[4.1064,0.9376]]],["#f4f4f2",[[3.8878,0.6877],[3.8852,0.7109],[3.8774,0.7328],[3.8644,0.7521],[3.8462,0.7675],[3.8228,0.7777],[3.7941,0.7814],[3.2164,0.7814],[3.2164,0.5941],[3.7941,0.5941],[3.8228,0.5977],[3.8462,0.6079],[3.8644,0.6233],[3.8774,0.6426],[3.8852,0.6645],[3.8878,0.6877]]],["#f4f4f2",[[3.9191,0.313],[3.9163,0.3416],[3.9075,0.365],[3.8917,0.3833],[3.8682,0.3963],[3.8359,0.4041],[3.7941,0.4067],[3.2164,0.4067],[3.2164,0.2349],[3.8098,0.2349],[3.8504,0.2374],[3.8798,0.2447],[3.8996,0.2564],[3.9116,0.2719],[3.9175,0.2909],[3.9191,0.313]]],["#e42126",[[5.418,0.2349],[5.418,0.0007],[4.3719,0.0007],[4.3719,1.0],[4.6842,1.0],[4.6842,0.2349],[5.418,0.2349]]],["#e42126",[[5.621,0.0007],[5.9332,0.0007],[5.9332,1.0],[5.621,1.0]]],["#e42126",[[7.3854,0.3755],[7.3873,0.3601],[7.3906,0.3199],[7.3912,0.2642],[7.3854,0.202],[7.3691,0.1423],[7.3385,0.0944],[7.2849,0.0603],[7.2067,0.0354],[7.1101,0.0183],[7.0019,0.0077],[6.8885,0.0022],[6.7764,0.0007],[6.6632,0.0022],[6.5474,0.0077],[6.4368,0.0183],[6.3392,0.0354],[6.2625,0.0603],[6.2143,0.0944],[6.1814,0.1581],[6.1594,0.2239],[6.146,0.2915],[6.1391,0.3604],[6.1366,0.4302],[6.1362,0.5004],[6.1378,0.5782],[6.1432,0.6548],[6.1538,0.7287],[6.1709,0.7988],[6.1959,0.8636],[6.2299,0.9219],[6.2769,0.9494],[6.3508,0.9699],[6.4446,0.9844],[6.5514,0.9936],[6.6644,0.9986],[6.7764,1.0],[6.8927,0.9986],[7.0043,0.9936],[7.1063,0.9844],[7.1939,0.9699],[7.2625,0.9494],[7.3073,0.9219],[7.339,0.8697],[7.3582,0.8115],[7.3678,0.7541],[7.3709,0.7045],[7.3705,0.6697],[7.3697,0.6565],[7.1043,0.6565],[7.1041,0.659],[7.1031,0.6663],[7.1004,0.678],[7.095,0.6935],[7.0862,0.7125],[7.0731,0.7346],[7.0435,0.7477],[7.0031,0.7565],[6.954,0.7619],[6.8984,0.7646],[6.8385,0.7656],[6.7764,0.7658],[6.7077,0.7656],[6.6434,0.7641],[6.5851,0.7599],[6.5347,0.7519],[6.4938,0.7387],[6.4641,0.719],[6.4498,0.6919],[6.4381,0.6588],[6.429,0.6214],[6.4225,0.5813],[6.4186,0.5404],[6.4173,0.5004],[6.4175,0.4614],[6.419,0.4229],[6.4231,0.3852],[6.4312,0.3488],[6.4444,0.3142],[6.4641,0.2818],[6.4883,0.262],[6.5277,0.2488],[6.5793,0.2408],[6.6399,0.2366],[6.7066,0.2351],[6.7764,0.2349],[6.8385,0.2351],[6.8984,0.2361],[6.954,0.2388],[7.0031,0.2442],[7.0435,0.253],[7.0731,0.2661],[7.0916,0.2905],[7.102,0.3153],[7.1062,0.3384],[7.1066,0.3575],[7.1052,0.3706],[7.1043,0.3755],[7.3854,0.3755]]],["#e42126",[[9.3683,0.9376],[9.3946,0.9074],[9.4123,0.8785],[9.423,0.8497],[9.4285,0.8196],[9.4305,0.7868],[9.4308,0.7502],[9.4295,0.7179],[9.4261,0.6848],[9.421,0.6526],[9.4146,0.623],[9.4073,0.5977],[9.3995,0.5784],[9.3752,0.552],[9.3504,0.5339],[9.3273,0.5218],[9.3081,0.5136],[9.295,0.5072],[9.2902,0.5004],[9.2961,0.4936],[9.3116,0.4882],[9.3332,0.4828],[9.3573,0.4761],[9.3806,0.4667],[9.3995,0.4535],[9.4204,0.4234],[9.4365,0.3951],[9.4483,0.3676],[9.4562,0.3402],[9.4606,0.3118],[9.462,0.2818],[9.4605,0.2362],[9.4556,0.1933],[9.4464,0.1529],[9.4319,0.1152],[9.4114,0.0801],[9.384,0.0476],[9.3467,0.0278],[9.2995,0.0146],[9.2454,0.0066],[9.1873,0.0025],[9.1284,0.0009],[9.0716,0.0007],[8.1973,0.0007],[8.1973,1.0],[9.056,1.0],[9.1193,0.9997],[9.1821,0.9977],[9.2415,0.9922],[9.2943,0.9815],[9.3376,0.9639],[9.3683,0.9376]]],["#f4f4f2",[[9.1497,0.6877],[9.1471,0.7109],[9.1393,0.7328],[9.1263,0.7521],[9.1081,0.7675],[9.0847,0.7777],[9.056,0.7814],[8.4783,0.7814],[8.4783,0.5941],[9.056,0.5941],[9.0847,0.5977],[9.1081,0.6079],[9.1263,0.6233],[9.1393,0.6426],[9.1471,0.6645],[9.1497,0.6877]]],["#f4f4f2",[[9.1809,0.313],[9.1782,0.3416],[9.1694,0.365],[9.1536,0.3833],[9.13,0.3963],[9.0978,0.4041],[9.056,0.4067],[8.4783,0.4067],[8.4783,0.2349],[9.0716,0.2349],[9.1123,0.2374],[9.1416,0.2447],[9.1614,0.2564],[9.1734,0.2719],[9.1794,0.2909],[9.1809,0.313]]],["#e42126",[[9.5557,0.0007],[10.1178,1.0],[10.5706,1.0],[11.1014,0.0007],[10.7736,0.0007],[10.6643,0.2037],[9.9929,0.2037],[9.8835,0.0007]]],["#f4f4f2",[[10.1178,0.4067],[10.1179,0.4001],[10.1184,0.3957],[10.1197,0.393],[10.1224,0.3916],[10.1268,0.3911],[10.1334,0.3911],[10.5393,0.3911],[10.5459,0.3911],[10.5504,0.3916],[10.553,0.393],[10.5544,0.3957],[10.5549,0.4001],[10.555,0.4067],[10.5616,0.4078],[10.566,0.4107],[10.5686,0.4145],[10.57,0.4182],[10.5705,0.4211],[10.5706,0.4223],[10.3988,0.7658],[10.3977,0.7724],[10.3948,0.7768],[10.391,0.7795],[10.3873,0.7808],[10.3844,0.7813],[10.3832,0.7814],[10.382,0.788],[10.3791,0.7924],[10.3754,0.7951],[10.3716,0.7964],[10.3687,0.797],[10.3675,0.797],[10.3207,0.797],[10.3196,0.797],[10.3167,0.7964],[10.313,0.7951],[10.3092,0.7924],[10.3063,0.788],[10.3052,0.7814],[10.3051,0.7813],[10.3046,0.7808],[10.3032,0.7795],[10.3005,0.7768],[10.2961,0.7724],[10.2895,0.7658],[10.1178,0.4379],[10.1167,0.4313],[10.1143,0.4263],[10.1119,0.4223],[10.1108,0.4182],[10.1124,0.4133],[10.1178,0.4067]]],["#e42126",[[11.6323,0.719],[11.6256,0.7321],[11.6202,0.7409],[11.6147,0.7463],[11.608,0.749],[11.5987,0.7501],[11.5854,0.7502],[11.5723,0.7501],[11.5635,0.749],[11.5581,0.7463],[11.5554,0.7409],[11.5544,0.7321],[11.5542,0.719],[11.5542,0.0007],[11.2732,0.0007],[11.2732,1.0],[11.7885,1.0],[12.288,0.2818],[12.2959,0.2686],[12.3043,0.2598],[12.3135,0.2544],[12.3239,0.2517],[12.3361,0.2507],[12.3505,0.2505],[12.3571,0.2507],[12.3615,0.2517],[12.3642,0.2544],[12.3656,0.2598],[12.3661,0.2686],[12.3662,0.2818],[12.3662,1.0],[12.6472,1.0],[12.6472,0.0007],[12.1319,0.0007],[11.6323,0.719]]],["#e42126",[[13.1937,0.3598],[13.1937,0.0007],[12.897,0.0007],[12.897,1.0],[13.1937,1.0],[13.1937,0.6565],[13.1937,0.6409],[13.2014,0.6343],[13.2087,0.6299],[13.2152,0.6272],[13.2203,0.6258],[13.2237,0.6253],[13.2249,0.6253],[13.381,0.6253],[13.7714,1.0],[14.2086,1.0],[13.6309,0.516],[14.2554,0.0007],[13.8182,0.0007],[13.3654,0.3911],[13.2249,0.3911],[13.2183,0.3911],[13.2134,0.3911],[13.2093,0.3911],[13.2053,0.3911],[13.2003,0.3911],[13.1937,0.3911],[13.1937,0.3844],[13.1937,0.3795],[13.1937,0.3755],[13.1937,0.3714],[13.1937,0.3665],[13.1937,0.3598]]]]};
+// the lock-up, emblem then wordmark, centred on t; h is the emblem's height, k how far off the wall
+const pbLogo = (f, t, z0, h, k) => {
+  const wm = PBB_MARK.width * h, wh = h * .62, ww = PBB_WORD.width * wh, W = wm + .3 * h + ww, a = t - W / 2;
+  return paintLogo(f, a + wm / 2, z0, h, k, PBB_MARK) + paintLogo(f, a + wm + .3 * h + ww / 2, z0 + (h - wh) / 2, wh, k, PBB_WORD);
+};
+// Public Bank's corner: dark teal glass behind white fins, the bank's sign at street level and on the crown
+function bankGlass(f, t0, t1, z0, z1) {
+  let s = panel(f, t0, t1, z0, z1, '#2f5d6b', .05, .1);
+  for (let t = t0 + 1.5; t < t1 - .3; t += 1.5) s += edge(along(f, t, .07, z0), along(f, t, .07, z1), '#5f8e9a', .035);
+  for (let z = z0 + 2.6; z < z1 - .5; z += 3.4) s += wallBox(f, t0, t1, z, z + .25, .9, '#e9ecec');
+  return s;
+}
+function bankFront(f) {
+  const L = f.L, H = 28;
+  let s = panel(f, 0, L, 0, 3.6, '#3a4048', .04, .1) + windows(f, .3, L - .3, 0, 3.4, 3, '#3a4048', '#c9cdd0', .06);
+  s += wallBox(f, 0, L, 3.6, 4.7, .45, '#f4f4f2') + pbLogo(f, L / 2, 3.85, .55, .47);
+  s += bankGlass(f, 0, L, 4.7, H);
+  s += panel(f, 0, L, H, H + 3, '#3a3d42', .08, .12) + panel(f, L / 2 - 1, L / 2 + 1, H + .5, H + 2.5, '#f4f4f2', .12, .05) + paintLogo(f, L / 2, H + .7, 1.6, .14, PBB_MARK);
+  return s;
+}
+function bankSide(f) {                                                                 // the east wall, front at t = 0
+  const L = f.L, H = 28, w = Math.min(11, L * .45);
+  let s = bankGlass(f, 0, w, 4.7, H) + panel(f, w, L, 4.7, H, '#c3c6c8', .04, .1);
+  for (let z = 6.4; z < H - 1; z += 3.4) s += panel(f, w + .8, L - .8, z, z + 1.6, '#4a5560', .08, .05);
+  const lh = Math.min(1.4, (w - 1.4) / 9.95);                                          // the lock-up is 9.95 emblem-heights wide
+  s += wallBox(f, .3, w - .3, H - 3, H - .6, .35, '#f4f4f2') + pbLogo(f, w / 2, H - 1.8 - lh / 2, lh, .38);
+  return s + panel(f, 0, L, H, H + 3, '#3a3d42', .08, .12);
+}
+const REST_SHOPS = [
+  { x0: -13.56, x1: 1.5, h: 27, wall: '#c9ccce', face: patentFront },
+  { x0: 1.5, x1: 7.5, h: 31, wall: '#9fb0b8', face: bankFront, side: bankSide },
+];
 const ROW_SHOPS = [
-  { x0: -62, x1: -53.5, h: 18.9, wall: '#c9b48a', face: damascusFront },
-  { x0: -53.5, x1: -49.0, h: 20.2, wall: '#9aa7a3', face: madfoonFront },
-  { x0: -49.0, x1: -44.5, h: 19.0, wall: '#b8b4aa', face: tarbushFront },
-  { x0: -44.5, x1: -37.5, h: 19.4, wall: '#a8cf3c', face: hameediyahFront },
-  { x0: -37.5, x1: -24.2, h: 16.9, wall: '#b3b2ae', face: manekinekoFront, crown: manekinekoCrown, extra: 10.5 },
+  { x0: -62, x1: -42.86, h: 18.9, wall: '#c9b48a', face: damascusFront },
+  { x0: -42.86, x1: -38.36, h: 20.2, wall: '#9aa7a3', face: madfoonFront },
+  { x0: -38.36, x1: -33.86, h: 19.0, wall: '#b8b4aa', face: tarbushFront },
+  { x0: -33.86, x1: -26.86, h: 19.4, wall: '#a8cf3c', face: hameediyahFront },
+  { x0: -26.86, x1: -13.56, h: 16.9, wall: '#b3b2ae', face: manekinekoFront, crown: manekinekoCrown, extra: 10.5 },
 ];
 // drop vertices on a straight line (the map's party-wall points along the front), so a front is one face
 const straighten = r => r.filter((p, i) => { const a = r[(i + r.length - 1) % r.length], b = r[(i + 1) % r.length]; return Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) > .05 * Math.hypot(b[0] - a[0], b[1] - a[1]); });
 const clipY = (ring, y0, y1) => clipX(ring.map(([x, y]) => [y, x]), y0, y1).map(([y, x]) => [x, y]);
-function shopRow() {
-  const b = findBuilding(ROW); if (!b) return null;
+function shopRow(id = ROW, shops = ROW_SHOPS) {
+  const b = findBuilding(id); if (!b) return null;
   const out = [];
-  for (const sh of ROW_SHOPS) {
+  for (const sh of shops) {
     let ring = straighten(clipX(b.ring, sh.x0, sh.x1));
     // Damascus's western bay stands in front of WOLO: its front slab is its own piece, so WOLO sorts behind it
     if (sh.slab) { const back = ccw(straighten(clipY(ring, sh.slab, 99))); out.push(obj(back, sh.h, () => solid(back, 0, sh.h, sh.wall, '#8f8c86'))); ring = straighten(clipY(ring, -99, sh.slab)); }
     ring = ccw(ring);
     const fs = bbFaces(ring), fr = fs.filter(f => f.n[1] < -.9).sort((p, q) => q.L - p.L)[0];
-    out.push(obj(ring, sh.h + (sh.extra || 0), () => solid(ring, 0, sh.h, sh.wall, '#8f8c86', f => f === fr ? sh.face(f) : '', fs) + (sh.crown ? sh.crown(fr, sh.h) : '')));
+    out.push(obj(ring, sh.h + (sh.extra || 0), () => solid(ring, 0, sh.h, sh.wall, '#8f8c86', f => f === fr ? sh.face(f) : sh.side && f.n[0] > .9 ? sh.side(f) : '', fs) + (sh.crown ? sh.crown(fr, sh.h) : '')));
   }
   return out;
 }
@@ -702,8 +969,8 @@ function mcdonalds() {
     s += shape([along(f, 0, 0, 4.8), along(f, L, 0, 4.8), along(f, L, 1.2, 4.8), along(f, 0, 1.2, 4.8)], '#bdb8ae', .25);   // the ledge
     s += panel(f, .6, L - .6, 5.2, 8.2, '#2f3b44', .06, .15);
     for (let t = .6 + 1.8; t < L - .6; t += 1.8) s += edge(along(f, t, .08, 5.2), along(f, t, .08, 8.2), '#7f8a92', .04);
-    // the Mekdi band, centred under the arches
-    const m = L * .55, w = 6.4;
+    // the Mekdi band and the arches, centred on the front, which faces the junction square on (fix_scene.py mcd_lots)
+    const m = L * .5, w = 6.4;
     s += wallBox(f, m - w / 2, m + w / 2, 3.0, 4.6, .45, '#1c1c1e') + panel(f, m - w / 2 + .1, m + w / 2 - .1, 3.08, 4.52, '#e8431f', .47, 0);
     s += wallLogo(f, m, 3.28, 1.0, .5, MEKDI_LOGO.polys, '#ffffff', MEKDI_LOGO.width);
     // the golden arches, built out: a darker back face, then the front
@@ -714,9 +981,38 @@ function mcdonalds() {
   };
   return obj(ring, H + .5, draw);
 }
+/* The row west of the corner on Jalan Bukit Bintang, from street photographs (2025): McDonald's takes the next lot too
+   (the same grey concrete, McDONALD'S with the arches on the band, glazing behind the hedge), then Honey Bake (a
+   maroon sign), Mana Mart (black, white letters) and Reto Cafe with the shawarma restaurant at the plot's edge. Old
+   shophouses with green balconies above; the billboards on their roofs are left out. */
+const MCD_WEST = [['w1409378415', 15.4, '#aaa69e', 'mcd'], ['w1409378397', 15, '#d8d0bf', 'honeybake'], ['w1409378410', 15, '#cfc9b8', 'manamart'], ['w1409378403', 15, '#d6cdb9', 'reto']];
+const MCD_WEST_FRONT = {
+  mcd: f => { const L = f.L;
+    let s = panel(f, 0, L, 0, 4.2, '#3c4a54', .08, .15);
+    for (let t = 1.4; t < L; t += 1.4) s += edge(along(f, t, .1, 0), along(f, t, .1, 4.2), '#c9ced2', .04);
+    s += panel(f, 0, L, 4.2, 4.8, '#e8431f', .3, .1) + shape([along(f, 0, 0, 4.8), along(f, L, 0, 4.8), along(f, L, 1.2, 4.8), along(f, 0, 1.2, 4.8)], '#bdb8ae', .25);
+    s += wallLogo(f, L * .18, 5.35, .9, .08, ARCHES.polys, '#ffbc0d', ARCHES.width) + word(f, "MCDONALD'S", L * .55, 5.4, .75, '#f4f4f2', .16, .1);
+    s += panel(f, .6, L - .6, 6.8, 9.6, '#2f3b44', .06, .15);
+    for (let t = 2.4; t < L - .6; t += 1.8) s += edge(along(f, t, .08, 6.8), along(f, t, .08, 9.6), '#7f8a92', .04);
+    return s; },
+  honeybake: f => siUpper(f) + siFront(f, '#7a1f2a', 'HONEY BAKE', '#efe1c8'),
+  manamart: f => siUpper(f) + siFront(f, '#141414', 'MANA MART', '#e9eef0'),
+  reto: f => siUpper(f) + siFront(f, '#1b1b1b', 'RETO CAFE', '#e8d6b4'),
+};
+function mcdWest() {
+  return MCD_WEST.map(([id, h, wall, kind]) => {
+    const b = findBuilding(id); if (!b) return null;
+    const ring = ccw(b.ring), fs = bbFaces(ring);
+    const isFront = f => f.L > 1.5 && f.n[1] < -.8;                                    // the fronts face Jalan Bukit Bintang (south)
+    return obj(ring, h + .5, () => solid(ring, 0, h, wall, '#b9b6ae', f => isFront(f) ? MCD_WEST_FRONT[kind](f) + (kind === 'mcd' ? '' : balconies(f, h)) : '', fs));
+  }).filter(Boolean);
+}
+// the green balcony hoods of the old shophouses
+const balconies = (f, h) => { let s = ''; for (let z = 8.2; z < h - 2; z += 3.2) s += wallBox(f, .3, f.L - .3, z, z + .35, .6, '#3f8a5a'); return s; };
 // the two tiers of LED screens along the bend of the row, a metre out from the fronts, from the roof upwards; each
 // stretch is its own part so it sorts against the buildings beside it
-const MCD_SCREENS = [[-158, 25], [-146, 28], [-136, 35], [-130, 45], [-127.5, 52]];
+const MCD_SCREENS = [[-158, 25], [-149.3, 27.3], [-136, 35],   // bends at the row's corners (McDonald's corner moved, fix_scene.py mcd_lots)
+                     [-130, 45], [-127.5, 52]];
 function mcdScreens() {
   const out = [], Z0 = 15.6, Z1 = 20.4, Z2 = 21, Z3 = 30;
   let k = 0;
@@ -776,6 +1072,22 @@ function uniqloLogo(f, t, z0, s, k) {
   g += wallWord('UNI', along(f, t + s * 1.6, k), f.n, z0 + s * .56, s * .28, '#ffffff', s * .06, .02 + k - k) + wallWord('QLO', along(f, t + s * 1.6, k), f.n, z0 + s * .14, s * .28, '#ffffff', s * .06, .02);
   return g;
 }
+// Sephora takes the west corner of the podium (street photographs, June 2024): black and white bands from the shopfront
+// to the roof, wrapping the rounded corner, a screen on the corner and SEPHORA along the top
+const SEPHORA_C = [5, -17];
+function sephoraRange(f) {
+  const d = p => Math.hypot(p[0] - SEPHORA_C[0], p[1] - SEPHORA_C[1]), m = [(f.a[0] + f.b[0]) / 2, (f.a[1] + f.b[1]) / 2];
+  if (d(m) < 5) return [0, f.L];
+  const da = d(f.a), db = d(f.b); if (Math.min(da, db) > 6) return null;
+  const w = Math.min(12, f.L); return da < db ? [0, w] : [f.L - w, f.L];
+}
+function sephoraWall(f, t0, t1, H, sign) {
+  let s = panel(f, t0, t1, 5, H, '#f4f4f2', .12, .1) + panel(f, t0, t1, 0, 5, '#1b1b1d', .12, .1) + windows(f, t0 + .4, t1 - .4, .2, 4.4, Math.max(1, Math.round((t1 - t0) / 3)), '#f2e6e8', '#1b1b1d', .14);
+  for (let z = 5.6; z < H - 3.4; z += 1.7) s += panel(f, t0, t1, z, z + .85, '#1b1b1d', .13, 0);
+  s += panel(f, t0, t1, H - 3, H, '#1b1b1d', .13, .1);
+  if (sign) s += panel(f, t0 + 1.5, t1 - 1.5, 8, 15, '#e9b7c4', .16, .1) + panel(f, t0 + 2.2, t1 - 2.2, 9, 14, '#c9566f', .17, 0) + word(f, 'SEPHORA', (t0 + t1) / 2, H - 2.3, 1.3, '#ffffff', .2, .16);
+  return s;
+}
 function fahrenheit() {
   const b = findBuilding(F88); if (!b) return null;
   const ring = ccw(b.ring), H = 22, RED = '#e2231a', fs = bbFaces(ring);
@@ -803,6 +1115,8 @@ function fahrenheit() {
       for (let t = 3; t < f.L - 1; t += 3) s += edge(along(f, t, .07, 6), along(f, t, .07, H - 1), '#d9ece6', .05);
       s += panel(f, 0, f.L, 0, 5, '#55666f', .05, .15);
       for (let t = 6; t < f.L - 4; t += 9) s += panel(f, t, t + 1.6, 4.1, 4.9, '#e60012', .1, 0);   // small UNIQLO and shop signs
+      const sr = sephoraRange(f);
+      if (sr) s += sephoraWall(f, sr[0], sr[1], H, sr[1] - sr[0] >= 8);
       return s;
     }, fs);
     // the corner: logo on the band, the advertisement's white text side and UNIQLO logo, the entrance canopy
@@ -824,10 +1138,7 @@ function fahrenheit() {
     if (vis([...front.n, 0])) {
       const m = front.L / 2;
       s += panel(front, m - 9, m + 9, 11, 20, '#9fd3c7', .5, .2);                      // the pale green glass box
-      s += shape([along(front, m - 15, 0, 8), along(front, m + 15, 0, 8), along(front, m + 15, 7, 8), along(front, m - 15, 7, 8)], '#eef3f2', .3);   // glass canopy
-      s += wallBox(front, m - 11, m + 11, 8, 11, 6, '#f6f6f4');                         // the white fascia
-      s += wallLogo({ a: along(front, 0, 6), u: front.u, n: front.n, L: front.L }, m, 8.7, 1.9, .05, F88_LOGO.polys, RED, F88_LOGO.width);
-      for (const t of [m - 10, m - 4, m + 4, m + 10]) s += stick(along(front, t, 6.5, 0), along(front, t, 6.5, 8), .12, '#e9e9e6');
+      // (the entrance canopy and its LED pillars are their own object, below, so they sort in front of the wall)
       s += wallBox(front, m - 27, m - 19, 11.5, 14.5, .5, '#ffd200') + wallWord('MR.DIY', along(front, m - 23, .5), front.n, 12.4, 1.1, '#d71920', .2, .1);
       s += wallBox(front, m - 27, m - 21, 8.4, 11, .5, '#e2231a') + wallWord('BRANDS', along(front, m - 24, .5), front.n, 10, .6, '#ffffff', .12, .1) + wallWord('OUTLET', along(front, m - 24, .5), front.n, 8.9, .6, '#ffffff', .12, .1);
       s += panel(front, m - 34, m - 28, 8.4, 17, '#d9dde2', .4, .2) + panel(front, m - 33.4, m - 28.6, 9, 16.4, '#7f8fa3', .45, 0);
@@ -837,7 +1148,25 @@ function fahrenheit() {
     }
     return s + tower();
   };
-  return obj(ring, Math.max(H, tH) + .5, draw);
+  // the main entrance canopy, carried on the three LED pillars at its outer edge (in front of the wall, its own
+  // object: the painter sorts it after the building, so neither the wall's paint nor the pillars bleed through it)
+  const m = front.L / 2, tOf = x => (x - front.a[0]) * front.u[0] + (-9.6 - front.a[1]) * front.u[1];
+  const ts = [30.2, 44, 57.8].map(tOf).sort((p, q) => p - q), t0 = ts[0] - .9, t1 = ts[2] + .9, KO = 5.95, PK = 5.3, ZC = 7.9;
+  const cRing = ccw([along(front, t0, .05), along(front, t1, .05), along(front, t1, KO), along(front, t0, KO)].map(p => [p[0], p[1]]));
+  const pillars = ts.map((t, i) => [t, ['#f0b9c6', '#9fd8e0', '#bfe6c8'][ts[0] === tOf(30.2) ? 2 - i : i]]);
+  const canopy = () => {
+    let s = '';
+    for (const [t, col] of pillars) {
+      const r = ccw([along(front, t - .5, PK - .5), along(front, t + .5, PK - .5), along(front, t + .5, PK + .5), along(front, t - .5, PK + .5)].map(p => [p[0], p[1]]));
+      s += solid(r, 0, ZC, '#1b1b1d', '#2a2a2c', f => panel(f, .08, f.L - .08, .6, ZC - .8, col, .05, .05) + panel(f, .08, f.L - .08, ZC - .7, ZC - .1, '#f4f4f2', .06, 0), bbFaces(r));
+    }
+    s += solid(cRing, ZC, ZC + .25, '#e4e6e3', '#eef3f2', null, bbFaces(cRing));          // the canopy slab, on the pillar tops
+    const fx = { a: along(front, 0, KO - .05), u: front.u, n: front.n, L: front.L };
+    s += wallBox(front, m - 11, m + 11, ZC + .25, ZC + 3.1, KO - .05, '#f6f6f4');       // the white fascia standing on it
+    s += wallLogo(fx, m, ZC + .95, 1.9, .05, F88_LOGO.polys, RED, F88_LOGO.width);
+    return s;
+  };
+  return [obj(ring, Math.max(H, tH) + .5, draw), obj(cRing, ZC + 3.2, canopy)];
 }
 
 // serif capitals laid round a circle (centre c, radius r, centred on angle aMid), reading left to right from outside:
@@ -855,6 +1184,129 @@ function arcWord(str, c, r, aMid, z0, h, col, lw) {
     }
   });
   return s;
+}
+
+/* ------------------------------------------------------------------ Street front of Fahrenheit88 and ANSA
+   The one-storey rows OpenStreetMap maps on the pavement (w708742107 in front of Fahrenheit88, w708742106 in front of
+   ANSA), redrawn from street photographs (June 2024), east to west. In front of Fahrenheit88, from under the MR.DIY
+   sign: the Tutti Frutti glass house; the drop-off lane in front of the main entrance, kept clear, with LED pillars;
+   then Al-Amar Express, its dark shopfront under a red awning, to the end of the block. In front of ANSA, from the
+   corner: KOI Thé (a glass box), Nice Girl Yogurt Fruit, Juicy, Baker's Cottage, the Thai street mart, Toast Maker, a
+   passage into the hotel and 7-Eleven. Shop widths and heights are read from the photographs; the posters on the walls are illustrative. */
+const KIOSK_F88 = 'w708742107', KIOSK_ANSA = 'w708742106';
+const boxRing = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+function streetFront() {
+  const out = [], H = 4.4;
+  const north = fs => fs.filter(f => f.n[1] > .9).sort((p, q) => q.L - p.L)[0];
+  const unit = (ring, h, wall, top, paint) => { const r = ccw(ring), fs = bbFaces(r); out.push(obj(r, h + .6, () => solid(r, 0, h, wall, top, f => paint(f, f === north(fs)), fs))); };
+  // Tutti Frutti: a glass house, lit inside, neon names on the glass
+  unit(boxRing(58, 72, -8, -1.5), H, '#cfe6ea', '#e7f1f2', (f, fr) => {
+    let s = windows(f, .2, f.L - .2, .1, H - .5, Math.max(1, Math.round(f.L / 2)), '#e3f0f2', '#9fb4b8', .06);
+    s += panel(f, 0, f.L, H - .5, H, '#f4f4f2', .08, .1);
+    if (fr) s += word(f, 'TUTTI FRUTTI', f.L * .3, 3.1, .55, '#e0399a', .12, .16) + word(f, 'TUTTI FRUTTI', f.L * .75, 3.1, .55, '#e0399a', .12, .16) + disc(f, f.L * .52, 2.4, .7, '#f2c230', .16);
+    return s;
+  });
+  // the drop-off lane in front of the entrance, and the LED pillars either side of it
+  out.push(obj(boxRing(31, 57, -9, -.5), .1, () => shape(atZ(boxRing(31.5, 56.5, -8.8, -.6), .03), '#77797d', .2) + edge([31.5, -8.8, .05], [56.5, -8.8, .05], '#f4f3ee', .15) + edge([31.5, -.6, .05], [56.5, -.6, .05], '#f2c230', .12)));
+  // (the LED pillars carry the entrance canopy: drawn with it in fahrenheit())
+  // Al-Amar Express: a dark shopfront, red sign and awning, a white wall with air-conditioners at the west end
+  unit(boxRing(2.8, 30, -8, -1.5), H, '#e9e7e2', '#bdbab3', (f, fr) => {
+    if (!fr) return panel(f, .2, f.L - .2, .3, H - .6, '#2e2a28', .06, .1);
+    let s = panel(f, 8, f.L, 0, 3.2, '#2e2a28', .06, .1) + windows(f, 8.3, f.L - .3, .2, 3, 6, '#e6c48a', '#2e2a28', .08);
+    s += panel(f, 0, 7.6, 0, H - .4, '#f4f3ee', .06, .1);
+    for (const t of [1.5, 4.2]) s += wallBox(f, t, t + 1.6, 2.4, 3.4, .5, '#c9cbc7');
+    s += panel(f, 8, f.L, 3.2, H, '#b3262e', .1, .1) + word(f, 'AL-AMAR EXPRESS', 8 + (f.L - 8) / 2, 3.4, .62, '#ffffff', .12, .14);
+    s += wallBox(f, 15, f.L - .2, 2.6, 2.9, 2.2, '#c0392b');                        // the red awning over the terrace
+    return s;
+  });
+  // in front of ANSA: the shops from the corner (east) to 7-Eleven (west)
+  const ab = findBuilding(KIOSK_ANSA);
+  if (ab) {
+    const shops = [
+      [-13.3, -7.2, '#cfe3e0', '#1b1b1d', 'KOI THE', '#ffffff', .62, '#b9d8d4'],
+      [-18.3, -13.3, '#2a5bd7', '#2042a8', 'NICE GIRL', '#ffffff', .48, '#3d8ff0'],
+      [-22.3, -18.3, '#f0c23a', '#c8202f', 'JUICY', '#ffffff', .6, '#e8532f'],
+      [-29.3, -22.3, '#3ca35a', '#1f9d4a', 'BAKERS COTTAGE', '#ffffff', .36, '#7b3fb0'],
+      [-33.3, -29.3, '#2f3e8c', '#2b3f9a', 'THAI', '#ffffff', .62, '#c8202f'],
+      [-37.8, -33.3, '#f2ede2', '#1b1b1d', 'TOAST MAKER', '#ffffff', .3, '#efe6d2'],
+      [-39.8, -37.8, null],
+      [-45.3, -39.8, '#f4f4f2', '#ffffff', '7-ELEVEN', '#e2231a', .42, '#e0399a'],
+    ];
+    for (const [x0, x1, wall, band, name, ink, size, poster] of shops) {
+      const ring = straighten(clipX(ab.ring, x0, x1)); if (ring.length < 3) continue;
+      const r = ccw(ring), fs = bbFaces(r), fr = north(fs);
+      if (!wall) { out.push(obj(r, 3.6, () => solid(r, 2.8, 3.6, '#c9cbc7', '#bdbab3', null, fs))); continue; }   // the passage: a roof over it
+      out.push(obj(r, H + .6, () => solid(r, 0, H, wall, '#bdbab3', f => {
+        const front = f === fr, side = f.n[0] > .9 && x1 > -8;
+        if (!front && !side) return '';
+        let s = panel(f, .1, f.L - .1, 0, 3.3, poster, .06, .1);
+        if (name === 'KOI THE') s = windows(f, .1, f.L - .1, 0, 3.3, Math.max(1, Math.round(f.L / 1.6)), '#d9ecea', '#7f9496', .06);
+        if (name === '7-ELEVEN') s += panel(f, .4, f.L * .45, .4, 2.8, '#f2c230', .08, 0) + panel(f, f.L * .55, f.L - .4, .4, 2.8, '#3d8ff0', .08, 0);
+        if (name === 'THAI') s += word(f, 'THAILAND', f.L / 2, 1.3, .42, '#f2c230', .1, .1);
+        s += panel(f, 0, f.L, 3.3, H, band, .1, .1);
+        if (name === '7-ELEVEN') for (const [z, c] of [[3.95, '#f26b21'], [3.75, '#0f8a4a'], [3.55, '#e2231a']]) s += panel(f, .2, f.L - .2, z - .07, z + .07, c, .14, 0);
+        if (front || name === 'KOI THE') s += word(f, name, f.L / 2, 3.55, size, ink, .12, .16);
+        return s;
+      }, fs)));
+    }
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ Jalan Sultan Ismail, north of McDonald's
+   From street photographs (May and June 2024) along the west side of Jalan Sultan Ismail, south to north from
+   McDonald's: Giordano (its flagship, white with the name in blue), a narrow building with the clinic sign, Watsons,
+   FamilyMart (KLINIK PULSE upstairs), Jusu and the money changer (VAPE EMPIRE upstairs), Kareem, and Hong Leong Bank
+   on the corner of Jalan Berangan (a curved glass front over a red and white band with the bank's name). Old
+   four-storey shophouses with air-conditioners and window grilles; the billboards on their roofs are left out. Shop
+   names on the map (OpenStreetMap) agree for Watsons, FamilyMart, the money changer and Hong Leong Bank. */
+const SI_ROW = [
+  ['w479807869', 12, '#f4f4f2', 'giordano'], ['w1409378412', 14, '#d9d2c4', 'clinic'], ['w1409378409', 14, '#cfc8b8', 'watsons'],
+  ['w1409378401', 14, '#e2d9c6', 'familymart'], ['w1409378406', 14, '#d6cdb9', 'jusu'], ['w1409378405', 14, '#e7ddd0', 'kareem'],
+  ['w1409378414', 16, '#7f8a8f', 'hongleong'], ['w1409378402', 16, '#7f8a8f', 'hongleong'],
+];
+const SI_SHOPS = {
+  giordano: f => { let s = windows(f, .3, f.L - .3, 0, 3.8, Math.max(2, Math.round(f.L / 2.4)), '#e9e4d8', '#2b3d6e', .06);
+    s += panel(f, 0, f.L, 4.2, 5.6, '#ffffff', .1, .1) + word(f, 'GIORDANO', f.L / 2, 4.5, .75, '#1d3b8a', .16, .14);
+    return s + windows(f, .6, f.L - .6, 6.4, 11, Math.max(2, Math.round(f.L / 3)), '#9fb4c4', '#f4f4f2', .06); },
+  clinic: f => siUpper(f) + siFront(f, '#d64545', null, '#f4e9e4') + panel(f, .3, f.L - .3, 4.3, 5.6, '#1f4ea0', .12, .08) + word(f, 'KLINIK', f.L / 2, 4.65, .42, '#ffffff', .1, .14),
+  watsons: f => siUpper(f) + siFront(f, '#00a19a', 'WATSONS', '#d8efe9'),
+  familymart: f => siUpper(f, 'KLINIK PULSE', '#232323') + siFront(f, '#ffffff', null, '#eef3ea') + panel(f, 0, f.L, 3.55, 3.75, '#0a8f3f', .13, 0) + panel(f, 0, f.L, 3.95, 4.15, '#1d5bb5', .13, 0) + word(f, 'FAMILYMART', f.L / 2, 3.15, .3, '#1d5bb5', .08, .14),
+  jusu: f => { const m = f.L / 2;
+    let s = siUpper(f, 'VAPE EMPIRE', '#2a2a2c') + panel(f, .2, f.L - .2, 0, 3.4, '#b9b6b0', .06, .1);
+    s += panel(f, .2, m, 3.4, 4.6, '#141414', .1, .1) + word(f, 'JUSU', m / 2 + .1, 3.75, .5, '#ffffff', .12, .14);
+    s += panel(f, m, f.L - .2, 3.4, 4.6, '#d8363a', .1, .1) + word(f, 'MONEY', (m + f.L) / 2, 4.05, .3, '#ffffff', .07, .14) + word(f, 'CHANGER', (m + f.L) / 2, 3.6, .3, '#ffffff', .07, .14);
+    return s; },
+  kareem: f => siUpper(f) + siFront(f, '#1f6e4a', 'KAREEM', '#e3ead9'),
+  hongleong: f => { let s = panel(f, 0, f.L, 0, 3.8, '#f4f4f2', .05, .1) + windows(f, .4, f.L - .4, 0, 3.2, Math.max(1, Math.round(f.L / 2.2)), '#cfd6da', '#f4f4f2', .07);
+    s += panel(f, 0, f.L, 3.8, 5.6, '#f4f4f2', .12, .1) + panel(f, 0, Math.min(3, f.L * .3), 3.8, 5.6, '#e2231a', .13, 0);
+    if (f.L > 7) s += word(f, 'HONG LEONG BANK', f.L * .6, 4.35, .55, '#1d3b8a', .14, .15);
+    s += windows(f, .2, f.L - .2, 5.6, 14.6, Math.max(1, Math.round(f.L / 1.6)), '#5d6f78', '#2f3438', .08);
+    return s + panel(f, 0, f.L, 14.6, 16, '#f4f4f2', .12, .1) + panel(f, 0, Math.min(2.5, f.L * .25), 14.6, 16, '#e2231a', .13, 0); },
+};
+// an old shophouse front above the shop: two window bays a floor, air-conditioners, an optional sign on the first floor
+function siUpper(f, sign, bg) {
+  let s = '';
+  for (let z = 5; z < 13; z += 3.2) { s += windows(f, .5, f.L - .5, z + .4, z + 2.2, Math.max(1, Math.round(f.L / 2.5)), '#8b9aa2', '#efece4', .06); s += wallBox(f, f.L - 1.4, f.L - .6, z + .2, z + .8, .4, '#e9e9e6'); }
+  if (sign) s += wallBox(f, .3, f.L - .3, 5.2, 6.6, .4, bg) + word(f, sign, f.L / 2, 5.6, Math.min(.6, (f.L - 1) / sign.length / 1.05), '#ffffff', .13, .42);
+  return s;
+}
+function siFront(f, band, name, glass) {
+  let s = windows(f, .2, f.L - .2, 0, 3.4, Math.max(1, Math.round(f.L / 2.2)), glass, '#3a3836', .06) + panel(f, 0, f.L, 3.4, 4.6, band, .1, .1);
+  if (name) s += word(f, name, f.L / 2, 3.65, Math.min(.6, (f.L - .8) / name.length / 1.05), '#ffffff', .13, .14);
+  return s;
+}
+function sultanRow() {
+  const toRoad = [.93, -.37];
+  return SI_ROW.map(([id, h, wall, kind]) => {
+    const b = findBuilding(id); if (!b) return null;
+    const ring = ccw(b.ring), fs = bbFaces(ring);
+    const best = Math.max(...fs.filter(f => f.L > 2).map(f => f.n[0] * toRoad[0] + f.n[1] * toRoad[1]));
+    const isFront = f => f.L > 2 && f.n[0] * toRoad[0] + f.n[1] * toRoad[1] > best - .05;
+    // Hong Leong's corner also turns on to Jalan Berangan: its north faces are fronts too
+    const isBank = kind === 'hongleong', north = f => isBank && f.n[1] > .5;
+    return obj(ring, h + .5, () => solid(ring, 0, h, wall, '#b9b6ae', f => (isFront(f) || north(f) || (isBank && f.n[0] > .3)) ? SI_SHOPS[kind](f) : '', fs));
+  }).filter(Boolean);
 }
 
 /* ------------------------------------------------------------------ The Starhill
@@ -1060,15 +1512,28 @@ function gmForecourt() {
    Painted bright yellow in Kuala Lumpur (street photos of the junction, 2021-2026); the scramble crossing's four sides
    and two diagonals are the crossing ways OpenStreetMap maps. Each bar is its own small part so people and cars sort
    over it correctly. */
+/* The scramble at the Jalan Sultan Ismail junction (two diagonals and a crossing over each arm) is laid out by
+   fix_scene.py from an aerial photograph and comes as SCENE.scramble, 3 m wide; OpenStreetMap's crossings there are
+   dropped there. Its crossing over the slip road south-west of the junction is dropped here (not on the photograph),
+   and so is its crossing in front of the Crystal Fountain, which stops short of the north kerb: it is redrawn kerb to
+   kerb, square to the road. */
+const ZEBRA_DROP = ['-137.31,-3.18', '-135.37,17.18', '-112.06,14.69', '-116.74,-5.74', '-116.95,2.83', '-112.62,17.27', '-144.38,-2.98', '-152.57,-11.13', '119.6,4.84', '80.44,16.97', '20.87,16.68'];
+const ZEBRA_ADD = [
+  [[113.87, -3.21], [120.7, 7.22]],
+  // the two driveways into the Grand Millennium forecourt: OpenStreetMap runs them along the kerb; only the part over the road
+  [[78.92, 16.96], [71.59, 16.9]], [[14.65, 16.43], [10.45, 16.25]],
+];
 function crossings() {
   const out = [];
-  for (const line of SCENE.zebra || []) {
+  const lines = [...(SCENE.zebra || []).filter(l => !ZEBRA_DROP.includes(l[0].join(','))), ...ZEBRA_ADD].map(l => [l, 1.2]);
+  for (const l of SCENE.scramble || []) lines.push([l, 1.5]);
+  for (const [line, hw] of lines) {
     for (let i = 1; i < line.length; i++) {
       const a = line[i - 1], b = line[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .5) continue;
       const d = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-d[1], d[0]];
       for (let t = .4; t < L; t += 1.1) {
         const p = [a[0] + d[0] * t, a[1] + d[1] * t];
-        const fp = ccw([[p[0] - d[0] * .23 - n[0] * 1.2, p[1] - d[1] * .23 - n[1] * 1.2], [p[0] + d[0] * .23 - n[0] * 1.2, p[1] + d[1] * .23 - n[1] * 1.2], [p[0] + d[0] * .23 + n[0] * 1.2, p[1] + d[1] * .23 + n[1] * 1.2], [p[0] - d[0] * .23 + n[0] * 1.2, p[1] - d[1] * .23 + n[1] * 1.2]]);
+        const fp = ccw([[p[0] - d[0] * .23 - n[0] * hw, p[1] - d[1] * .23 - n[1] * hw], [p[0] + d[0] * .23 - n[0] * hw, p[1] + d[1] * .23 - n[1] * hw], [p[0] + d[0] * .23 + n[0] * hw, p[1] + d[1] * .23 + n[1] * hw], [p[0] - d[0] * .23 + n[0] * hw, p[1] - d[1] * .23 + n[1] * hw]]);
         out.push(obj(fp, .02, () => shape(atZ(fp, .02), SEASON.night ? '#b3953a' : '#f2c21b', 0)));
       }
     }
@@ -1076,12 +1541,14 @@ function crossings() {
   return out;
 }
 /* ------------------------------------------------------------------ KL Monorail */
+// the lines as fix_scene.py sets them (moved onto the median north of the junction), else as mapped
 const MONO = {
   A: [[-175.0, -136.4], [-135.5, -33.1], [-117.4, 20.5], [-106.2, 49.2], [-95.5, 74.0], [-72.1, 124.4], [-59.8, 144.0], [-48.8, 157.8], [-31.5, 175.0]],
   B: [[-27.6, 175.0], [-46.7, 156.4], [-58.4, 142.2], [-70.1, 123.0], [-81.6, 99.2], [-93.3, 72.9], [-115.1, 19.4], [-133.0, -34.1], [-157.5, -100.4], [-175.0, -144.6]],
   station: [[-142.9, -106.1], [-175, -93.5], [-153.9, -25.8], [-117.1, -40.3]],
   deck: 10.5,
 };
+if (SCENE.monorail) { MONO.A = SCENE.monorail.A; MONO.B = SCENE.monorail.B; }
 const lineLen = l => l.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0);
 const lineAt = (l, s) => { for (let i = 1; i < l.length; i++) { const d = Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); if (s <= d || i === l.length - 1) { const t = Math.min(1, s / d); return { p: [l[i - 1][0] + (l[i][0] - l[i - 1][0]) * t, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * t], u: [(l[i][0] - l[i - 1][0]) / d, (l[i][1] - l[i - 1][1]) / d] }; } s -= d; } };
 // one beam segment: a box 0.8 m wide and 1.6 m deep under the running surface, faces that face the reader only
@@ -1093,8 +1560,6 @@ function beam(a, b, top, w = .8, d = 1.6, col = '#c9c6bf') {
   return quads.map(f => vis(vNewell(f)) ? shape(f, tone(vNewell(f), soft(col)), .3) : '').join('');
 }
 const beamFp = (a, b, w = .6) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [(b[1] - a[1]) / L * w, -(b[0] - a[0]) / L * w]; return ccw([[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]]); };
-// the parts of each line inside the station, drawn by the station under its roof
-const stationBeams = () => [MONO.A, MONO.B].map(l => { let s = ''; for (let i = 1; i < l.length; i++) { const A = l[i - 1], B = l[i], L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.ceil(L / 2); for (let k = 0; k < n; k++) { const a = [A[0] + (B[0] - A[0]) * k / n, A[1] + (B[1] - A[1]) * k / n], b = [A[0] + (B[0] - A[0]) * (k + 1) / n, A[1] + (B[1] - A[1]) * (k + 1) / n]; if (inRing(MONO.station, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) s += beam(a, b, MONO.deck); } } return s; }).join('');
 function monorail() {
   const D = MONO.deck, parts = [];
   // the beams in pieces of at most 5 m, each with its own outline: one long beam cannot be depth-sorted against the
@@ -1109,8 +1574,14 @@ function monorail() {
   }
   // columns every 30 m, between the two beams, with a crosshead under both
   const LA = lineLen(MONO.A);
-  for (let s = 12; s < LA; s += 30) {
-    const { p } = lineAt(MONO.A, s);
+  // on the median where there is one: a column the 30 m spacing puts in the road moves along to the nearest median
+  const onMedian = (s0) => { const meds = SCENE.medians || []; const near = q => meds.some(r => inRing(r, q[0], q[1]));
+    const mid = s => { const { p } = lineAt(MONO.A, s), q = lineAt(MONO.B, s).p; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; };
+    if (!meds.length || near(mid(s0))) return s0;
+    for (let d = 1; d <= 12; d++) for (const k of [d, -d]) if (s0 + k > 0 && s0 + k < LA && near(mid(s0 + k))) return s0 + k;
+    return s0; };
+  for (let s0 = 12; s0 < LA; s0 += 30) {
+    const s = onMedian(s0), { p } = lineAt(MONO.A, s);
     const q = MONO.B.reduce((best, _, i) => { if (!i) return best; const a = MONO.B[i - 1], b = MONO.B[i], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))), c = [a[0] + dx * t, a[1] + dy * t], d = Math.hypot(c[0] - p[0], c[1] - p[1]); return d < best.d ? { c, d } : best; }, { c: p, d: 1e9 }).c;
     const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
     if (inRing(MONO.station, m[0], m[1])) continue;
@@ -1118,32 +1589,472 @@ function monorail() {
   }
   return parts.map(p => obj(p.fp, p.h, p.draw));
 }
-// Bukit Bintang station: a platform deck over the road on four pairs of piers, under a curved metal roof
+// the kerbed median under the monorail on Jalan Sultan Ismail, planted with clipped shrubs (aerial photograph and street
+// photos of the junction); fix_scene.py lays it out in 4 m pieces
+function medians() {
+  return (SCENE.medians || []).map((ring, i) => {
+    const fp = ccw(ring), H = .25;
+    const c = fp.reduce((a, p) => [a[0] + p[0] / fp.length, a[1] + p[1] / fp.length], [0, 0]);
+    return obj(fp, .9, () => {
+      let s = loft(atZ(fp, 0), atZ(fp, H), nn => tone(nn, soft('#d8d4cc'))) + shape(atZ(fp, H), '#6c9a4a', .25);
+      for (const k of [-1, 1]) { const p = [c[0] + .34 * k, c[1] + .94 * k]; if (inRing(fp, ...p)) s += ball([...p, H + .3], .5, soft(i % 3 ? '#4f8f3c' : '#5d9a45'), .2); }
+      return s;
+    });
+  });
+}
+/* ------------------------------------------------------------------ Bukit Bintang monorail station (MR6)
+   From street photographs (April and June 2024, August 2025): a two-storey station hanging over Jalan Sultan Ismail on
+   piers in the median. Its deck carries a green advertising fascia with the station's name across each end; above it
+   the ticket hall, then the platforms, whose ends are rounded balconies either side of the two beams, all under one
+   vaulted metal roof. A stair and escalator climb to the ticket hall from each pavement: on the Lot 10 side under a
+   long ribbed silver tube, on the other side through a silver portal named BUKIT BINTANG with a pale tube behind it.
+   Lengths and heights are read from the photographs.
+   Plan coordinates: w metres across the road (east, the Lot 10 side, positive), t metres along it (north positive),
+   measured from the middle of the station's north front, on the line half-way between the beams. */
+const SIGN_ART = {"bb":{"w":8.043,"p":[[[0.0,0.936],[0.449,0.928],[0.545,0.894],[0.616,0.827],[0.651,0.726],[0.636,0.616],[0.588,0.551],[0.489,0.496],[0.611,0.446],[0.683,0.343],[0.672,0.165],[0.581,0.06],[0.39,0.002],[0.0,0.0]],[[0.167,0.556],[0.347,0.557],[0.442,0.589],[0.484,0.659],[0.469,0.745],[0.368,0.795],[0.167,0.799]],[[0.167,0.14],[0.37,0.143],[0.465,0.17],[0.522,0.246],[0.507,0.353],[0.396,0.408],[0.167,0.413]],[[1.427,0.0],[1.276,0.0],[1.276,0.102],[1.2,0.018],[1.104,-0.017],[0.989,-0.005],[0.909,0.047],[0.845,0.199],[0.843,0.635],[1.001,0.635],[1.007,0.213],[1.05,0.136],[1.12,0.114],[1.207,0.143],[1.259,0.223],[1.268,0.635],[1.427,0.635]],[[1.62,1.0],[1.779,1.0],[1.779,0.368],[2.024,0.635],[2.227,0.635],[1.952,0.348],[2.245,0.0],[2.034,0.0],[1.783,0.325],[1.779,0.0],[1.62,0.0]],[[2.339,0.635],[2.497,0.635],[2.497,0.0],[2.339,0.0]],[[2.316,0.851],[2.345,0.917],[2.417,0.946],[2.49,0.919],[2.52,0.851],[2.49,0.782],[2.417,0.755],[2.345,0.784]],[[2.599,0.508],[2.599,0.635],[2.71,0.635],[2.71,0.819],[2.866,0.819],[2.866,0.635],[3.025,0.635],[3.025,0.508],[2.866,0.508],[2.872,0.167],[2.913,0.12],[3.017,0.128],[3.022,0.004],[2.87,-0.01],[2.761,0.042],[2.713,0.158],[2.71,0.508]],[[3.479,0.936],[3.928,0.928],[4.024,0.894],[4.095,0.827],[4.13,0.726],[4.115,0.616],[4.067,0.551],[3.968,0.496],[4.09,0.446],[4.161,0.343],[4.151,0.165],[4.06,0.06],[3.869,0.002],[3.479,0.0]],[[3.645,0.556],[3.825,0.557],[3.921,0.589],[3.962,0.659],[3.948,0.745],[3.847,0.795],[3.645,0.799]],[[3.645,0.14],[3.849,0.143],[3.944,0.17],[4.001,0.246],[3.986,0.353],[3.875,0.408],[3.645,0.413]],[[4.329,0.635],[4.488,0.635],[4.488,0.0],[4.329,0.0]],[[4.307,0.851],[4.335,0.917],[4.407,0.946],[4.481,0.919],[4.51,0.851],[4.481,0.782],[4.407,0.755],[4.335,0.784]],[[4.681,0.635],[4.832,0.635],[4.832,0.533],[4.908,0.617],[5.004,0.652],[5.12,0.639],[5.199,0.588],[5.264,0.436],[5.266,0.0],[5.107,0.0],[5.101,0.422],[5.058,0.499],[4.988,0.521],[4.901,0.492],[4.849,0.412],[4.84,0.0],[4.681,0.0]],[[5.36,0.508],[5.36,0.635],[5.471,0.635],[5.471,0.819],[5.627,0.819],[5.627,0.635],[5.786,0.635],[5.786,0.508],[5.627,0.508],[5.632,0.167],[5.674,0.12],[5.778,0.128],[5.783,0.004],[5.63,-0.01],[5.521,0.042],[5.474,0.158],[5.471,0.508]],[[6.295,0.081],[6.214,0.011],[6.094,-0.016],[5.966,0.011],[5.889,0.073],[5.857,0.209],[5.913,0.311],[6.053,0.375],[6.292,0.397],[6.277,0.473],[6.192,0.525],[6.069,0.516],[5.973,0.456],[5.891,0.553],[5.914,0.572],[6.016,0.628],[6.16,0.653],[6.299,0.63],[6.386,0.567],[6.441,0.424],[6.443,0.0],[6.295,0.0]],[[6.292,0.29],[6.071,0.261],[6.023,0.221],[6.021,0.153],[6.094,0.107],[6.21,0.12],[6.277,0.188]],[[6.628,0.635],[6.779,0.635],[6.779,0.533],[6.855,0.617],[6.951,0.652],[7.067,0.639],[7.146,0.588],[7.211,0.436],[7.213,0.0],[7.054,0.0],[7.048,0.422],[7.005,0.499],[6.935,0.521],[6.848,0.492],[6.796,0.412],[6.787,0.0],[6.628,0.0]],[[8.043,0.635],[8.04,-0.009],[7.974,-0.196],[7.871,-0.28],[7.721,-0.316],[7.536,-0.296],[7.383,-0.223],[7.37,-0.213],[7.461,-0.09],[7.613,-0.172],[7.706,-0.179],[7.795,-0.156],[7.858,-0.093],[7.884,0.02],[7.882,0.085],[7.772,0.005],[7.619,-0.006],[7.522,0.027],[7.446,0.087],[7.383,0.192],[7.362,0.293],[7.375,0.425],[7.43,0.537],[7.52,0.616],[7.617,0.649],[7.774,0.636],[7.89,0.54],[7.893,0.635]],[[7.705,0.524],[7.627,0.508],[7.571,0.465],[7.522,0.321],[7.535,0.247],[7.58,0.172],[7.704,0.12],[7.782,0.137],[7.842,0.181],[7.893,0.321],[7.842,0.464],[7.783,0.508]]]},"BB":{"w":10.26,"p":[[[0.0,0.975],[0.467,0.967],[0.567,0.931],[0.642,0.861],[0.678,0.756],[0.662,0.641],[0.612,0.573],[0.51,0.517],[0.636,0.464],[0.711,0.357],[0.7,0.172],[0.605,0.062],[0.406,0.002],[0.0,0.0]],[[0.174,0.578],[0.361,0.58],[0.46,0.613],[0.504,0.687],[0.489,0.776],[0.384,0.828],[0.174,0.832]],[[0.174,0.146],[0.484,0.177],[0.543,0.257],[0.528,0.368],[0.412,0.425],[0.174,0.43]],[[1.668,0.358],[1.61,0.146],[1.459,0.014],[1.21,-0.02],[1.017,0.06],[0.925,0.172],[0.888,0.29],[0.883,0.975],[1.056,0.975],[1.067,0.28],[1.14,0.17],[1.275,0.131],[1.41,0.17],[1.483,0.28],[1.494,0.975],[1.668,0.975]],[[1.875,0.975],[2.048,0.975],[2.048,0.554],[2.46,0.975],[2.694,0.975],[2.238,0.525],[2.724,0.0],[2.481,0.0],[2.052,0.489],[2.048,0.0],[1.875,0.0]],[[2.824,0.975],[2.997,0.975],[2.997,0.0],[2.824,0.0]],[[3.409,0.824],[3.11,0.824],[3.11,0.975],[3.881,0.975],[3.881,0.824],[3.583,0.824],[3.583,0.0],[3.409,0.0]],[[4.306,0.975],[4.773,0.967],[4.873,0.931],[4.947,0.861],[4.984,0.756],[4.968,0.641],[4.918,0.573],[4.815,0.517],[4.942,0.464],[5.017,0.357],[5.006,0.172],[4.911,0.062],[4.712,0.002],[4.306,0.0]],[[4.479,0.578],[4.667,0.58],[4.766,0.613],[4.809,0.687],[4.794,0.776],[4.689,0.828],[4.479,0.832]],[[4.479,0.146],[4.79,0.177],[4.849,0.257],[4.834,0.368],[4.718,0.425],[4.479,0.43]],[[5.197,0.975],[5.37,0.975],[5.37,0.0],[5.197,0.0]],[[5.585,0.975],[5.815,0.975],[6.268,0.245],[6.271,0.975],[6.445,0.975],[6.445,0.0],[6.224,0.0],[5.762,0.753],[5.759,0.0],[5.585,0.0]],[[6.857,0.824],[6.558,0.824],[6.558,0.975],[7.329,0.975],[7.329,0.824],[7.03,0.824],[7.03,0.0],[6.857,0.0]],[[7.665,0.975],[7.815,0.975],[8.235,0.0],[8.037,0.0],[7.946,0.223],[7.523,0.223],[7.435,0.0],[7.241,0.0]],[[7.886,0.372],[7.735,0.769],[7.582,0.372]],[[8.332,0.975],[8.562,0.975],[9.015,0.245],[9.018,0.975],[9.191,0.975],[9.191,0.0],[8.971,0.0],[8.508,0.753],[8.505,0.0],[8.332,0.0]],[[10.26,0.051],[10.06,-0.012],[9.801,-0.019],[9.638,0.029],[9.481,0.147],[9.384,0.32],[9.361,0.536],[9.4,0.702],[9.511,0.862],[9.679,0.964],[9.888,1.0],[10.102,0.966],[10.259,0.877],[10.139,0.748],[9.95,0.842],[9.725,0.808],[9.597,0.68],[9.551,0.49],[9.575,0.346],[9.662,0.214],[9.779,0.148],[9.941,0.132],[10.092,0.165],[10.092,0.413],[9.887,0.413],[9.887,0.556],[10.26,0.556]]]},"mr":{"w":3.031,"p":[[[0.907,0.0],[0.912,0.708],[0.648,0.0],[0.479,0.0],[0.222,0.708],[0.227,0.0],[0.0,0.0],[0.0,1.0],[0.343,1.0],[0.571,0.359],[0.794,1.0],[1.143,1.0],[1.143,0.0]],[[1.884,0.0],[1.668,0.397],[1.586,0.397],[1.586,0.0],[1.349,0.0],[1.349,1.0],[1.871,0.985],[1.994,0.935],[2.08,0.842],[2.112,0.731],[2.093,0.587],[2.034,0.501],[1.905,0.428],[2.167,0.0]],[[1.858,0.631],[1.859,0.751],[1.802,0.793],[1.585,0.805],[1.585,0.572],[1.806,0.59]],[[3.031,0.336],[3.011,0.211],[2.955,0.11],[2.76,-0.011],[2.484,-0.002],[2.302,0.132],[2.244,0.298],[2.263,0.462],[2.596,1.0],[2.883,1.0],[2.633,0.651],[2.78,0.654],[2.914,0.589],[3.004,0.47]],[[2.794,0.33],[2.751,0.443],[2.638,0.487],[2.524,0.443],[2.48,0.329],[2.523,0.217],[2.637,0.171],[2.751,0.215]]]},"lal":{"w":11.21,"p":[[[0.131,0.116],[0.549,0.116],[0.549,0.0],[0.0,0.0],[0.0,0.936],[0.131,0.936]],[[1.06,0.406],[0.979,0.532],[0.843,0.536],[0.726,0.471],[0.66,0.55],[0.886,0.643],[1.115,0.573],[1.176,0.438],[1.188,0.0],[1.075,0.0],[1.065,0.09],[0.878,-0.015],[0.664,0.059],[0.623,0.177],[0.678,0.306]],[[1.029,0.299],[0.8,0.261],[0.761,0.134],[0.841,0.085],[0.969,0.101],[1.052,0.207]],[[1.513,0.0],[1.389,0.0],[1.389,1.0],[1.513,1.0]],[[2.172,0.0],[2.167,0.103],[1.986,-0.016],[1.854,0.003],[1.77,0.072],[1.725,0.217],[1.725,0.627],[1.849,0.627],[1.858,0.193],[1.9,0.118],[1.992,0.087],[2.143,0.195],[2.16,0.627],[2.284,0.627],[2.29,0.0]],[[2.89,0.406],[2.809,0.532],[2.674,0.536],[2.557,0.471],[2.491,0.55],[2.717,0.643],[2.946,0.573],[3.007,0.438],[3.018,0.0],[2.906,0.0],[2.895,0.09],[2.709,-0.015],[2.495,0.059],[2.454,0.177],[2.508,0.306]],[[2.86,0.299],[2.63,0.261],[2.592,0.134],[2.672,0.085],[2.799,0.101],[2.883,0.207]],[[3.329,0.627],[3.335,0.524],[3.529,0.644],[3.731,0.555],[3.774,0.43],[3.776,0.0],[3.652,0.0],[3.643,0.434],[3.591,0.517],[3.509,0.54],[3.408,0.504],[3.349,0.402],[3.341,0.0],[3.217,0.0],[3.212,0.627]],[[4.808,0.217],[5.087,0.936],[5.291,0.936],[5.291,0.0],[5.16,0.0],[5.16,0.783],[4.846,0.0],[4.763,0.0],[4.451,0.783],[4.451,0.0],[4.324,0.0],[4.324,0.936],[4.528,0.936]],[[6.147,0.315],[6.049,0.076],[5.808,-0.017],[5.567,0.076],[5.471,0.315],[5.567,0.552],[5.808,0.644],[6.049,0.552]],[[6.017,0.315],[5.963,0.473],[5.808,0.541],[5.653,0.473],[5.599,0.315],[5.664,0.144],[5.808,0.087],[5.952,0.144]],[[6.431,0.627],[6.436,0.524],[6.63,0.644],[6.832,0.555],[6.876,0.43],[6.878,0.0],[6.754,0.0],[6.745,0.434],[6.693,0.517],[6.611,0.54],[6.51,0.504],[6.45,0.402],[6.443,0.0],[6.319,0.0],[6.313,0.627]],[[7.723,0.315],[7.626,0.076],[7.385,-0.017],[7.144,0.076],[7.047,0.315],[7.144,0.552],[7.385,0.644],[7.626,0.552]],[[7.594,0.315],[7.539,0.473],[7.385,0.541],[7.23,0.473],[7.176,0.315],[7.241,0.144],[7.385,0.087],[7.528,0.144]],[[7.895,0.0],[7.89,0.627],[8.008,0.627],[8.017,0.521],[8.115,0.623],[8.258,0.639],[8.252,0.524],[8.117,0.514],[8.035,0.42],[8.02,0.0]],[[8.809,0.369],[8.764,0.495],[8.633,0.546],[8.498,0.495],[8.436,0.369]],[[8.854,0.557],[8.934,0.276],[8.436,0.276],[8.478,0.163],[8.577,0.095],[8.71,0.096],[8.823,0.181],[8.91,0.111],[8.791,0.014],[8.64,-0.017],[8.403,0.073],[8.309,0.312],[8.402,0.552],[8.633,0.644]],[[9.235,0.0],[9.111,0.0],[9.111,1.0],[9.235,1.0]],[[9.92,0.524],[10.341,0.936],[10.522,0.936],[10.067,0.508],[10.55,0.0],[10.362,0.0],[9.923,0.484],[9.92,0.0],[9.79,0.0],[9.79,0.936],[9.92,0.936]],[[10.792,0.116],[11.21,0.116],[11.21,0.0],[10.661,0.0],[10.661,0.936],[10.792,0.936]]]},"well":{"w":4.968,"p":[[[0.923,0.0],[0.705,0.0],[0.575,0.41],[0.446,0.0],[0.227,0.0],[0.0,0.659],[0.234,0.659],[0.348,0.242],[0.47,0.659],[0.688,0.659],[0.809,0.242],[0.927,0.659],[1.152,0.659]],[[1.69,0.405],[1.658,0.493],[1.561,0.53],[1.456,0.493],[1.411,0.405]],[[1.866,0.472],[1.889,0.27],[1.411,0.27],[1.44,0.203],[1.513,0.155],[1.625,0.152],[1.714,0.214],[1.865,0.119],[1.743,0.015],[1.566,-0.021],[1.426,0.002],[1.31,0.069],[1.232,0.179],[1.204,0.327],[1.231,0.473],[1.307,0.584],[1.419,0.655],[1.56,0.68],[1.693,0.655],[1.798,0.585]],[[2.028,0.0],[2.028,1.0],[2.247,1.0],[2.247,0.0]],[[2.422,0.0],[2.422,1.0],[2.641,1.0],[2.641,0.0]],[[3.512,0.332],[3.483,0.186],[3.403,0.075],[3.287,0.004],[3.145,-0.021],[3.005,0.004],[2.888,0.075],[2.809,0.186],[2.78,0.332],[2.809,0.478],[2.888,0.587],[3.005,0.656],[3.145,0.68],[3.287,0.656],[3.403,0.587],[3.483,0.478]],[[3.303,0.332],[3.253,0.457],[3.145,0.5],[3.038,0.457],[2.991,0.332],[3.039,0.206],[3.147,0.161],[3.255,0.206]],[[4.083,0.0],[4.083,0.091],[4.005,0.015],[3.882,-0.018],[3.77,0.005],[3.686,0.082],[3.643,0.231],[3.643,0.659],[3.861,0.659],[3.867,0.239],[3.903,0.177],[3.959,0.161],[4.033,0.188],[4.071,0.26],[4.075,0.659],[4.292,0.659],[4.292,0.0]],[[4.849,0.464],[4.712,0.524],[4.646,0.506],[4.63,0.471],[4.658,0.431],[4.867,0.361],[4.934,0.299],[4.956,0.157],[4.885,0.04],[4.779,-0.009],[4.646,-0.02],[4.49,0.016],[4.391,0.081],[4.513,0.209],[4.656,0.136],[4.727,0.147],[4.751,0.18],[4.732,0.23],[4.526,0.3],[4.447,0.38],[4.434,0.504],[4.504,0.617],[4.665,0.678],[4.876,0.647],[4.968,0.587]]]},"stesen":{"w":10.291,"p":[[[0.548,0.741],[0.454,0.807],[0.329,0.817],[0.239,0.77],[0.211,0.681],[0.26,0.6],[0.519,0.499],[0.626,0.408],[0.662,0.246],[0.61,0.102],[0.5,0.013],[0.349,-0.023],[0.178,-0.002],[0.05,0.062],[0.0,0.11],[0.119,0.221],[0.211,0.145],[0.336,0.118],[0.448,0.157],[0.493,0.242],[0.482,0.308],[0.441,0.353],[0.177,0.459],[0.081,0.541],[0.041,0.685],[0.083,0.828],[0.235,0.936],[0.47,0.951],[0.656,0.86]],[[0.722,0.508],[0.722,0.635],[0.833,0.635],[0.833,0.819],[0.989,0.819],[0.989,0.635],[1.148,0.635],[1.148,0.508],[0.989,0.508],[0.995,0.167],[1.036,0.12],[1.14,0.128],[1.145,0.004],[0.993,-0.01],[0.884,0.042],[0.836,0.158],[0.833,0.508]],[[1.71,0.381],[1.667,0.496],[1.561,0.534],[1.44,0.491],[1.385,0.381]],[[1.846,0.46],[1.868,0.267],[1.385,0.267],[1.417,0.183],[1.5,0.123],[1.631,0.119],[1.734,0.193],[1.84,0.108],[1.751,0.027],[1.567,-0.018],[1.431,0.005],[1.323,0.07],[1.252,0.174],[1.226,0.313],[1.252,0.453],[1.323,0.56],[1.429,0.629],[1.562,0.653],[1.685,0.632],[1.782,0.567]],[[2.37,0.466],[2.231,0.534],[2.15,0.511],[2.13,0.466],[2.152,0.42],[2.367,0.349],[2.446,0.284],[2.469,0.149],[2.406,0.04],[2.308,-0.007],[2.178,-0.017],[2.036,0.02],[1.947,0.086],[2.052,0.184],[2.194,0.105],[2.276,0.118],[2.315,0.164],[2.293,0.229],[2.088,0.297],[2.005,0.364],[1.986,0.491],[2.048,0.595],[2.198,0.652],[2.37,0.63],[2.474,0.557]],[[3.057,0.381],[3.013,0.496],[2.907,0.534],[2.786,0.491],[2.731,0.381]],[[3.192,0.46],[3.214,0.267],[2.731,0.267],[2.763,0.183],[2.847,0.123],[2.977,0.119],[3.081,0.193],[3.186,0.108],[3.098,0.027],[2.914,-0.018],[2.778,0.005],[2.67,0.07],[2.599,0.174],[2.573,0.313],[2.599,0.453],[2.669,0.56],[2.776,0.629],[2.909,0.653],[3.031,0.632],[3.128,0.567]],[[3.369,0.635],[3.52,0.635],[3.52,0.533],[3.596,0.617],[3.692,0.652],[3.808,0.639],[3.887,0.588],[3.951,0.436],[3.954,0.0],[3.795,0.0],[3.789,0.422],[3.746,0.499],[3.676,0.521],[3.589,0.492],[3.537,0.412],[3.528,0.0],[3.369,0.0]],[[4.477,0.936],[4.644,0.936],[4.644,0.532],[5.04,0.936],[5.264,0.936],[4.827,0.504],[5.294,0.0],[5.059,0.0],[4.648,0.47],[4.644,0.0],[4.477,0.0]],[[5.788,0.381],[5.745,0.496],[5.639,0.534],[5.518,0.491],[5.463,0.381]],[[5.924,0.46],[5.946,0.267],[5.463,0.267],[5.494,0.183],[5.578,0.123],[5.709,0.119],[5.812,0.193],[5.918,0.108],[5.829,0.027],[5.645,-0.018],[5.509,0.005],[5.401,0.07],[5.33,0.174],[5.304,0.313],[5.33,0.453],[5.401,0.56],[5.507,0.629],[5.64,0.653],[5.762,0.632],[5.86,0.567]],[[6.448,0.466],[6.309,0.534],[6.228,0.511],[6.208,0.466],[6.23,0.42],[6.445,0.349],[6.524,0.284],[6.547,0.149],[6.484,0.04],[6.386,-0.007],[6.256,-0.017],[6.114,0.02],[6.025,0.086],[6.13,0.184],[6.272,0.105],[6.354,0.118],[6.393,0.164],[6.371,0.229],[6.166,0.297],[6.083,0.364],[6.064,0.491],[6.126,0.595],[6.276,0.652],[6.448,0.63],[6.552,0.557]],[[6.69,0.635],[6.849,0.635],[6.849,0.0],[6.69,0.0]],[[6.668,0.851],[6.696,0.917],[6.768,0.946],[6.842,0.919],[6.872,0.851],[6.842,0.782],[6.768,0.755],[6.696,0.784]],[[7.395,0.653],[7.535,0.612],[7.61,0.51],[7.63,0.0],[7.471,0.0],[7.465,0.418],[7.423,0.495],[7.353,0.517],[7.266,0.489],[7.213,0.409],[7.204,0.0],[7.045,0.0],[7.045,1.0],[7.204,1.0],[7.204,0.546],[7.285,0.626]],[[8.209,0.081],[8.128,0.011],[8.008,-0.016],[7.88,0.011],[7.803,0.073],[7.771,0.209],[7.827,0.311],[7.967,0.375],[8.206,0.397],[8.191,0.473],[8.106,0.525],[7.983,0.516],[7.887,0.456],[7.805,0.553],[7.828,0.572],[7.93,0.628],[8.074,0.653],[8.213,0.63],[8.3,0.567],[8.355,0.424],[8.357,0.0],[8.209,0.0]],[[8.206,0.29],[7.985,0.261],[7.937,0.221],[7.935,0.153],[8.008,0.107],[8.124,0.12],[8.191,0.188]],[[8.438,0.508],[8.438,0.635],[8.549,0.635],[8.549,0.819],[8.705,0.819],[8.705,0.635],[8.864,0.635],[8.864,0.508],[8.705,0.508],[8.71,0.167],[8.752,0.12],[8.856,0.128],[8.861,0.004],[8.708,-0.01],[8.599,0.042],[8.552,0.158],[8.549,0.508]],[[9.373,0.081],[9.292,0.011],[9.172,-0.016],[9.044,0.011],[8.967,0.073],[8.935,0.209],[8.991,0.311],[9.131,0.375],[9.37,0.397],[9.355,0.473],[9.27,0.525],[9.147,0.516],[9.051,0.456],[8.969,0.553],[8.992,0.572],[9.094,0.628],[9.238,0.653],[9.377,0.63],[9.464,0.567],[9.519,0.424],[9.521,0.0],[9.373,0.0]],[[9.37,0.29],[9.149,0.261],[9.101,0.221],[9.099,0.153],[9.172,0.107],[9.288,0.12],[9.355,0.188]],[[9.706,0.635],[9.857,0.635],[9.857,0.533],[9.933,0.617],[10.029,0.652],[10.145,0.639],[10.224,0.588],[10.289,0.436],[10.291,0.0],[10.132,0.0],[10.126,0.422],[10.083,0.499],[10.013,0.521],[9.926,0.492],[9.874,0.412],[9.865,0.0],[9.706,0.0]]]},"kl":{"w":6.038,"p":[[[0.321,0.387],[0.319,0.0],[0.0,0.0],[0.0,0.973],[0.317,0.973],[0.317,0.614],[0.58,0.973],[0.964,0.973],[0.599,0.527],[0.982,0.0],[0.581,0.0]],[[1.048,0.973],[1.378,0.973],[1.378,0.28],[1.701,0.28],[1.701,0.0],[1.048,0.0]],[[2.607,-0.025],[2.394,0.011],[2.223,0.113],[2.11,0.275],[2.069,0.486],[2.11,0.698],[2.223,0.86],[2.39,0.964],[2.596,1.0],[2.812,0.963],[2.979,0.861],[2.788,0.632],[2.717,0.689],[2.639,0.709],[2.553,0.7],[2.471,0.649],[2.424,0.578],[2.407,0.486],[2.415,0.411],[2.459,0.321],[2.546,0.267],[2.637,0.257],[2.706,0.271],[2.706,0.345],[2.549,0.345],[2.549,0.602],[2.996,0.602],[2.996,0.07],[2.822,0.003]],[[3.159,0.973],[3.489,0.973],[3.489,0.0],[3.159,0.0]],[[3.99,0.596],[4.287,0.596],[4.287,0.33],[3.992,0.33],[3.992,0.0],[3.67,0.0],[3.67,0.973],[4.327,0.973],[4.327,0.699],[3.99,0.699]],[[4.953,0.0],[4.626,0.0],[4.626,0.696],[4.387,0.696],[4.387,0.973],[5.192,0.973],[5.192,0.696],[4.953,0.696]],[[5.611,-0.027],[5.385,0.013],[5.202,0.119],[5.401,0.337],[5.47,0.282],[5.562,0.246],[5.641,0.245],[5.679,0.269],[5.68,0.302],[5.656,0.326],[5.434,0.412],[5.336,0.477],[5.28,0.556],[5.26,0.666],[5.297,0.82],[5.392,0.924],[5.523,0.982],[5.706,0.999],[5.902,0.947],[6.038,0.856],[5.835,0.648],[5.773,0.702],[5.7,0.729],[5.619,0.726],[5.588,0.688],[5.611,0.655],[5.839,0.57],[5.937,0.502],[6.001,0.402],[6.011,0.286],[5.977,0.167],[5.885,0.058],[5.757,-0.006]]]},"my":{"w":6.694,"p":[[[0.504,0.226],[0.795,0.975],[1.007,0.975],[1.007,0.0],[0.87,0.0],[0.87,0.815],[0.544,0.0],[0.457,0.0],[0.132,0.815],[0.132,0.0],[0.0,0.0],[0.0,0.975],[0.212,0.975]],[[1.284,0.0],[1.132,0.0],[1.555,0.975],[1.679,0.975],[2.098,0.0],[1.943,0.0],[1.844,0.24],[1.382,0.24]],[[1.43,0.36],[1.795,0.36],[1.613,0.817]],[[2.359,0.121],[2.795,0.121],[2.795,0.0],[2.223,0.0],[2.223,0.975],[2.359,0.975]],[[2.967,0.0],[2.815,0.0],[3.238,0.975],[3.362,0.975],[3.781,0.0],[3.627,0.0],[3.527,0.24],[3.065,0.24]],[[3.113,0.36],[3.478,0.36],[3.296,0.817]],[[4.204,0.0],[4.066,0.0],[4.066,0.422],[3.701,0.975],[3.869,0.975],[4.139,0.534],[4.41,0.975],[4.569,0.975],[4.204,0.422]],[[5.168,0.795],[5.069,0.869],[4.924,0.88],[4.82,0.82],[4.788,0.712],[4.846,0.615],[5.224,0.427],[5.274,0.271],[5.234,0.118],[5.131,0.021],[4.988,-0.022],[4.694,0.045],[4.616,0.117],[4.722,0.207],[4.837,0.113],[4.967,0.094],[5.092,0.15],[5.135,0.259],[5.078,0.374],[4.692,0.575],[4.65,0.722],[4.692,0.867],[4.841,0.977],[5.051,0.995],[5.264,0.888]],[[5.603,0.0],[5.467,0.0],[5.467,0.975],[5.603,0.975]],[[5.88,0.0],[5.729,0.0],[6.151,0.975],[6.275,0.975],[6.694,0.0],[6.54,0.0],[6.441,0.24],[5.978,0.24]],[[6.026,0.36],[6.391,0.36],[6.209,0.817]]]},"zain":{"w":9.974,"p":[[[0.0,0.273],[0.364,0.702],[0.015,0.702],[0.015,0.973],[0.791,0.973],[0.791,0.736],[0.404,0.279],[0.802,0.279],[0.802,0.0],[0.0,0.0]],[[1.224,0.973],[1.571,0.973],[1.951,0.0],[1.595,0.0],[1.544,0.143],[1.235,0.143],[1.187,0.0],[0.841,0.0]],[[1.393,0.633],[1.313,0.393],[1.471,0.393]],[[2.019,0.973],[2.349,0.973],[2.349,0.0],[2.019,0.0]],[[2.53,0.973],[2.856,0.973],[3.133,0.479],[3.125,0.973],[3.435,0.973],[3.435,0.0],[3.102,0.0],[2.832,0.464],[2.841,0.0],[2.53,0.0]],[[4.206,0.973],[4.554,0.973],[4.933,0.0],[4.577,0.0],[4.526,0.143],[4.217,0.143],[4.169,0.0],[3.823,0.0]],[[4.375,0.633],[4.295,0.393],[4.453,0.393]],[[5.001,0.973],[5.331,0.973],[5.331,0.28],[5.654,0.28],[5.654,0.0],[5.001,0.0]],[[6.074,-0.027],[5.848,0.013],[5.665,0.119],[5.864,0.337],[5.933,0.282],[6.025,0.246],[6.104,0.245],[6.142,0.269],[6.143,0.302],[6.118,0.326],[5.897,0.412],[5.799,0.477],[5.743,0.556],[5.722,0.666],[5.76,0.82],[5.855,0.924],[5.986,0.982],[6.169,0.999],[6.365,0.947],[6.501,0.856],[6.298,0.648],[6.236,0.702],[6.163,0.729],[6.082,0.726],[6.051,0.688],[6.073,0.655],[6.302,0.57],[6.4,0.502],[6.464,0.402],[6.474,0.286],[6.44,0.167],[6.348,0.058],[6.22,-0.006]],[[7.196,0.369],[6.93,0.369],[6.93,0.0],[6.603,0.0],[6.603,0.973],[6.929,0.973],[6.929,0.643],[7.195,0.643],[7.195,0.973],[7.523,0.973],[7.523,0.0],[7.196,0.0]],[[7.975,0.973],[8.323,0.973],[8.702,0.0],[8.346,0.0],[8.295,0.143],[7.986,0.143],[7.938,0.0],[7.592,0.0]],[[8.144,0.633],[8.064,0.393],[8.222,0.393]],[[9.06,0.549],[9.075,0.0],[8.771,0.0],[8.771,0.973],[9.198,0.973],[9.374,0.449],[9.533,0.973],[9.974,0.973],[9.974,0.0],[9.657,0.0],[9.658,0.548],[9.477,0.0],[9.246,0.0]]]},"fast":{"w":3.345,"p":[[[0.32,0.596],[0.617,0.596],[0.617,0.33],[0.321,0.33],[0.321,0.0],[0.0,0.0],[0.0,0.973],[0.657,0.973],[0.657,0.699],[0.32,0.699]],[[0.994,0.973],[1.342,0.973],[1.721,0.0],[1.365,0.0],[1.315,0.143],[1.005,0.143],[0.957,0.0],[0.611,0.0]],[[1.163,0.633],[1.084,0.393],[1.242,0.393]],[[2.108,-0.027],[1.882,0.013],[1.699,0.119],[1.898,0.337],[2.059,0.246],[2.176,0.269],[2.153,0.326],[1.833,0.477],[1.777,0.556],[1.757,0.666],[1.794,0.82],[1.889,0.924],[2.02,0.982],[2.203,0.999],[2.399,0.947],[2.536,0.856],[2.332,0.648],[2.197,0.729],[2.116,0.726],[2.085,0.688],[2.434,0.502],[2.498,0.402],[2.508,0.286],[2.474,0.167],[2.382,0.058],[2.254,-0.006]],[[3.106,0.0],[2.779,0.0],[2.779,0.696],[2.54,0.696],[2.54,0.973],[3.345,0.973],[3.345,0.696],[3.106,0.696]]]},"food":{"w":4.092,"p":[[[0.32,0.596],[0.617,0.596],[0.617,0.33],[0.321,0.33],[0.321,0.0],[0.0,0.0],[0.0,0.973],[0.657,0.973],[0.657,0.699],[0.32,0.699]],[[0.754,0.492],[0.795,0.703],[0.909,0.863],[1.08,0.964],[1.294,1.0],[1.508,0.964],[1.68,0.863],[1.794,0.703],[1.835,0.492],[1.794,0.279],[1.68,0.115],[1.508,0.01],[1.294,-0.027],[1.08,0.01],[0.909,0.115],[0.795,0.279]],[[1.102,0.492],[1.156,0.335],[1.294,0.275],[1.431,0.335],[1.486,0.492],[1.431,0.644],[1.294,0.701],[1.156,0.644]],[[1.929,0.492],[1.97,0.703],[2.083,0.863],[2.254,0.964],[2.468,1.0],[2.683,0.964],[2.854,0.863],[2.968,0.703],[3.01,0.492],[2.968,0.279],[2.854,0.115],[2.683,0.01],[2.468,-0.027],[2.254,0.01],[2.083,0.115],[1.97,0.279]],[[2.276,0.492],[2.33,0.335],[2.468,0.275],[2.606,0.335],[2.661,0.492],[2.606,0.644],[2.468,0.701],[2.33,0.644]],[[3.147,0.0],[3.147,0.973],[3.688,0.958],[3.847,0.911],[3.975,0.821],[4.061,0.685],[4.092,0.492],[4.063,0.309],[3.953,0.143],[3.822,0.057],[3.664,0.01]],[[3.462,0.695],[3.462,0.28],[3.672,0.312],[3.751,0.414],[3.739,0.593],[3.643,0.676]]]},"sultan":{"w":7.608,"p":[[[0.383,0.973],[0.731,0.973],[1.11,0.0],[0.754,0.0],[0.703,0.143],[0.394,0.143],[0.346,0.0],[0.0,0.0]],[[0.552,0.633],[0.473,0.393],[0.631,0.393]],[[1.179,0.973],[1.508,0.973],[1.508,0.28],[1.831,0.28],[1.831,0.0],[1.179,0.0]],[[1.834,0.51],[2.213,0.51],[2.213,0.273],[1.834,0.273]],[[2.647,-0.027],[2.421,0.013],[2.238,0.119],[2.437,0.337],[2.506,0.282],[2.598,0.246],[2.677,0.245],[2.715,0.269],[2.716,0.302],[2.691,0.326],[2.47,0.412],[2.372,0.477],[2.316,0.556],[2.295,0.666],[2.332,0.82],[2.428,0.924],[2.559,0.982],[2.742,0.999],[2.938,0.947],[3.074,0.856],[2.871,0.648],[2.808,0.702],[2.736,0.729],[2.655,0.726],[2.624,0.688],[2.646,0.655],[2.874,0.57],[2.972,0.502],[3.037,0.402],[3.047,0.286],[3.013,0.167],[2.921,0.058],[2.793,-0.006]],[[3.739,-0.016],[3.486,-0.016],[3.351,0.033],[3.273,0.091],[3.202,0.191],[3.163,0.348],[3.162,0.973],[3.489,0.973],[3.494,0.366],[3.537,0.294],[3.618,0.269],[3.699,0.294],[3.742,0.366],[3.747,0.973],[4.073,0.973],[4.072,0.348],[4.03,0.191],[3.956,0.091],[3.877,0.033]],[[4.24,0.973],[4.57,0.973],[4.57,0.28],[4.893,0.28],[4.893,0.0],[4.24,0.0]],[[5.38,0.0],[5.054,0.0],[5.054,0.696],[4.815,0.696],[4.815,0.973],[5.619,0.973],[5.619,0.696],[5.38,0.696]],[[5.908,0.973],[6.255,0.973],[6.635,0.0],[6.279,0.0],[6.228,0.143],[5.919,0.143],[5.871,0.0],[5.525,0.0]],[[6.077,0.633],[5.997,0.393],[6.155,0.393]],[[6.703,0.973],[7.029,0.973],[7.306,0.479],[7.298,0.973],[7.608,0.973],[7.608,0.0],[7.275,0.0],[7.005,0.464],[7.014,0.0],[6.703,0.0]]]},"churros":{"w":5.324,"p":[[[0.014,0.342],[0.014,0.596],[0.076,0.741],[0.177,0.853],[0.31,0.928],[0.427,0.957],[0.594,0.957],[0.752,0.913],[0.876,0.833],[0.683,0.6],[0.6,0.659],[0.482,0.666],[0.394,0.616],[0.344,0.521],[0.348,0.401],[0.417,0.304],[0.483,0.274],[0.569,0.272],[0.683,0.344],[0.876,0.112],[0.72,0.011],[0.467,-0.025],[0.348,-0.004],[0.207,0.063],[0.057,0.231]],[[1.444,0.714],[1.584,0.677],[1.67,0.566],[1.693,0.444],[1.693,0.0],[1.386,0.0],[1.384,0.408],[1.362,0.452],[1.32,0.466],[1.273,0.442],[1.252,0.388],[1.251,0.0],[0.946,0.0],[0.946,1.0],[1.251,1.0],[1.251,0.619],[1.35,0.696]],[[2.563,0.0],[2.266,0.0],[2.266,0.077],[2.185,0.01],[2.091,-0.017],[1.985,-0.009],[1.893,0.044],[1.847,0.11],[1.82,0.21],[1.816,0.696],[2.123,0.696],[2.126,0.291],[2.147,0.246],[2.189,0.233],[2.231,0.248],[2.255,0.294],[2.258,0.696],[2.563,0.696]],[[2.704,0.696],[2.997,0.696],[3.0,0.616],[3.085,0.696],[3.229,0.708],[3.205,0.448],[3.077,0.444],[3.015,0.375],[3.009,0.0],[2.704,0.0]],[[3.292,0.696],[3.586,0.696],[3.589,0.616],[3.674,0.696],[3.817,0.708],[3.794,0.448],[3.666,0.444],[3.604,0.375],[3.598,0.0],[3.292,0.0]],[[4.623,0.351],[4.591,0.19],[4.503,0.072],[4.376,-0.001],[4.225,-0.026],[4.075,-0.001],[3.948,0.072],[3.862,0.19],[3.829,0.351],[3.862,0.509],[3.948,0.626],[4.075,0.698],[4.225,0.722],[4.376,0.698],[4.503,0.626],[4.591,0.509]],[[4.225,0.466],[4.143,0.431],[4.112,0.351],[4.144,0.267],[4.226,0.233],[4.308,0.267],[4.34,0.351],[4.307,0.431]],[[5.305,0.221],[5.263,0.085],[5.122,-0.008],[4.891,-0.017],[4.697,0.055],[4.671,0.073],[4.82,0.246],[4.945,0.184],[5.002,0.185],[5.021,0.209],[4.997,0.236],[4.83,0.29],[4.75,0.358],[4.716,0.472],[4.745,0.587],[4.839,0.676],[5.002,0.722],[5.181,0.698],[5.324,0.632],[5.181,0.462],[5.06,0.506],[5.009,0.501],[4.995,0.478],[5.237,0.371],[5.287,0.308]]]},"yay":{"w":14.074,"p":[[[0.366,0.423],[0.0,0.975],[0.212,0.975],[0.457,0.565],[0.705,0.975],[0.906,0.975],[0.54,0.423],[0.54,0.0],[0.366,0.0]],[[1.211,0.975],[1.361,0.975],[1.781,0.0],[1.583,0.0],[1.492,0.223],[1.069,0.223],[0.981,0.0],[0.786,0.0]],[[1.431,0.372],[1.281,0.769],[1.128,0.372]],[[2.03,0.423],[1.664,0.975],[1.876,0.975],[2.121,0.565],[2.369,0.975],[2.57,0.975],[2.204,0.423],[2.204,0.0],[2.03,0.0]],[[2.875,0.975],[3.025,0.975],[3.445,0.0],[3.246,0.0],[3.156,0.223],[2.733,0.223],[2.645,0.0],[2.45,0.0]],[[3.095,0.372],[2.945,0.769],[2.792,0.372]],[[4.038,0.771],[3.941,0.84],[3.811,0.851],[3.717,0.802],[3.688,0.709],[3.739,0.625],[4.009,0.52],[4.12,0.425],[4.157,0.256],[4.103,0.106],[3.988,0.013],[3.831,-0.024],[3.654,-0.002],[3.52,0.065],[3.468,0.114],[3.592,0.23],[3.688,0.152],[3.818,0.123],[3.935,0.163],[3.981,0.252],[3.928,0.368],[3.652,0.478],[3.553,0.564],[3.511,0.713],[3.555,0.862],[3.712,0.975],[3.958,0.991],[4.151,0.895]],[[4.638,0.975],[4.788,0.975],[5.208,0.0],[5.01,0.0],[4.919,0.223],[4.496,0.223],[4.408,0.0],[4.213,0.0]],[[4.858,0.372],[4.708,0.769],[4.555,0.372]],[[5.304,0.975],[5.534,0.975],[5.987,0.245],[5.99,0.975],[6.164,0.975],[6.164,0.0],[5.943,0.0],[5.481,0.753],[5.478,0.0],[5.304,0.0]],[[7.22,0.771],[7.122,0.84],[6.993,0.851],[6.899,0.802],[6.87,0.709],[6.921,0.625],[7.191,0.52],[7.302,0.425],[7.339,0.256],[7.285,0.106],[7.17,0.013],[7.013,-0.024],[6.835,-0.002],[6.702,0.065],[6.65,0.114],[6.774,0.23],[6.87,0.152],[7.0,0.123],[7.116,0.163],[7.163,0.252],[7.109,0.368],[6.834,0.478],[6.734,0.564],[6.693,0.713],[6.737,0.862],[6.894,0.975],[7.139,0.991],[7.333,0.895]],[[7.514,0.975],[8.16,0.975],[8.16,0.824],[7.687,0.824],[7.687,0.576],[8.135,0.576],[8.135,0.43],[7.687,0.43],[7.687,0.154],[8.184,0.154],[8.184,0.0],[7.514,0.0]],[[8.354,0.975],[8.527,0.975],[8.527,0.154],[8.942,0.154],[8.942,0.0],[8.354,0.0]],[[9.363,0.975],[9.514,0.975],[9.934,0.0],[9.735,0.0],[9.644,0.223],[9.222,0.223],[9.133,0.0],[8.939,0.0]],[[9.584,0.372],[9.434,0.769],[9.281,0.372]],[[10.03,0.975],[10.26,0.975],[10.713,0.245],[10.716,0.975],[10.89,0.975],[10.89,0.0],[10.669,0.0],[10.206,0.753],[10.204,0.0],[10.03,0.0]],[[11.958,0.051],[11.759,-0.012],[11.499,-0.019],[11.336,0.029],[11.179,0.147],[11.083,0.32],[11.059,0.536],[11.098,0.702],[11.21,0.862],[11.377,0.964],[11.587,1.0],[11.801,0.966],[11.957,0.877],[11.837,0.748],[11.649,0.842],[11.424,0.808],[11.296,0.68],[11.249,0.49],[11.273,0.346],[11.361,0.214],[11.477,0.148],[11.64,0.132],[11.79,0.165],[11.79,0.413],[11.585,0.413],[11.585,0.556],[11.958,0.556]],[[12.122,0.49],[12.162,0.702],[12.27,0.862],[12.436,0.964],[12.644,1.0],[12.855,0.964],[13.022,0.862],[13.131,0.702],[13.171,0.49],[13.131,0.282],[13.022,0.119],[12.855,0.013],[12.644,-0.025],[12.436,0.013],[12.27,0.119],[12.162,0.282]],[[12.311,0.49],[12.335,0.346],[12.404,0.233],[12.51,0.158],[12.646,0.131],[12.782,0.158],[12.889,0.233],[12.958,0.346],[12.982,0.49],[12.958,0.631],[12.89,0.744],[12.783,0.82],[12.646,0.847],[12.509,0.82],[12.403,0.744],[12.335,0.631]],[[13.339,0.975],[13.785,0.966],[13.905,0.926],[13.994,0.847],[14.036,0.725],[14.015,0.582],[13.951,0.498],[13.814,0.432],[14.074,0.0],[13.865,0.0],[13.639,0.413],[13.512,0.413],[13.512,0.0],[13.339,0.0]],[[13.654,0.555],[13.827,0.604],[13.86,0.664],[13.852,0.752],[13.751,0.821],[13.512,0.829],[13.512,0.555]]]}};
+const ST = { o: [-134.05, -33], u: [.3516, .9362], len: 70.6 };   // length from OpenStreetMap's outline and the aerial photograph
+const stP = (w, t, z) => { const p = [ST.o[0] + ST.u[1] * w + ST.u[0] * t, ST.o[1] - ST.u[0] * w + ST.u[1] * t]; return z === undefined ? p : [...p, z]; };
+const stT = p => (p[0] - ST.o[0]) * ST.u[0] + (p[1] - ST.o[1]) * ST.u[1];
+const stBox = (w0, w1, t0, t1) => [stP(w0, t0), stP(w1, t0), stP(w1, t1), stP(w0, t1)];
+MONO.station = stBox(-10.8, 9.3, -ST.len, .4);
+// many outlines, or many lines, as one path
+const onePath = (rings, col) => rings.length ? fill(rings.map(r => pd(r)).join(''), col) : '';
+const oneLine = (ls, col, w) => ls.length ? '<path d="' + ls.map(l => pd(l, false)).join('') + '" fill="none" stroke="' + col + '" style="stroke-width:' + w + '"/>' : '';
+const onFace = (f, t0, t1, z0, z1, k) => [along(f, t0, k, z0), along(f, t1, k, z0), along(f, t1, k, z1), along(f, t0, k, z1)];
+// traced lettering A centred at t on face f, baseline z, cap height h
+const faceArt = (f, t, z, h, k, A, col) => onePath(A.p.map(r => r.map(([x, y]) => along(f, t + (x - A.w / 2) * h, k, z + y * h))), col);
+const heartPts = (cx, cy, r) => Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 2 * Math.PI; return [cx + r * Math.sin(a) ** 3, cy + r * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16]; });
+const nearLast = (list, at) => list.sort((p, q) => depthOf([...at(p), 0]) - depthOf([...at(q), 0]));
+// the station's name board: white and green, "Bukit Bintang", MR6 and the line's name
+function stationName(f, t, z, W, H, k, col) {
+  const l = t - W / 2 + H * .95, r = t + W / 2 - H * .85, m = (l + r) / 2, h = Math.min(H * .34, (r - l) * .92 / SIGN_ART.bb.w);
+  return panel(f, t - W / 2, t + W / 2, z, z + H, '#f6f7f3', k, .1) + panel(f, t - W / 2 + H * .85, t + W / 2, z + H * .34, z + H, col, k + .01, 0)
+    + panel(f, t - W / 2 + H * .18, t - W / 2 + H * .68, z + H * .4, z + H * .9, col, k + .01, 0)
+    + faceArt(f, m, z + H * .67 - h / 2, h, k + .03, SIGN_ART.bb, '#ffffff') + faceArt(f, t + W / 2 - H * .45, z + H * .57, H * .2, k + .03, SIGN_ART.mr, '#ffffff')
+    + faceArt(f, m, z + H * .1, Math.min(H * .16, h * .55), k + .03, SIGN_ART.lal, '#33383b');
+}
 function station() {
-  const r = MONO.station, D = MONO.deck;
-  // long axis: r[1]->r[2] and r[0]->r[3]
-  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  const draw = () => {
-    let s = '';
-    for (const t of [.12, .38, .62, .88]) for (const e of [.18, .82]) { const p = lerp(lerp(r[1], r[2], t), lerp(r[0], r[3], t), e); s += stick([...p, 0], [...p, D - 3], .6, '#bdb9b1'); }
-    s += shape(r.map(p => [...p, D - 3]), '#a9a59d', .35);                                  // deck underside
-    for (const [a, b] of [[r[0], r[1]], [r[2], r[3]]]) { const f = [[...a, D - 3], [...b, D - 3], [...b, D - 1.6], [...a, D - 1.6]]; if (vis(vNewell(f))) s += shape(f, tone(vNewell(f), soft('#d3cfc7')), .3); }
-    for (const [a, b] of [[r[1], r[2]], [r[3], r[0]]]) {
-      const f = [[...a, D - 3], [...b, D - 3], [...b, D + 2.2], [...a, D + 2.2]];
-      if (vis(vNewell(f))) s += shape(f, tone(vNewell(f), soft('#cfd6d3')), .3) + edge(lerp([...a, D + .4], [...b, D + .4], 0), [...b, D + .4], '#8fc163', .9);
+  const A = SIGN_ART, L = ST.len, W0 = -10.8, W1 = 9.3, GREEN = '#6cb33f', D0 = 5.1, D1 = 7.6, CON = '#cfccc4';
+  const isEnd = f => Math.abs(f.n[0] * ST.u[0] + f.n[1] * ST.u[1]) > .9;
+  // the deck: a tapered green banner across each end, concrete along the sides
+  const deck = stBox(W0, W1, -L, .4);
+  const banner = f => {
+    const m = f.L / 2;
+    let s = shape([along(f, 0, .02, 6.2), along(f, 4, .02, D0), along(f, f.L - 4, .02, D0), along(f, f.L, .02, 6.2), along(f, f.L, .02, D1), along(f, 0, .02, D1)], GREEN, .35);
+    s += onePath([onFace(f, 0, f.L, D1 - .16, D1, .04)], '#8fce5c');
+    s += stationName(f, m, 6.45, 7, 1.05, .08, '#4f9a35');
+    s += faceArt(f, m, 5.5, .62, .08, A.stesen, '#ffffff') + faceArt(f, 2.3, 6.65, .5, .08, A.well, '#ffffff') + faceArt(f, f.L - 2.3, 6.65, .5, .08, A.well, '#ffffff');
+    for (const t of [m - 5, m + 5]) {                                                         // the round yellow mascots
+      s += disc(f, t, 6.15, .72, '#f4e04d', .08, .1) + disc(f, t, 5.95, .4, '#fbf6c8', .09);
+      for (const d of [-.25, .25]) s += disc(f, t + d, 6.4, .08, '#3a3a2c', .1) + disc(f, t + d * 1.7, 6.2, .1, '#f29ab0', .1);
     }
-    s += stationBeams();
-    // the curved roof: ribs across the deck and the sheet between them
-    const N = 10, arc = (t, e) => { const p = lerp(lerp(r[1], r[2], t), lerp(r[0], r[3], t), e); return [...p, D + 2.2 + Math.sin(e * Math.PI) * 4.2]; };
-    for (let k = 0; k < N; k++) {
-      const e0 = k / N, e1 = (k + 1) / N, f = [arc(0, e0), arc(1, e0), arc(1, e1), arc(0, e1)];
-      s += shape(f, tone(vNewell(f), soft('#9aa3a8')), .3);
-    }
-    for (let t = 0; t <= 1.001; t += 1 / 8) for (let k = 0; k < N; k++) s += edge(arc(t, k / N), arc(t, (k + 1) / N), '#6f777c', .12);
     return s;
   };
-  return obj(r, D + 6.6, draw);
+  // the two storeys: bays along the sides, dark hall and platforms behind the ends
+  const hall = f => {
+    if (isEnd(f)) return panel(f, .1, f.L - .1, D1, 10.4, '#33383c', .03, .1);
+    const o = [], red = [], rail = [], n = Math.round(f.L / 3.9), b = f.L / n;
+    for (let i = 0; i < n; i++) { (i % 5 === 1 || i % 5 === 2 ? red : o).push(onFace(f, i * b + .3, (i + 1) * b - .3, D1 + 1.1, 10.1, .04)); rail.push(onFace(f, i * b + .3, (i + 1) * b - .3, D1 + .1, D1 + 1.1, .06)); }
+    return onePath(o, '#3f474c') + onePath(red, '#b3262e') + onePath(rail, '#9ba0a3');
+  };
+  const platform = f => {
+    if (isEnd(f)) return panel(f, .1, f.L - .1, 11, 14.6, '#2f3539', .03, .1);
+    const post = [], n = Math.round(f.L / 3.9), b = f.L / n;
+    for (let i = 0; i <= n; i++) post.push([along(f, Math.min(f.L, i * b), .08, 12), along(f, Math.min(f.L, i * b), .08, 14.6)]);
+    return onePath([onFace(f, 0, f.L, 11, 12.1, .05)], '#8f9598') + onePath([onFace(f, 0, f.L, 12.1, 13.3, .05)], '#a3c4b2') + onePath([onFace(f, 0, f.L, 13.3, 14.6, .05)], '#343a3e') + oneLine(post, '#e4e4df', .3)
+      + oneLine([[along(f, 0, .07, 12.1), along(f, f.L, .07, 12.1)], [along(f, 0, .07, 13.3), along(f, f.L, .07, 13.3)]], '#5d6468', .12);
+  };
+  const storeys = (r, rs, top) => solid(r, D1, 10.4, CON, CON, hall) + solid(rs, 10.4, 11, '#dedbd2') + solid(r, 11, top, '#a3a7a8', '#c4c7c5', platform);
+  const core = stBox(-10.3, 8.8, -L + 3, -2.6), coreS = stBox(-10.7, 9.2, -L + 3, -2.6);
+  // a balcony end: a quarter round on the outer corner. e: outer edge, i: edge by the beams, end: +1 north, -1 south
+  const balcony = (e, i, end, grow) => {
+    const y0 = end > 0 ? -2.6 : -L + 3, d = 2.7 + grow, out = Math.sign(e - i), E = e + out * grow, m = E - out * 4.2, pts = [[i, y0], [i, y0 + end * d]];
+    for (let k = 0; k <= 6; k++) { const a = k / 6 * Math.PI / 2; pts.push([m + out * 4.2 * Math.sin(a), y0 + end * d * Math.cos(a)]); }
+    return ccw(pts.map(p => stP(...p)));
+  };
+  const skin = r => {                                                                        // a balcony's three bands, drawn without a line at every facet
+    const fs = bbFaces(r).filter(f => vis([...f.n, 0])), band = (z0, z1, k, col) => fs.map(f => { const c = tone([...f.n, 0], soft(col)); return '<path d="' + pd(onFace(f, 0, f.L, z0, z1, k)) + '" fill="' + c + '" stroke="' + c + '" stroke-width=".3"/>'; }).join('');
+    return { fs, band, rule: (z, k = .02) => oneLine(fs.map(f => [along(f, 0, k, z), along(f, f.L, k, z)]), '#231e15', .12) };
+  };
+  const bay = (e, i, end) => {
+    const a = skin(balcony(e, i, end, 0)), b = skin(balcony(e, i, end, .35));
+    let s = a.band(D1, 10.4, 0, '#4a5257') + a.band(D1, D1 + 1.1, .04, '#b4b8b9') + a.rule(D1 + 1.1);
+    s += oneLine(a.fs.map(f => [along(f, .1, .05, D1), along(f, .1, .05, 10.4)]).filter((_, k) => k % 3 === 0), '#ebe9e3', .45);
+    s += b.band(10.4, 11, 0, '#dedbd2') + b.rule(10.4) + b.rule(11) + shape(atZ(balcony(e, i, end, .35), 11), '#dcd9d0', .2);
+    s += a.band(11, 12.1, 0, '#8f9598') + a.band(12.1, 13.3, 0, '#a3c4b2') + a.rule(12.1) + a.rule(13.3);
+    return s + shape(atZ(balcony(e, i, end, 0), 13.3), '#6d7478', .3);
+  };
+  const beams = end => { const y0 = end > 0 ? -2.6 : -L + 3, y1 = end > 0 ? .4 : -L; return nearLast([-1.35, 1.35], w => stP(w, y0)).map(w => beam(stP(w, y0), stP(w, y1), MONO.deck)).join(''); };
+  // piers in the median; the northern one is boxed in and carries advertising
+  const piers = () => nearLast([-12, -31, -45, -59], t => stP(0, t)).map(t => t === -12
+    ? solid(stBox(-1.3, 1.3, -20, -3), 0, D0, '#e9efe9', '#d6d6d0', f => isEnd(f)
+      ? panel(f, 0, f.L, 0, D0, GREEN, .03, .2) + panel(f, .5, f.L - .5, 1, 4.4, '#8fce5c', .05, 0) + faceArt(f, f.L / 2, 2.5, .5, .08, { w: A.well.w, p: A.well.p.map(r => r.map(([x, y]) => [x * .72 + A.well.w * .14, y])) }, '#ffffff')
+      : panel(f, .3, f.L - .3, .5, D0 - .4, '#2f8f86', .03, 0) + panel(f, .3, f.L * .3, .5, D0 - .4, '#7fc6b4', .05, 0) + faceArt(f, f.L * .62, 2.2, 1.1, .08, A.well, '#ffffff'))
+    : solid(stBox(-1, 1, t - 1, t + 1), 0, D0, '#bdb9b1')).join('');
+  const roof = () => {
+    const N = 14, Ra = -12, Rb = 10.4, T0 = -L - .6, T1 = .8, arc = (e, t) => stP(Ra + (Rb - Ra) * e, t, 14.4 + Math.sin(e * Math.PI) ** .8 * 4.4), q = [];
+    let s = '';
+    for (const [t, n] of [[-2.6, ST.u], [-L + 3, [-ST.u[0], -ST.u[1]]]]) if (vis([...n, 0])) s += shape([...Array.from({ length: N + 1 }, (_, k) => arc(k / N, t))], '#3a4146', .2);
+    for (let k = 0; k < N; k++) { const f = [arc(k / N, T0), arc((k + 1) / N, T0), arc((k + 1) / N, T1), arc(k / N, T1)], n = vNewell(f), up = n[2] < 0 ? n.map(v => -v) : n; if (vis(up)) q.push([f, tone(up, soft('#a3a9ad')), k]); }
+    s += q.map(([f, c]) => '<path d="' + pd(f) + '" fill="' + c + '" stroke="' + c + '" stroke-width=".4"/>').join('');
+    const on = new Set(q.map(v => v[2])), run = t => q.map(([, , k]) => [arc(k / N, t), arc((k + 1) / N, t)]);
+    const thin = []; for (let t = T0 + 1; t < T1; t += 1) thin.push(...run(t));
+    s += oneLine(thin, '#8d9499', .1);
+    const rib = []; for (let t = T0 + 7; t < T1 - 3; t += 7) rib.push(...run(t));
+    s += oneLine(rib, '#6c7479', .22) + oneLine([...run(T0), ...run(T1)], '#4e565b', .45);
+    return s + oneLine([0, 1].filter(e => on.has(e ? N - 1 : 0)).map(e => [arc(e, T0), arc(e, T1)]), '#4e565b', .4);
+  };
+  const draw = () => {
+    let s = piers() + solid(deck, 6.2, D1, CON, '#bcb9b1', f => isEnd(f) ? '' : oneLine([[along(f, 0, .05, 6.9), along(f, f.L, .05, 6.9)]], '#a5a198', .15));
+    for (const f of bbFaces(deck)) if (isEnd(f) && vis([...f.n, 0])) s += banner(f);
+    const end = e => nearLast([[-7.4, () => bay(-10.3, -4, e)], [0, () => beams(e)], [6, () => bay(8.8, 2.9, e)]], p => stP(p[0], 0)).map(p => p[1]()).join('');
+    s += nearLast([[1, () => end(1)], [-L / 2, () => storeys(core, coreS, 14.6)], [-L - 1, () => end(-1)]], p => stP(0, p[0])).map(p => p[1]()).join('');
+    return s + roof();
+  };
+  return obj(stBox(-11.6, 10, -L - .6, .8), 19.2, draw);
 }
+
+// a vaulted tube over a stair: path(s) gives { w, t, z, r, h } for s 0..1: middle line, height of the vault's foot,
+// half width and rise
+function vaultTube(path, N, col, rib) {
+  const M = 10, at = (i, j) => { const p = path(i / N), a = Math.PI * j / M; return stP(p.w - Math.cos(a) * p.r, p.t, p.z + Math.sin(a) * p.h); }, q = [], mt = soft(col);
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+    const f = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)], n0 = vNewell(f), a = Math.PI * (j + .5) / M, p = path((i + .5) / N), o = stP(-Math.cos(a), 0, 0), c = stP(0, 0, 0);
+    const outw = [o[0] - c[0], o[1] - c[1], Math.sin(a) * 1.2], n = n0[0] * outw[0] + n0[1] * outw[1] + n0[2] * outw[2] < 0 ? n0.map(v => -v) : n0;
+    if (!vis(n)) continue;
+    q.push({ f, c: tone(n, mt), d: depthOf(f.reduce((s, v) => s.map((x, k) => x + v[k] / 4), [0, 0, 0])) });
+  }
+  return q.sort((a, b) => a.d - b.d).map(({ f, c }) => '<path d="' + pd(f) + '" fill="' + c + '" stroke="' + c + '" stroke-width=".35"/>' + oneLine([[f[0], f[1]]], rib, .13)).join('');
+}
+const smoothUp = s => s * s * (3 - 2 * s);
+// what is under a tube: the stair's flank on both sides, its treads, and struts to the ground
+function stairUnder(w0, w1, t0, t1, top, flank) {
+  const f0 = (w, out) => { const n = stP(out, 0), c = stP(0, 0); return vis([n[0] - c[0], n[1] - c[1], 0]); };
+  let s = '';
+  const N = 14, tr = [], up = [];
+  for (let i = 0; i < N; i++) { const a = t0 + (t1 - t0) * i / N, b = t0 + (t1 - t0) * (i + 1) / N, z = top * i / N, z1 = top * (i + 1) / N; tr.push([stP(w0, a, z1), stP(w1, a, z1), stP(w1, b, z1), stP(w0, b, z1)]); up.push([stP(w0, a, z), stP(w1, a, z), stP(w1, a, z1), stP(w0, a, z1)]); }
+  s += onePath(tr, '#b9bcbd'); if (vis([...ST.u, 0])) s += onePath(up, '#6d7377');
+  for (const [w, o] of [[w0, -1], [w1, 1]]) if (f0(w, o)) {
+    s += shape([stP(w, t0, 0), stP(w, t1, top - .5), stP(w, t1, top + 2.4), stP(w, t0, 2.2)], '#454c51', .2) + shape([stP(w, t0, 0), stP(w, t0 + .8, 0), stP(w, t1, top - .6), stP(w, t1, top), stP(w, t0, .5)], flank, .25);
+    s += oneLine([.35, .6, .85].flatMap(k => { const t = t0 + (t1 - t0) * k; return [[stP(w, t, 0), stP(w, t, top * k)]]; }).concat([[stP(w, t0 - 2, 0), stP(w, t1 + 1, top + .8)]]), '#d3d6d6', .28);
+  }
+  return s;
+}
+const northFirst = () => vis([...ST.u, 0]);                                                   // is the reader on the north side?
+// both entrances stand 8 m south of the station's north front (aerial photograph): f runs with the frame moved there
+const inFrame = f => { const o = ST.o; ST.o = [o[0] - 8 * ST.u[0], o[1] - 8 * ST.u[1]]; try { return f(); } finally { ST.o = o; } };
+function stationEntrances() {
+  const A = SIGN_ART, out = [];
+  // the Lot 10 side: the long silver tube, its lip low over the pavement on V struts
+  { const T0 = 1.6, T1 = -17, path = s => { const e = smoothUp(Math.min(1, s / .88)); return { w: 13.5 - .5 * s, t: T0 + (T1 - T0) * s, z: 2.9 + 4.6 * e, r: 3 - .1 * s, h: .15 + 2.95 * Math.sqrt(Math.min(1, s / .3)) }; };
+    out.push(inFrame(() => obj(stBox(10.1, 17, -16.8, 2.2), 11, () => inFrame(() => {
+      const under = () => shape(stBox(10.6, 16.6, -2.5, 1.4).map(p => [...p, .15]), '#d9cfbf', .3) + stairUnder(11.2, 15.8, -2.4, -16.6, 6.8, '#a9adb0')
+        + oneLine([[10.8, .9], [16.2, .9]].flatMap(([w, t]) => [[stP(w, t - .8, 0), stP(w, t, 2.9)], [stP(w, t + .5, 0), stP(w, t, 2.9)]]), '#c9cdcf', .38);
+      const tube = () => vaultTube(path, 26, '#9aa1a6', '#5f676c') + shape([stP(10.4, T0, 2.75), stP(16.6, T0, 2.75), stP(16.6, T0, 3), stP(10.4, T0, 3)], '#6b7277', .25);
+      // the name board beside the lip
+      const board = () => { const f = bbFaces(stBox(13.7, 17, 1.4, 1.9)).find(g => g.n[0] * ST.u[0] + g.n[1] * ST.u[1] > .9); return vis([...f.n, 0]) ? stationName(f, f.L / 2, 3.1, 3.3, 1, .1, '#5fae8c') : ''; };
+      return under() + tube() + board();
+    })))); }
+  // the other side: the silver portal under a barrel canopy, and the pale tube climbing behind it
+  { const C = -16, F = 3.4, path = s => { const e = smoothUp(Math.max(0, Math.min(1, (s - .05) / .85))); return { w: C + .5 * s, t: .2 - 17.2 * s, z: 3.8 + 3.7 * e, r: 3.1, h: 2 + .9 * e }; };
+    out.push(inFrame(() => obj(stBox(-20.2, -11.9, -16.8, 4.4), 11, () => inFrame(() => {
+      const under = () => stairUnder(-18.3, -13.7, -2, -16.6, 6.8, '#c9cac6');
+      const portal = () => {
+        let s = solid(stBox(-19.6, -12.4, -2, 4.2), 0, .3, '#e0d2bb', '#e6dac6');
+        s += solid(stBox(-19.2, -12.8, -2, F), .3, 3.8, '#c6cad0', '#aeb2b8', f => {
+          if (f.n[0] * ST.u[0] + f.n[1] * ST.u[1] < .9) return isFinite(f.L) ? onePath([onFace(f, .8, f.L - .6, .9, 3, .03)], '#7f878d') + oneLine(Array.from({ length: 6 }, (_, i) => [along(f, .8 + i * .8, .05, .9), along(f, .8 + i * .8, .05, 3)]), '#c6cad0', .12) : '';
+          const m = f.L / 2, a = .8, b = f.L - .8;
+          let q = panel(f, a, b, .3, 3, '#23282c', .03, .2);
+          const st = []; for (let i = 0; i < 9; i++) st.push(onFace(f, m + .1, b - .7, .5 + i * .26, .62 + i * .26, .05));
+          q += onePath(st, '#8b9195') + onePath(st.map((_, i) => onFace(f, a + .9, m - .5, .5 + i * .26, .6 + i * .26, .05)), '#c9a92e');
+          q += oneLine([[along(f, a + .75, .06, .4), along(f, a + .75, .06, 2.7)], [along(f, m - .35, .06, .4), along(f, m - .35, .06, 2.7)]], '#d5d9dc', .16);
+          return q + oneLine([[along(f, 0, .06, 3), along(f, f.L, .06, 3)], [along(f, m - 1.2, .06, 3), along(f, m - 1.2, .06, 3.8)], [along(f, m + 1.2, .06, 3), along(f, m + 1.2, .06, 3.8)]], '#3c4145', .08);
+        });
+        return s;
+      };
+      const canopy = () => vaultTube(s => ({ w: C, t: F + .9 - 4.4 * s, z: 3.7, r: 4, h: 2 }), 6, '#bdb6a6', '#8a8272');
+      const face = bbFaces(stBox(-19.2, -12.8, 0, F)).find(g => g.n[0] * ST.u[0] + g.n[1] * ST.u[1] > .9);
+      const board = () => {                                                                 // the black arched board with its red edge
+        const m = face.L / 2, arch = (r, h, k) => [...Array.from({ length: 13 }, (_, i) => { const a = Math.PI * i / 12; return along(face, m - Math.cos(a) * r, k, 3.85 + Math.sin(a) * h); })];
+        return shape(arch(3.2, 1.72, .92), '#b3262e', .2) + shape(arch(3.05, 1.55, .94), '#1d2024', 0) + faceArt(face, m, 4.25, .5, .98, A.BB, '#efe9db');
+      };
+      const sign = () => { const r = stBox(-19.4, -12.6, .6, 1); let s = oneLine([[-18, .8], [-14, .8]].map(([w, t]) => [stP(w, t, 5.2), stP(w, t, 6.3)]), '#6b7277', .3); s += solid(r, 6.2, 7.9, '#e4ecef', '#cfd6d8'); for (const f of bbFaces(r)) if (f.L > 4 && vis([...f.n, 0])) s += stationName(f, f.L / 2, 6.25, 6.7, 1.6, .05, '#6fb0d2'); return s; };
+      const totem = () => { const r = stBox(-12.5, -12.1, 2.6, 4); return solid(r, 0, 2.7, '#5a7a92', '#5a7a92', f => f.L > 1 ? panel(f, .1, f.L - .1, 2, 2.55, '#8fce5c', .03, 0) + panel(f, .1, f.L - .1, 1.2, 1.95, '#4d4a72', .03, 0) + panel(f, .1, f.L - .1, .5, 1.15, '#eef0ec', .03, 0) : ''); };
+      const tube = () => vaultTube(path, 22, '#dcdbd4', '#a9a89f');
+      return northFirst() ? under() + tube() + portal() + totem() + canopy() + board() + sign() : portal() + totem() + sign() + canopy() + under() + tube();
+    })))); }
+  // Churros Al-Sultan beside the portal: red counter, dark hatch with lit menus, red awning, white letters on top
+  { const r = ccw(stBox(-25.8, -21, -3.4, 1.8)), RED = '#a3202b';
+    out.push(obj(r, 6.6, () => {
+      let s = solid(r, 0, 3, '#3a2a28', '#6b2025', f => {
+        const c = []; for (let t = .5; t < f.L - .3; t += .95) for (const k of [.18, .34]) c.push(Array.from({ length: 11 }, (_, i) => along(f, t + Math.cos(i * .628) * k, .06, .62 + (Math.round(t * 2) % 2) * .3 + Math.sin(i * .628) * k)));
+        const menu = []; for (let t = .3; t < f.L - .8; t += 1) menu.push(onFace(f, t, t + .8, 2.1, 2.65, .06));
+        return panel(f, 0, f.L, 0, 1.35, RED, .04, .2) + oneLine(c, '#d4525a', .09) + panel(f, .2, f.L - .2, 1.4, 2.8, '#4e3a30', .03, 0) + onePath(menu, '#f0b45a') + faceArt(f, f.L / 2, .5, .52, .09, A.churros, '#f4b52e');
+      });
+      s += solid(stBox(-26.3, -20.5, -3.9, 2.3), 2.9, 3.15, '#8e1f28', '#c23440');
+      s += solid(r, 3.15, 4.9, '#d8434a', '#b9353c', f => oneLine(Array.from({ length: Math.floor(f.L / .4) }, (_, i) => [along(f, .2 + i * .4, .03, 3.2), along(f, .2 + i * .4, .03, 4.85)]), '#bb343c', .1) + faceArt(f, f.L / 2, 3.7, .7, .06, A.churros, '#f4c23a'));
+      const f = bbFaces(r).find(g => g.n[0] * ST.u[0] + g.n[1] * ST.u[1] > .9), v = vis([...f.n, 0]), h = .98;
+      s += faceArt(f, f.L / 2, 5.15, h, v ? -.25 : .02, A.sultan, '#8a1c24') + faceArt(f, f.L / 2, 5.15, h, v ? .02 : -.25, A.sultan, v ? '#ffffff' : '#c9c4bd');
+      return s;
+    })); }
+  return out;
+}
+
+/* ------------------------------------------------------------------ the footbridges round the monorail station
+   From street photographs (May and June 2024) and the aerial photograph; the lines are OSM ways 141048247/8, 570883635 and
+   754505088 and the deck w1046226421. From the ticket hall on the Lot 10 side a white concrete deck with the red Lot10
+   script runs into the mall, and a steel truss walkway goes south along the pavement; from the hall on
+   the other side a walkway under a sloping ribbed roof goes south too. Both meet the bridge over Jalan Sultan Ismail:
+   grey girders under a curved canopy, below the monorail's beams, from Lot 10 to Sungei Wang Plaza. That end lies past
+   the plot's edge. Plan coordinates w, t as for the station; heights are read from the photographs. */
+const LINK_DECK = 'w1046226421', FLOOR = 6.1;
+// a straight walkway between two points (w, t), W wide: at(s, o, z) is s metres along it and o metres to the side
+function walkFrame(p, q, W) {
+  const A = stP(...p), B = stP(...q), L = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n = [u[1], -u[0]], h = W / 2;
+  const at = (s, o, z) => { const v = [A[0] + u[0] * s + n[0] * o, A[1] + u[1] * s + n[1] * o]; return z === undefined ? v : [...v, z]; };
+  const ring = (g = 0, e = 0) => ccw([at(-e, -h - g), at(L + e, -h - g), at(L + e, h + g), at(-e, h + g)]);
+  return { L, h, at, ring, near: () => (vis([...n, 0]) ? 1 : -1), n };   // near: which side faces the reader
+}
+const strip = (F, o, s0, s1, z0, z1) => [F.at(s0, o, z0), F.at(s1, o, z0), F.at(s1, o, z1), F.at(s0, o, z1)];
+const sideTone = (F, o, col) => tone([F.n[0] * Math.sign(o), F.n[1] * Math.sign(o), 0], soft(col));
+// the girders and the floor, then the far side, the near side and the roof
+function walkway(p, q, W, { girder, g0 = 5.2, top, side, roof }) {
+  const F = walkFrame(p, q, W);
+  return obj(F.ring(.3), top, () => {
+    const o = F.near() * F.h;
+    return solid(F.ring(), g0, FLOOR, girder, '#b9b4a9', f => oneLine([[along(f, 0, .03, FLOOR - .18), along(f, f.L, .03, FLOOR - .18)], [along(f, 0, .03, g0 + .18), along(f, f.L, .03, g0 + .18)]], '#6f7476', .1))
+      + side(F, -o, false) + side(F, o, true) + roof(F, o);
+  });
+}
+// the steel truss: verticals and diagonals between two chords, a mesh panel behind up to the handrail, a flat light roof
+const TRUSS = {
+  girder: '#cbc7bc', g0: 5.4, top: 9.4,
+  side: (F, o, near) => {
+    const n = Math.max(2, Math.round(F.L / 2.7)), b = F.L / n, c = near ? '#e3e0d6' : '#b3afa5', bars = [];
+    for (let i = 0; i <= n; i++) bars.push([F.at(i * b, o, FLOOR), F.at(i * b, o, 9)]);
+    for (let i = 0; i < n; i++) { const m = (i + .5) * b; bars.push(i < n / 2 ? [F.at(i * b, o, 9), F.at((i + 1) * b, o, FLOOR)] : [F.at(i * b, o, FLOOR), F.at((i + 1) * b, o, 9)]); }
+    return shape(strip(F, o, 0, F.L, FLOOR, 7.3), near ? '#a9a59b' : '#8f8c85', .1) + bars.map(([a, z]) => stick(a, z, .1, c, .25)).join('')
+      + stick(F.at(0, o, 7.3), F.at(F.L, o, 7.3), .05, c, .1) + shape(strip(F, o, 0, F.L, 8.8, 9.05), sideTone(F, o, '#d6d2c7'), .2);
+  },
+  roof: F => solid(F.ring(.3, .1), 9.05, 9.3, '#c9cccb', '#d9dcda') + oneLine(Array.from({ length: Math.floor(F.L / 1.2) }, (_, i) => [F.at(.6 + i * 1.2, -F.h - .3, 9.31), F.at(.6 + i * 1.2, F.h + .3, 9.31)]), '#a9adac', .12),
+};
+// the bridge over the road: railings, and a curved canopy of tinted sheets on white ribs, springing at head height
+const VAULT = {
+  girder: '#929ba1', g0: 5.1, top: 8.8,
+  side: (F, o, near) => {
+    const n = Math.round(F.L / 2.4), b = F.L / n, c = near ? '#c9c3b6' : '#a39d91', post = [], rail = [];
+    for (let i = 0; i <= n; i++) post.push([F.at(i * b, o, FLOOR), F.at(i * b, o, 7.75)]);
+    for (const z of [6.45, 6.8, 7.15]) rail.push([F.at(0, o, z), F.at(F.L, o, z)]);
+    return (near ? '' : shape(strip(F, o, 0, F.L, FLOOR, 7.7), '#9c9486', 0)) + oneLine(rail, near ? '#7d7f7f' : '#7b766c', .16) + post.map(([a, z]) => stick(a, z, .07, c, .15)).join('') + stick(F.at(0, o, 7.2), F.at(F.L, o, 7.2), .06, c, .15);
+  },
+  roof: F => {
+    const n = Math.round(F.L / 1.6), M = 8, r = F.h + .1, pt = (s, j) => { const a = Math.PI * j / M; return F.at(s, -Math.cos(a) * r, 7.7 + Math.sin(a) * 1.05); }, q = [], rib = [];
+    for (let j = 0; j < M; j++) {
+      const a = Math.PI * (j + .5) / M, nv = [-Math.cos(a) * F.n[0], -Math.cos(a) * F.n[1], Math.sin(a) * 1.6], f = [pt(0, j), pt(F.L, j), pt(F.L, j + 1), pt(0, j + 1)];
+      if (!vis(nv)) continue;
+      const c = tone(nv, soft('#c8bba9')); q.push('<path d="' + pd(f) + '" fill="' + c + '" stroke="' + c + '" stroke-width=".35"/>');
+      for (let i = 0; i <= n; i++) rib.push([pt(i * F.L / n, j), pt(i * F.L / n, j + 1)]);
+    }
+    const hoop = s => shape(Array.from({ length: M + 1 }, (_, j) => pt(s, j)), '#8d8375', .25);           // the open ends
+    return hoop(0) + hoop(F.L) + q.join('') + oneLine(rib, '#f1ede4', .28) + oneLine([[pt(0, 0), pt(F.L, 0)], [pt(0, M), pt(F.L, M)]], '#8f877a', .2);
+  },
+};
+// the walkway on the Sungei Wang side: concrete girders, railings, and a roof of ribs and sheets sloping up to the road
+const SLOPE = {
+  girder: '#cdc6b6', g0: 5.1, top: 9.9,
+  side: (F, o, near) => {
+    const n = Math.round(F.L / 4), b = F.L / n, c = near ? '#d8d3c6' : '#aaa598', hi = o * SLOPE.up(F) > 0 ? 9.4 : 8.7, bars = [], rail = [];
+    for (let i = 0; i <= n; i++) { bars.push([F.at(i * b, o, FLOOR), F.at(i * b, o, hi)]); if (i < n) bars.push([F.at((i + .5) * b, o, FLOOR + 1.1), F.at((i + 1) * b, o, hi)]); }
+    for (const z of [6.4, 6.65, 6.9]) rail.push([F.at(0, o, z), F.at(F.L, o, z)]);
+    return oneLine(rail, near ? '#7d7f86' : '#85817a', .16) + stick(F.at(0, o, 7.2), F.at(F.L, o, 7.2), .06, c, .15) + bars.map(([a, z]) => stick(a, z, .08, c, .2)).join('');
+  },
+  up: F => { const a = F.at(0, 1), z = F.at(0, 0); return (a[0] - z[0]) * ST.u[1] - (a[1] - z[1]) * ST.u[0] > 0 ? 1 : -1; },    // the side towards the road
+  roof: F => {
+    const k = SLOPE.up(F), H = F.h + .55, lo = 8.7, hi = 9.55, z = o => (o * k > 0 ? hi : lo), q = (a, b, d) => [F.at(a, -H, z(-1) + d), F.at(b, -H, z(-1) + d), F.at(b, H, z(1) + d), F.at(a, H, z(1) + d)];
+    let s = '';
+    for (const o of [-1, 1]) if (F.near() === o) s += shape(strip(F, o * H, 0, F.L, z(o) - .15, z(o) + .1), sideTone(F, o, '#b9ad97'), .2);
+    s += shape(q(0, F.L, .1), '#d3c8b2', .3);
+    const dark = []; for (let t = .5; t < F.L - .5; t += 1.35) dark.push(q(t, t + .5, .11));
+    return s + onePath(dark, '#a2977f');
+  },
+};
+// a round pier with a crosshead; paint: the colours of the bands on its lower part, from the ground up
+function pier(w, t, top, { r = .5, col = '#c9c5bb', bands = [], head = 0, cap = col } = {}) {
+  const c = stP(w, t);
+  return obj(polygon(c[0], c[1], Math.max(r, head / 2), 8), top, () => {
+    let s = stick([...c, 0], [...c, top], r, col, .35), z = 0;
+    for (const [k, h] of bands) { s += stick([...c, z], [...c, z + h], r, k, 0); z += h; }
+    return s + (head ? solid(stBox(w - head / 2, w + head / 2, t - .6, t + .6), top - .75, top, cap) : '');
+  });
+}
+const PAINT = [['#b32f45', 1.5], ['#5b3b8f', 1.6]], BLUE = [['#3b4a8a', 4.2]];                  // the painted columns by the halls, the blue ones on the walkway
+// a ticket hall over the pavement: concrete floor, glass above a pale parapet, a flat roof
+function ticketHall(w0, w1, t0, t1) {
+  return obj(stBox(w0 - .3, w1 + .3, t0 - .3, t1 + .3), 10.6, () => solid(stBox(w0, w1, t0, t1), 5.3, 7.4, '#d3d0c8', '#bcb9b1', f => oneLine([[along(f, 0, .04, FLOOR), along(f, f.L, .04, FLOOR)]], '#a5a198', .12))
+    + solid(stBox(w0 + .1, w1 - .1, t0 + .1, t1 - .1), 7.4, 10, '#4a5257', '#555', f => {
+      const n = Math.max(1, Math.round(f.L / 3)), b = f.L / n;
+      return panel(f, 0, f.L, 7.4, 8.4, '#b4b8b9', .04, .1) + oneLine(Array.from({ length: n + 1 }, (_, i) => [along(f, i * b, .06, 7.4), along(f, i * b, .06, 10)]), '#dcdad2', .3);
+    })
+    + solid(stBox(w0 - .3, w1 + .3, t0 - .3, t1 + .3), 10, 10.45, '#c4c7c5', '#b9bdbe') + oneLine([.33, .66].map(k => [stP(w0, t0 + (t1 - t0) * k, 10.46), stP(w1, t0 + (t1 - t0) * k, 10.46)]), '#9da2a4', .15));
+}
+function linkDeck() {
+  const b = findBuilding(LINK_DECK); if (!b) return [];
+  // the deck into Lot 10: a slab on ribs that widens towards the mall, its edge a white band with the red script
+  const S = Array.from({ length: 7 }, (_, i) => { const k = i / 6; return stP(18 + 7.5 * k, -45.6 - 1.5 * k * k); });
+  const ring = ccw([...S, stP(25.7, -32.4), stP(18, -33.6)]), WHITE = '#efede6', out = [];
+  const south = f => f.n[0] * ST.u[0] + f.n[1] * ST.u[1] < -.6;
+  out.push(obj(ring, 9.4, () => {
+    const c = S.map(p => p), a = c[0], z = c[6], L = Math.hypot(z[0] - a[0], z[1] - a[1]), u = [(z[0] - a[0]) / L, (z[1] - a[1]) / L], chord = { a, u, n: [u[1], -u[0]], L };
+    const front = vis([...chord.n, 0]), posts = () => {                                       // black posts with hanging banners, glass between them
+      let s = shape([along(chord, .2, -.25, 7.4), along(chord, L - .2, -.25, 7.4), along(chord, L - .2, -.25, 8.3), along(chord, .2, -.25, 8.3)], '#a9c4bd', .15);
+      for (const t of [.4, 2.8, 5.2, 7.4]) s += stick(along(chord, t, -.25, 7.3), along(chord, t, -.25, 9.3), .09, '#26282a', .1);
+      return s + onePath([.7, 3.1, 5.5].map(t => [along(chord, t, -.2, 8.35), along(chord, t + 1.7, -.2, 8.35), along(chord, t + 1.7, -.2, 9.25), along(chord, t, -.2, 9.25)]), '#e9e4d8') + onePath([1.1, 3.5, 5.9].map(t => [along(chord, t, -.18, 8.5), along(chord, t + .55, -.18, 8.5), along(chord, t + .55, -.18, 9.1), along(chord, t, -.18, 9.1)]), '#4b4744');
+    };
+    let s = front ? '' : posts();
+    const fs = bbFaces(ring);
+    s += solid(ring, 5, FLOOR, WHITE, '#c6c3bb', null, fs);
+    // the parapets: the far ones first (their inner faces), the near ones last
+    const wall = f => { const near = vis([...f.n, 0]), c = tone([...(near ? f.n : f.n.map(v => -v)), 0], soft(WHITE)); return '<path d="' + pd(onFace(f, 0, f.L, near ? 5 : FLOOR, 7.3, 0)) + '" fill="' + c + '" stroke="' + c + '" stroke-width=".3"/>' + oneLine([[along(f, 0, 0, 7.3), along(f, f.L, 0, 7.3)], ...(near ? [[along(f, 0, 0, 5), along(f, f.L, 0, 5)]] : [])], '#5d574d', .2); };
+    const inner = f => { const m = [(f.a[0] + f.b[0]) / 2, (f.a[1] + f.b[1]) / 2], w = (m[0] - ST.o[0]) * ST.u[1] - (m[1] - ST.o[1]) * ST.u[0]; return w > 18.3 && w < 25.4; };   // not across the doors
+    const ps = fs.filter(inner);
+    s += ps.filter(f => !vis([...f.n, 0])).map(wall).join('') + ps.filter(f => vis([...f.n, 0])).map(wall).join('');
+    if (front) s += wallLogo(chord, L * .66, 5.35, 1.65, .45, LOT10_LOGO.polys, '#e0393e', LOT10_LOGO.width) + posts();
+    return s;
+  }));
+  return out;
+}
+// the Mee Tarik noodle shop under the hall on the Lot 10 side: dark timber and glass under a red sign
+function meeTarik() {
+  const r = ccw(stBox(12.6, 17.4, -40.4, -30.6));
+  return obj(r, 4.4, () => solid(r, 0, 3, '#3d342e', '#6b2025', f => {
+    const n = Math.round(f.L / 1.5), b = f.L / n; let s = onePath(Array.from({ length: n }, (_, i) => onFace(f, i * b + .12, (i + 1) * b - .12, .8, 2.7, .04)), '#e2b56c');
+    return s + onePath(Array.from({ length: n }, (_, i) => onFace(f, i * b + .12, (i + 1) * b - .12, .1, .7, .04)), '#5a4436') + oneLine([[along(f, 0, .06, 1.9), along(f, f.L, .06, 1.9)]], '#5a4436', .15);
+  }) + solid(ccw(stBox(12.3, 17.7, -40.7, -30.3)), 3, 4.3, '#c22a33', '#a3232b', f => wallWord('MEE TARIK', along(f, f.L / 2, 0), f.n, 3.35, .62, '#ffffff', .13, .08)));
+}
+function footbridges() {
+  const X = [[28.6, -74.9], [13.6, -76.7], [-18, -80.5], [-35.6, -86.4]];                        // over the road, Lot 10 to Sungei Wang
+  const cross = (p, q, W = 3.6) => walkway(p, q, W, VAULT), mix2 = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);
+  const out = [ticketHall(11.2, 18, -46.8, -24.8), ticketHall(-20.6, -12.2, -47, -24.8), ...linkDeck(), meeTarik(),
+    // the truss walkway, in one straight length (the real one has a jog half-way)
+    walkway([14.4, -46.9], [14.4, -74.7], 3.4, TRUSS),
+    // the walkway on the other side, from the hall to the corner by Sungei Wang
+    walkway([-17.9, -47.1], [-17.9, -62.5], 4.6, SLOPE), walkway([-17.9, -62.5], [-17.9, -78.2], 4.6, SLOPE),
+    cross(X[0], X[1]), cross(X[1], mix2(X[1], X[2], .5)), cross(mix2(X[1], X[2], .5), X[2]), cross(X[2], X[3])];
+  // the columns keep clear of the lines people walk along
+  for (const [w, t] of [[11.8, -28], [11.8, -44], [18.2, -28], [18.2, -46]]) out.push(pier(w, t, 5.3, { bands: PAINT }));
+  for (const [w, t] of [[-13, -30], [-13, -45], [-19.8, -30], [-19.8, -45]]) out.push(pier(w, t, 5.3, { bands: BLUE }));
+  out.push(pier(15.6, -58, 5.4, { col: '#dedbd2', head: 2 }), pier(15.6, -71.5, 5.4, { col: '#dedbd2', head: 2 }), pier(23.2, -74.1, 5.1, { r: .32 }), pier(23.2, -77, 5.1, { r: .32 }));
+  for (const t of [-61, -77]) out.push(pier(-16.4, t, 5.1, { bands: BLUE, head: 3, cap: '#4a5792' }));
+  out.push(pier(0, -78.35, 5.1, { r: .75, col: '#bdb9b1', head: 3 }), pier(-29.5, -84.4, 5.1, { r: .45, head: 2 }));
+  return out;
+}
+
+/* ------------------------------------------------------------------ Yayasan Selangor building, on the junction's west corner
+   From street photographs (March 2021, April 2024, August 2025): a weathered concrete office block with a cut-off
+   corner facing the junction, rows of tilting dark windows between concrete bands, YAYASAN SELANGOR on the roof edge;
+   Zain Alsham (fast food) on the corner and I love KL Gifts beside it over shuttered fronts and a black canopy; a big
+   LED screen wrapped round the corner above. The plot's edge cuts the building, so only its front part is drawn. The
+   height, and what the screen shows, are illustrative. The low black box beside it is the unit on the plaza. */
+const YAYASAN = 'w1508014654', PLAZA_BOX = 'w1508014648';
+function yayasan() {
+  const b = findBuilding(YAYASAN); if (!b) return null;
+  const A = SIGN_ART, ring = ccw(b.ring), fs = bbFaces(ring), H = 43, F0 = 8.4, FH = 3.4, CON = '#c6c0b3';
+  const cor = fs.find(f => f.n[0] > .4 && f.n[1] > .4), east = fs.filter(f => f.n[0] > .85).sort((p, q) => q.L - p.L)[0], north = fs.find(f => f.n[1] > .9);
+  if (!cor || !east || !north) return null;
+  const rows = Math.floor((H - 1 - F0) / FH);
+  const facade = f => {
+    if (f !== cor && f !== east && f !== north) return '';
+    const n = Math.max(2, Math.round(f.L / 3)), b = f.L / n, dark = [], hung = [], pale = [], ledge = [], ink = [];
+    for (let i = 0; i < rows; i++) {
+      const z = F0 + i * FH;
+      ledge.push(onFace(f, 0, f.L, z + 2.75, z + 3.05, .12)); ink.push([along(f, 0, .12, z + 2.75), along(f, f.L, .12, z + 2.75)], [along(f, 0, .12, z + 3.05), along(f, f.L, .12, z + 3.05)]);
+      if (f === cor && i === 0) { pale.push(onFace(f, .3, f.L - .3, z + .7, z + 2.6, .04)); continue; }
+      if (f === cor && i === 1) { dark.push(onFace(f, .3, f.L - .3, z + 1.5, z + 2.6, .04)); continue; }
+      for (let j = 0; j < n; j++) {
+        const t = j * b + .35, w = b - .7, k = (i * 5 + j * 3) % 7;
+        dark.push(onFace(f, t, t + w, z + .9, z + 2.6, .04));
+        hung.push(onFace(f, t + .06, t + w * .46, z + (k % 3 ? .45 : .95), z + (k % 3 ? 1.8 : 2.5), .1));
+        if (k !== 2) hung.push(onFace(f, t + w * .54, t + w - .06, z + (k % 2 ? .45 : .95), z + (k % 2 ? 1.8 : 2.5), .1));
+      }
+    }
+    let s = onePath(dark, '#2e3438') + onePath(hung, '#59656d') + onePath(pale, '#aebbc0') + onePath(ledge, '#dad5c9') + oneLine(ink, '#4c463c', .12);
+    if (f === cor) s += oneLine([1, 2, 3, 4, 5].map(i => [along(f, i * f.L / 6, .06, F0 + .7), along(f, i * f.L / 6, .06, F0 + 2.6)]), '#eceae4', .2);
+    // street level
+    s += panel(f, 0, f.L, 0, 4.2, '#262627', .04, .2);
+    const slat = (t0, t1, col) => { const l = []; for (let z = .3; z < 3.2; z += .3) l.push([along(f, t0, .1, z), along(f, t1, .1, z)]); return panel(f, t0, t1, 0, 3.3, col, .08, .2) + oneLine(l, '#231e15', .12); };
+    if (f === cor) {
+      s += slat(2.1, f.L - 2.3, '#37393b') + panel(f, .1, 1.7, 0, 3.7, '#f3efe6', .1, .1);
+      const chk = []; for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) chk.push(onFace(f, f.L - 2 + i * .95, f.L - 1.05 + i * .95, j * .92, (j + 1) * .92, .12));
+      s += panel(f, f.L - 2, f.L - .1, 0, 3.68, '#f3efe6', .1, .1) + onePath(chk, '#c62a30');
+      for (let z = .5; z < 3.4; z += .75) s += disc(f, .55, z, .22, '#c9803a', .12) + disc(f, 1.25, z + .2, .22, '#b3262e', .12);
+    } else if (f === east) {
+      for (let t = 1, i = 0; t < f.L - 3; t += 3.6, i++) s += slat(t, t + 3.1, i === Math.floor((f.L - 5) / 3.6) - 4 ? '#d9a21f' : '#85888a');
+      const gl = []; for (let t = .4; t < f.L - 12.5; t += 1.6) for (let z = 4.7; z < 8; z += 1.7) gl.push(onFace(f, t, t + 1.4, z, z + 1.5, .06));
+      s += onePath(gl, '#39434a');
+    } else s += slat(.5, f.L - .5, '#5c6063');
+    return s;
+  };
+  // the LED screen: three panels a metre off the walls, round the corner
+  const meet = (f, g, k) => { const a = along(f, 0, k), c = along(g, 0, k), d = f.u[0] * g.u[1] - f.u[1] * g.u[0], t = ((c[0] - a[0]) * g.u[1] - (c[1] - a[1]) * g.u[0]) / d; return [a[0] + f.u[0] * t, a[1] + f.u[1] * t]; };
+  const LZ0 = 21, LZ1 = 40.4, K = 1.1, e0 = east.L - 12, n1 = Math.min(5.6, north.L);
+  const front = [along(east, e0, K).slice(0, 2), meet(east, cor, K), meet(cor, north, K), along(north, n1, K).slice(0, 2)], back = [along(north, n1, .1).slice(0, 2), meet(cor, north, .1), meet(east, cor, .1), along(east, e0, .1).slice(0, 2)];
+  const face = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; return { a, b, L, u, n: [u[1], -u[0]] }; };
+  // seen: the parts standing in front of a wall the reader can see, drawn over the building; the rest goes behind it
+  const screen = seen => {
+    const wall = [east, cor, north].map(g => vis([...g.n, 0]) === seen);
+    const P = [...front, ...back], f = [face(P[0], P[1]), face(P[1], P[2]), face(P[2], P[3])], caps = [face(P[3], P[4]), face(P[7], P[0])];
+    let s = '';
+    for (const [c, w] of [[caps[0], 2], [caps[1], 0]]) if (wall[w] && vis([...c.n, 0])) s += panel(c, 0, c.L, LZ0, LZ1, '#1d1f22', 0, .3);
+    for (const [i, g] of f.entries()) if (wall[i] && vis([...g.n, 0])) s += oneLine(Array.from({ length: Math.ceil(g.L / 1.2) }, (_, i) => [along(g, i * 1.2, 0, LZ0), along(g, Math.min(g.L, i * 1.2 + .6), -.9, LZ0 - .9), along(g, Math.min(g.L, i * 1.2 + 1.2), 0, LZ0)]), '#2a2d30', .16);
+    f.forEach((g, i) => {
+      if (!wall[i] || !vis([...g.n, 0])) return;
+      s += panel(g, 0, g.L, LZ0, LZ1, '#17181b', 0, .4);
+      if (!i) {                                                                             // the Jalan Sultan Ismail side
+        s += onePath([onFace(g, .3, g.L - .1, LZ0 + .4, LZ1 - .4, .03)], '#2b2148');
+        s += onePath([0, 1, 2, 3].map(k => [along(g, .3 + k * 2.6, .05, LZ0 + .4), along(g, 1.7 + k * 2.6, .05, LZ0 + .4), along(g, Math.min(g.L - .1, 4.7 + k * 2.6), .05, LZ0 + 7), along(g, Math.min(g.L - .1, 3.3 + k * 2.6), .05, LZ0 + 7)]), '#e0399a');
+        s += faceArt(g, g.L / 2, LZ1 - 6.6, (g.L - 1.8) / A.BB.w, .06, A.BB, '#ffffff') + onePath([onFace(g, 1.4, g.L - 1.4, LZ1 - 8, LZ1 - 7.8, .06)], '#f2c230');
+      } else s += onePath([onFace(g, i === 1 ? .1 : 0, g.L - (i === 1 ? 0 : .3), LZ0 + .4, LZ1 - .4, .03)], '#e6b3bd') + onePath([onFace(g, i === 1 ? .1 : 0, g.L - (i === 1 ? 0 : 1.4), LZ0 + .4, LZ0 + 3.2, .05)], '#b98f9b');
+      if (i === 1) {
+        const m = g.L / 2 + .2, z = LZ0 + 11.2, at = p => p.map(([x, y]) => along(g, m + x, .07, z + y));
+        s += onePath([at(rrPts(-1.7, -1.7, 1.7, 1.7, .35))], '#2b2b30') + onePath([at(rrPts(-.6, -.6, .6, .6, .12))], '#f7e4e6') + disc(g, 1.6, LZ1 - 2.2, .9, '#f7dfe3', .06);
+      }
+    });
+    return s + onePath([0, 1, 2].filter(i => wall[i]).map(i => [front[i], front[i + 1], back[2 - i], back[3 - i]].map(p => [...p, LZ1])), '#2f3236');
+  };
+  const signs = () => {
+    let s = '';
+    for (const f of nearLast([north, cor, east], g => g.a)) {
+      if (!vis([...f.n, 0])) continue;
+      s += wallBox(f, 0, f.L, 4.1, 4.5, 1.5, '#2b2b2c');                                       // the black canopy
+      if (f === cor) {
+        s += wallBox(f, .1, f.L - .1, 6.5, 8.7, .25, '#7a2a2e');
+        const br = []; for (let i = 1; i < 6; i++) br.push([along(f, .1, .27, 6.5 + i * .36), along(f, f.L - .1, .27, 6.5 + i * .36)]);
+        s += oneLine(br, '#5a1c20', .08) + faceArt(f, 2.3, 7.35, .85, .3, A.fast, '#f4f0e8') + faceArt(f, f.L - 2.5, 7.35, .85, .3, A.food, '#f4f0e8');
+        for (const t of [.9, 3.9, 6.1, f.L - .8]) s += disc(f, t, 6.95, .32, '#d99a4a', .3, .1) + disc(f, t + .1, 7, .16, '#6fae4f', .31);
+        s += wallBox(f, .6, f.L - .4, 4.6, 6.6, .4, '#f3efe8') + faceArt(f, .85 + (f.L - 3.1) / 2, 5.3, Math.min(.8, (f.L - 3.1) / A.zain.w), .45, A.zain, '#d2232a');
+        s += onePath([[along(f, f.L - 1.2, .47, 4.7), along(f, f.L - .65, .47, 6.5), along(f, f.L - 1.75, .47, 6.5)]], '#262627') + disc(f, f.L - 1.2, 6.6, .5, '#c62a30', .47);
+        s += panel(f, 3, 6.6, 9, 9.9 - .2, '#cfdcc0', .1, .1) + panel(f, 5.2, 6.6, 9, 9.7, '#c62a30', .11, 0);          // the letting banner
+      }
+      if (f === east) {
+        const t1 = f.L - .4, t0 = t1 - 11.4, m = (t0 + t1) / 2;
+        s += wallBox(f, t0, t1, 4.6, 7.5, .35, '#2a2b2d') + faceArt(f, m + 1.7, 5.55, 1.3, .4, A.kl, '#f4f2ec') + faceArt(f, m + 1.7, 4.85, .4, .4, A.my, '#d8d5cd');
+        s += panel(f, t0 + .7, t0 + 1, 5.55, 6.85, '#f4f2ec', .4, 0) + onePath([heartPts(t0 + 2.3, 6.2, .85).map(([x, y]) => along(f, x, .42, y))], '#d8232a');
+      }
+    }
+    return s;
+  };
+  const roofWord = () => { const v = vis([...east.n, 0]), h = 1.9, m = east.L - 18.5; return faceArt(east, m, H + 1, h, v ? -.5 : -.2, A.yay, '#6d6a63') + faceArt(east, m, H + 1, h, v ? -.2 : -.5, A.yay, v ? '#f1efe9' : '#a5a198'); };
+  const out = [obj(ring, H + 4, () => {
+    let s = screen(false) + solid(ring, 0, H, CON, '#b5b0a5', facade, fs) + signs() + screen(true);
+    s += shape(atZ(ring, H + .02), '#b5b0a5', .5);
+    const plant = () => { const c = ccw([[-174.6, -44], [-171.8, -44], [-168.5, -34], [-174.6, -34]]); return solid(c, H, H + 3, '#a9a59a', '#c4c0b6'); };
+    return s + (vis([...east.n, 0]) ? plant() + roofWord() : roofWord() + plant());
+  })];
+  const p = findBuilding(PLAZA_BOX);
+  if (p) { const r = ccw(p.ring); out.push(obj(r, 8.6, () => solid(r, 0, 4.6, '#565e65', '#33373a', f => { const l = []; for (let z = .3; z < 4.5; z += .3) l.push([along(f, 0, .03, z), along(f, f.L, .03, z)]); return oneLine(l, '#3b4147', .1); }) + solid(r, 4.6, 8.4, '#26282b', '#3a3d40'))); }
+  return out;
+}
+
 // a four-car train running the A line end to end and back (illustrative timing)
 function CITY_EXTRA(t) {
   const l = MONO.A, LA = lineLen(l), CAR = 11, GAP = .6, len = 4 * CAR + 3 * GAP, D = MONO.deck;
@@ -1151,8 +2062,11 @@ function CITY_EXTRA(t) {
   const out = [];
   for (let k = 0; k < 4; k++) {
     const a = lineAt(l, s0 + k * (CAR + GAP)), b = lineAt(l, s0 + k * (CAR + GAP) + CAR);
-    // a car in the station runs under its roof, out of sight from above
-    if (inRing(MONO.station, (a.p[0] + b.p[0]) / 2, (a.p[1] + b.p[1]) / 2)) continue;
+    // a car running into the station goes out of sight under its roof: cut it off at the roof's edge
+    { const N0 = .8, S0 = -ST.len - .6, ta = stT(a.p), tb = stT(b.p), inn = v => v < N0 && v > S0;
+      if (inn(ta) && inn(tb)) continue;
+      const cut = (p, q, tp, tq) => { const e = tq >= N0 ? N0 : S0, m = (e - tp) / (tq - tp); return [p[0] + (q[0] - p[0]) * m, p[1] + (q[1] - p[1]) * m]; };
+      if (inn(ta)) a.p = cut(a.p, b.p, ta, tb); else if (inn(tb)) b.p = cut(b.p, a.p, tb, ta); }
     const n = [a.u[1] * 1.4, -a.u[0] * 1.4], P = (p, side, z) => [p[0] + n[0] * side, p[1] + n[1] * side, z];
     const fp = [P(a.p, 1), P(b.p, 1), P(b.p, -1), P(a.p, -1)].map(p => [p[0], p[1]]);
     out.push({
@@ -1235,7 +2149,64 @@ function mrtSideDoor(b, { end, side }) {
   return obj(ring, H + 1.1, draw);
 }
 const MRT_ENTRANCES = ['w708742104', 'w708742105', 'w760247744'];
+/* The entrance in front of WOLO, from a street photograph (June 2024): a long glass box on the pavement behind a hedge,
+   its roof rising towards the open end, which faces east to Damascus under a tall slanted aluminium portal; the side
+   on the road carries an advertising wrap (illustrative). Set back from the kerb (y 8.5) and shortened to the
+   photographed length; OpenStreetMap's outline (w760247744) reaches over the kerb. */
+// the glass entrance drawn in a local frame: c its centre, ax the axis towards the open end, L long, W wide; the road
+// side (hedge, advertisement) is to the right of the axis
+function slantEntrance(c, ax, L, W) {
+  const HW = 2.5, HE = 4.3, LEAN = 1, sd = [-ax[1], ax[0]];
+  const P = (a, w, z) => [c[0] + ax[0] * a + sd[0] * w, c[1] + ax[1] * a + sd[1] * w, z];
+  const A0 = -L / 2, A1 = L / 2, W0 = -W / 2, W1 = W / 2;
+  const hz = a => HW + (HE - HW) * (a - A0) / (A1 - A0);
+  const ring = ccw([P(A0, W0), P(A1 + LEAN, W0), P(A1 + LEAN, W1), P(A0, W1)].map(q => [q[0], q[1]]));
+  const box = (q, z0, z1, col) => { let s = ''; for (let i = 0; i < 4; i++) { const p = q[i], r = q[(i + 1) % 4], f = [[p[0], p[1], z0], [r[0], r[1], z0], [r[0], r[1], z1], [p[0], p[1], z1]], n = vNewell(f); if (vis(n)) s += shape(f, tone(n, soft(col)), .2); } return s + shape(q.map(p => [p[0], p[1], z1]), soft(col), .2); };
+  const draw = () => {
+    let s = '';
+    // the hedge and railing between the entrance and the road
+    s += box(ccw([P(A0 - 1, W0 - 1.4), P(A1 + 1.5, W0 - 1.4), P(A1 + 1.5, W0 - .4), P(A0 - 1, W0 - .4)].map(q => [q[0], q[1]])), 0, .9, '#4f8a3c');
+    s += edge(P(A0 - 1, W0 - .3, 1.2), P(A1 + 1.5, W0 - .3, 1.2), '#3a3d40', .05);
+    // the stair, going down from the open end
+    for (let k = 0; k < 8; k++) { const a1 = A1 - .3 - k * 1.1, z = -k * .45; s += shape([P(a1 - 1.1, W0 + .4, z), P(a1, W0 + .4, z), P(a1, W1 - .4, z), P(a1 - 1.1, W1 - .4, z)], k % 2 ? '#6d6a66' : '#7b7873', .15); }
+    // the glass sides (the road side wrapped in an advertisement) and the closed end
+    const side = w => [P(A0, w, 0), P(A1, w, 0), P(A1, w, HE), P(A0, w, HW)];
+    const faces = [[side(W0), W0], [side(W1).reverse().map((p, i, r) => r[(i + 2) % 4]), W1], [[P(A0, W1, 0), P(A0, W0, 0), P(A0, W0, HW), P(A0, W1, HW)], null]];
+    for (const [f, w] of faces) {
+      const n = vNewell(f); if (!vis(n)) continue;
+      s += shape(f, tone(n, soft('#8fb0bf')), .3);
+      if (w !== null) {
+        const o = w + (w < 0 ? -.03 : .03);
+        if (w < 0) {                                                                    // the advertisement on the road side
+          s += shape([P(A0 + .5, o, .5), P(A1 - 1.5, o, .5), P(A1 - 1.5, o, hz(A1 - 1.5) - .5), P(A0 + .5, o, hz(A0 + .5) - .5)], '#22304a', .1);
+          for (const [a, col] of [[2.5, '#f2c230'], [5, '#e8833a'], [7.5, '#f4f3ee'], [10.5, '#f2c230']]) if (A0 + a < A1 - 2) s += shape([P(A0 + a - .5, o - .01, .7), P(A0 + a + .5, o - .01, .7), P(A0 + a + .5, o - .01, 2), P(A0 + a - .5, o - .01, 2)], col, 0);
+        }
+        for (let a = A0 + 1.6; a < A1; a += 1.6) s += edge(P(a, o, 0), P(a, o, hz(a)), '#e9eef0', .06);
+      }
+      s += shape([f[0], f[1], [f[1][0], f[1][1], .45], [f[0][0], f[0][1], .45]], tone(n, soft('#3d3d42')), .2);
+    }
+    // the slanted portal over the open end: two leaning posts, a deep frame, the station sign
+    for (const w of [W0 - .15, W1 + .15]) s += shape([P(A1, w, 0), P(A1 + .5, w, 0), P(A1 + LEAN + .5, w, HE + .3), P(A1 + LEAN, w, HE + .3)], '#a9adb1', .2);
+    s += shape([P(A1 - 1, W0 - .3, HE - .1), P(A1 + LEAN + .5, W0 - .3, HE + .3), P(A1 + LEAN + .5, W1 + .3, HE + .3), P(A1 - 1, W1 + .3, HE - .1)], '#b9bcbf', .3);
+    const sg = [P(A1 + LEAN * .8 + .5, W0 + .3, HE - .7), P(A1 + LEAN * .8 + .5, W1 - .3, HE - .7), P(A1 + LEAN + .5, W1 - .3, HE + .1), P(A1 + LEAN + .5, W0 + .3, HE + .1)];
+    if (vis(vNewell(sg))) s += shape(sg, '#f4f4f2', .15) + shape([P(A1 + LEAN * .9 + .52, W0 + .5, HE - .5), P(A1 + LEAN * .9 + .52, W0 + 1.2, HE - .5), P(A1 + LEAN + .52, W0 + 1.2, HE - .05), P(A1 + LEAN + .52, W0 + .5, HE - .05)], '#2f9a4a', 0);
+    // the glass roof, sloping down to the closed end
+    s += shape([P(A0 - .2, W0 - .25, HW), P(A1, W0 - .25, HE), P(A1, W1 + .25, HE), P(A0 - .2, W1 + .25, HW)], '#cfe2e8', .35);
+    return s;
+  };
+  return obj(ring, HE + .5, draw);
+}
+/* The entrance in front of WOLO, from a street photograph (June 2024): a glass box on the pavement behind a hedge, its
+   roof rising to the open end, which faces east to Damascus under a tall slanted aluminium portal; the side on the road
+   carries an advertising wrap (illustrative). Set back from the kerb (y 8.5) and shortened to the photographed length;
+   OpenStreetMap's outline (w760247744) reaches over the kerb. */
+const woloEntrance = () => slantEntrance([-69.5, 12], [1, 0], 16, 3.4);
+/* The entrance in front of McDonald's on Jalan Sultan Ismail (w708742104), from street photographs (May 2024): the
+   same design, its open end facing north up Jalan Sultan Ismail towards Watsons, the hedge on the road side. */
+const mcdEntrance = () => slantEntrance([-125.9, 32.6], [-.327, -.945].map(v => -v), 16, 3.4);
 function mrtEntrance(id) {
+  if (id === 'w760247744') return woloEntrance();
+  if (id === 'w708742104') return mcdEntrance();
   const b = findBuilding(id); if (!b) return null;
   if (MRT_SIDE_DOOR[id]) return mrtSideDoor(b, MRT_SIDE_DOOR[id]);
   const { c, ax, L, W } = b.obb, sd = [-ax[1], ax[0]], H = 3.3;
@@ -1284,6 +2255,151 @@ function mrtEntrance(id) {
   return obj(ring, H + .4, draw);
 }
 
+/* ------------------------------------------------------------------ ANSA Hotel Kuala Lumpur
+   From a street photograph of the rounded corner (2025), bottom to top: Caring Pharmacy under a dark green fascia;
+   a white ledge and the first floor's long white banner (All pre-loved luxury deserves a second chance, EcoRing
+   Japan); the second floor's blue Museum of Illusions band; then the hotel, grey concrete bands with strip windows
+   running round the bend, the ANSA sign on the lowest band, and the copper ANSA HOTEL letters on the roof edge. The
+   west end of the street front is a blank wall. ANSA, Caring Pharmacy and Museum of Illusions are traced from their
+   logo files. The other walls and the heights are illustrative. */
+const ANSA = 'w583846099';
+const ANSA_ART = {"mark":{"w":1.0,"sq":[[[0.0,1.0],[1.0,1.0],[1.0,0.0],[0.0,0.0]]],"gold":[[[0.979,0.021],[0.021,0.021],[0.021,0.979],[0.979,0.979]],[[0.031,0.031],[0.969,0.031],[0.969,0.969],[0.031,0.969]],[[0.6,0.799],[0.686,0.754],[0.754,0.686],[0.799,0.599],[0.815,0.5],[0.799,0.4],[0.754,0.314],[0.686,0.246],[0.599,0.201],[0.5,0.185],[0.401,0.201],[0.314,0.246],[0.246,0.314],[0.201,0.401],[0.185,0.5],[0.201,0.6],[0.246,0.686],[0.314,0.754],[0.401,0.799],[0.5,0.815]],[[0.596,0.21],[0.68,0.254],[0.747,0.32],[0.79,0.404],[0.805,0.5],[0.79,0.596],[0.746,0.68],[0.68,0.746],[0.596,0.79],[0.5,0.805],[0.404,0.79],[0.32,0.746],[0.254,0.68],[0.21,0.596],[0.195,0.5],[0.21,0.404],[0.254,0.32],[0.32,0.254],[0.404,0.21],[0.5,0.195]]],"a":[[[0.689,0.327],[0.519,0.327],[0.519,0.333],[0.557,0.345],[0.567,0.368],[0.531,0.466],[0.417,0.466],[0.39,0.395],[0.386,0.368],[0.396,0.345],[0.427,0.333],[0.427,0.327],[0.312,0.327],[0.312,0.333],[0.332,0.337],[0.348,0.349],[0.372,0.385],[0.487,0.673],[0.502,0.673],[0.634,0.364],[0.653,0.342],[0.689,0.333]],[[0.527,0.477],[0.473,0.608],[0.421,0.477]]]},"word":{"w":4.915,"p":[[[1.367,0.0],[0.801,0.0],[0.801,0.019],[0.876,0.031],[0.927,0.058],[0.953,0.091],[0.961,0.132],[0.946,0.201],[0.84,0.452],[0.461,0.452],[0.369,0.22],[0.356,0.132],[0.365,0.098],[0.39,0.059],[0.438,0.03],[0.494,0.018],[0.494,-0.001],[0.108,-0.001],[0.108,0.018],[0.174,0.033],[0.228,0.071],[0.308,0.189],[0.692,1.126],[0.741,1.126],[1.182,0.119],[1.245,0.051],[1.284,0.033],[1.363,0.021]],[[0.827,0.487],[0.646,0.914],[0.475,0.487]],[[1.625,0.977],[1.632,0.152],[1.646,0.104],[1.673,0.067],[1.728,0.032],[1.807,0.019],[1.807,0.0],[1.411,0.0],[1.411,0.019],[1.49,0.032],[1.556,0.078],[1.583,0.135],[1.593,0.259],[1.593,0.868],[1.583,0.992],[1.565,1.036],[1.536,1.068],[1.479,1.098],[1.411,1.107],[1.411,1.126],[1.742,1.126],[2.442,0.271],[2.441,0.899],[2.431,0.992],[2.413,1.036],[2.385,1.068],[2.327,1.098],[2.261,1.107],[2.261,1.126],[2.657,1.126],[2.657,1.107],[2.567,1.09],[2.522,1.059],[2.496,1.022],[2.482,0.974],[2.475,-0.0],[2.436,-0.0]],[[2.801,0.004],[2.804,0.344],[2.823,0.343],[2.871,0.206],[2.948,0.089],[3.039,0.022],[3.09,0.006],[3.183,0.003],[3.281,0.041],[3.35,0.119],[3.37,0.186],[3.372,0.24],[3.358,0.309],[3.338,0.357],[3.296,0.409],[3.205,0.471],[2.968,0.598],[2.888,0.674],[2.852,0.747],[2.84,0.831],[2.85,0.911],[2.882,0.987],[2.95,1.072],[2.988,1.101],[3.072,1.14],[3.117,1.15],[3.212,1.15],[3.418,1.09],[3.44,1.097],[3.46,1.132],[3.479,1.132],[3.485,0.805],[3.466,0.805],[3.419,0.941],[3.369,1.025],[3.294,1.096],[3.228,1.122],[3.14,1.125],[3.05,1.087],[2.994,1.017],[2.976,0.935],[2.983,0.881],[3.005,0.833],[3.042,0.788],[3.094,0.748],[3.381,0.603],[3.455,0.546],[3.508,0.48],[3.542,0.403],[3.553,0.316],[3.542,0.227],[3.502,0.134],[3.421,0.044],[3.35,0.003],[3.268,-0.022],[3.176,-0.031],[3.088,-0.024],[2.885,0.04],[2.847,0.034],[2.819,-0.0]],[[4.887,0.0],[4.321,0.0],[4.321,0.019],[4.396,0.031],[4.447,0.058],[4.473,0.091],[4.481,0.132],[4.466,0.201],[4.361,0.452],[3.982,0.452],[3.891,0.22],[3.877,0.132],[3.886,0.098],[3.911,0.059],[3.959,0.03],[4.015,0.018],[4.015,-0.001],[3.63,-0.001],[3.63,0.018],[3.696,0.033],[3.75,0.071],[3.831,0.189],[4.214,1.126],[4.263,1.126],[4.705,0.119],[4.767,0.051],[4.806,0.033],[4.886,0.021]],[[4.347,0.487],[4.166,0.914],[3.995,0.487]]],"kl":[[[0.207,-0.425],[0.331,-0.307],[0.344,-0.295],[0.356,-0.28],[0.354,-0.254],[0.321,-0.236],[0.448,-0.236],[0.402,-0.261],[0.272,-0.377],[0.433,-0.572],[0.507,-0.62],[0.313,-0.62],[0.352,-0.601],[0.351,-0.575],[0.228,-0.421],[0.209,-0.439],[0.212,-0.574],[0.228,-0.6],[0.27,-0.62],[0.082,-0.62],[0.134,-0.589],[0.142,-0.531],[0.14,-0.281],[0.124,-0.255],[0.082,-0.235],[0.27,-0.235],[0.231,-0.252],[0.212,-0.276]],[[0.697,-0.236],[0.655,-0.255],[0.638,-0.287],[0.639,-0.546],[0.671,-0.6],[0.739,-0.62],[0.786,-0.614],[0.828,-0.598],[0.855,-0.574],[0.867,-0.542],[0.867,-0.287],[0.849,-0.255],[0.806,-0.236],[0.941,-0.236],[0.895,-0.258],[0.881,-0.287],[0.872,-0.558],[0.846,-0.593],[0.782,-0.623],[0.693,-0.628],[0.64,-0.617],[0.593,-0.587],[0.571,-0.539],[0.567,-0.281],[0.551,-0.255],[0.51,-0.236]],[[1.381,-0.621],[1.187,-0.621],[1.23,-0.601],[1.241,-0.575],[1.2,-0.466],[1.071,-0.466],[1.035,-0.575],[1.047,-0.6],[1.082,-0.62],[0.95,-0.62],[0.986,-0.6],[1.015,-0.563],[1.149,-0.235],[1.166,-0.235],[1.317,-0.578],[1.335,-0.599],[1.379,-0.611]],[[1.196,-0.454],[1.135,-0.308],[1.077,-0.454]],[[1.395,-0.621],[1.445,-0.595],[1.458,-0.534],[1.456,-0.29],[1.437,-0.258],[1.397,-0.24],[1.584,-0.24],[1.539,-0.261],[1.524,-0.29],[1.521,-0.504],[1.529,-0.569],[1.547,-0.594],[1.571,-0.607],[1.665,-0.607],[1.715,-0.576],[1.743,-0.506],[1.751,-0.506],[1.747,-0.621]],[[2.177,-0.621],[1.985,-0.621],[2.027,-0.601],[2.039,-0.575],[1.997,-0.466],[1.868,-0.466],[1.832,-0.575],[1.844,-0.6],[1.879,-0.62],[1.747,-0.62],[1.783,-0.6],[1.812,-0.563],[1.946,-0.235],[1.963,-0.235],[2.109,-0.571],[2.131,-0.599],[2.175,-0.611]],[[1.992,-0.454],[1.931,-0.308],[1.873,-0.454]],[[2.348,-0.621],[2.398,-0.595],[2.411,-0.534],[2.408,-0.29],[2.39,-0.258],[2.349,-0.24],[2.537,-0.24],[2.492,-0.261],[2.477,-0.29],[2.475,-0.504],[2.483,-0.569],[2.501,-0.594],[2.525,-0.607],[2.619,-0.607],[2.669,-0.576],[2.697,-0.506],[2.705,-0.506],[2.701,-0.621]],[[2.905,-0.236],[2.863,-0.255],[2.846,-0.287],[2.847,-0.546],[2.879,-0.6],[2.947,-0.62],[2.994,-0.614],[3.035,-0.598],[3.063,-0.574],[3.075,-0.542],[3.075,-0.287],[3.057,-0.255],[3.014,-0.236],[3.149,-0.236],[3.107,-0.255],[3.09,-0.287],[3.087,-0.516],[3.078,-0.566],[3.037,-0.606],[2.991,-0.623],[2.902,-0.628],[2.849,-0.617],[2.802,-0.587],[2.78,-0.539],[2.777,-0.281],[2.761,-0.255],[2.719,-0.236]],[[3.691,-0.236],[3.657,-0.248],[3.636,-0.266],[3.626,-0.323],[3.629,-0.568],[3.643,-0.598],[3.688,-0.621],[3.501,-0.621],[3.542,-0.601],[3.56,-0.569],[3.562,-0.281],[3.411,-0.621],[3.254,-0.286],[3.257,-0.569],[3.274,-0.601],[3.317,-0.62],[3.182,-0.62],[3.232,-0.594],[3.245,-0.533],[3.241,-0.279],[3.227,-0.256],[3.184,-0.236],[3.311,-0.236],[3.438,-0.537],[3.57,-0.236]],[[3.849,-0.431],[3.849,-0.533],[3.849,-0.544],[3.852,-0.575],[3.868,-0.601],[3.91,-0.621],[3.723,-0.621],[3.771,-0.594],[3.784,-0.533],[3.781,-0.282],[3.763,-0.256],[3.723,-0.237],[3.958,-0.24],[3.993,-0.25],[4.023,-0.272],[4.042,-0.303],[4.049,-0.34],[4.042,-0.377],[4.022,-0.405],[3.965,-0.43]],[[3.849,-0.422],[3.877,-0.422],[3.898,-0.422],[3.928,-0.417],[3.969,-0.381],[3.978,-0.353],[3.976,-0.31],[3.958,-0.274],[3.931,-0.253],[3.849,-0.246]],[[4.261,-0.236],[4.214,-0.258],[4.2,-0.287],[4.202,-0.546],[4.233,-0.6],[4.302,-0.62],[4.348,-0.614],[4.39,-0.598],[4.417,-0.574],[4.429,-0.542],[4.429,-0.287],[4.411,-0.255],[4.368,-0.236],[4.506,-0.236],[4.46,-0.258],[4.447,-0.281],[4.444,-0.516],[4.435,-0.566],[4.394,-0.606],[4.348,-0.623],[4.259,-0.628],[4.206,-0.617],[4.158,-0.587],[4.136,-0.539],[4.132,-0.281],[4.116,-0.255],[4.074,-0.236]],[[4.662,-0.433],[4.668,-0.58],[4.686,-0.604],[4.724,-0.62],[4.537,-0.62],[4.588,-0.59],[4.597,-0.533],[4.594,-0.282],[4.578,-0.256],[4.537,-0.237],[4.757,-0.24],[4.795,-0.249],[4.833,-0.274],[4.855,-0.322],[4.851,-0.366],[4.822,-0.404],[4.764,-0.426],[4.798,-0.448],[4.874,-0.585],[4.915,-0.617],[4.818,-0.617],[4.729,-0.453],[4.703,-0.434]],[[4.662,-0.426],[4.674,-0.426],[4.688,-0.426],[4.71,-0.425],[4.733,-0.42],[4.776,-0.381],[4.786,-0.352],[4.784,-0.311],[4.77,-0.28],[4.743,-0.255],[4.664,-0.245]]]},"caring":{"w":4.674,"main":[[[0.164,0.112],[0.282,0.109],[0.305,0.098],[0.311,0.079],[0.302,0.065],[0.281,0.054],[0.19,0.052],[0.19,0.007],[0.164,0.007]],[[0.19,0.064],[0.259,0.064],[0.279,0.073],[0.285,0.084],[0.263,0.098],[0.19,0.099]],[[0.574,0.112],[0.601,0.112],[0.601,0.068],[0.704,0.068],[0.704,0.112],[0.731,0.112],[0.731,0.007],[0.704,0.007],[0.704,0.055],[0.601,0.055],[0.601,0.007],[0.574,0.007]],[[1.058,0.112],[1.091,0.112],[1.165,0.007],[1.135,0.007],[1.112,0.038],[1.036,0.038],[1.016,0.007],[0.985,0.007]],[[1.104,0.05],[1.075,0.094],[1.042,0.05]],[[1.42,0.112],[1.532,0.112],[1.566,0.102],[1.577,0.077],[1.55,0.059],[1.57,0.049],[1.575,0.019],[1.585,0.007],[1.552,0.007],[1.543,0.043],[1.515,0.052],[1.446,0.052],[1.446,0.007],[1.42,0.007]],[[1.517,0.065],[1.545,0.072],[1.549,0.088],[1.526,0.099],[1.446,0.1],[1.446,0.065]],[[1.844,0.112],[1.883,0.112],[1.941,0.024],[1.998,0.112],[2.037,0.112],[2.037,0.007],[2.009,0.007],[2.009,0.091],[1.954,0.007],[1.927,0.007],[1.872,0.09],[1.872,0.007],[1.844,0.007]],[[2.358,0.112],[2.391,0.112],[2.466,0.007],[2.435,0.007],[2.413,0.038],[2.336,0.038],[2.316,0.007],[2.286,0.007]],[[2.404,0.05],[2.376,0.094],[2.342,0.05]],[[2.706,0.064],[2.72,0.088],[2.742,0.103],[2.813,0.112],[2.859,0.099],[2.879,0.078],[2.85,0.078],[2.835,0.093],[2.811,0.1],[2.769,0.096],[2.747,0.085],[2.735,0.067],[2.737,0.044],[2.746,0.031],[2.768,0.02],[2.803,0.017],[2.841,0.028],[2.855,0.045],[2.883,0.045],[2.872,0.028],[2.843,0.011],[2.781,0.004],[2.728,0.019],[2.709,0.041]],[[3.204,0.048],[3.124,0.112],[3.157,0.112],[3.217,0.061],[3.274,0.112],[3.307,0.112],[3.23,0.048],[3.23,0.007],[3.204,0.007]],[[4.452,0.992],[4.513,0.987],[4.569,0.969],[4.616,0.934],[4.638,0.908],[4.666,0.848],[4.674,0.779],[4.665,0.707],[4.637,0.629],[4.59,0.545],[4.526,0.453],[4.138,0.0],[4.16,0.051],[4.195,0.105],[4.43,0.408],[4.521,0.539],[4.558,0.608],[4.584,0.675],[4.594,0.741],[4.574,0.818],[4.538,0.865],[4.475,0.896],[4.424,0.898],[4.33,0.864],[4.245,0.799],[4.199,0.731],[4.178,0.715],[4.15,0.71],[4.11,0.735],[4.101,0.751],[4.103,0.786],[4.144,0.85],[4.231,0.925],[4.332,0.972]],[[3.662,0.61],[3.684,0.528],[3.718,0.464],[3.764,0.406],[3.682,0.488],[3.651,0.537],[3.629,0.593],[3.619,0.654],[3.64,0.809],[3.708,0.914],[3.799,0.976],[3.889,1.0],[3.962,0.987],[3.98,0.946],[3.974,0.917],[3.958,0.909],[3.905,0.915],[3.863,0.906],[3.808,0.882],[3.75,0.841],[3.699,0.782],[3.666,0.705]],[[0.65,0.841],[0.656,0.732],[0.643,0.715],[0.618,0.709],[0.593,0.718],[0.555,0.785],[0.498,0.84],[0.457,0.857],[0.407,0.864],[0.332,0.85],[0.27,0.812],[0.225,0.754],[0.196,0.681],[0.187,0.597],[0.191,0.54],[0.208,0.47],[0.246,0.402],[0.312,0.351],[0.413,0.33],[0.483,0.342],[0.535,0.368],[0.607,0.426],[0.647,0.436],[0.664,0.424],[0.67,0.406],[0.656,0.369],[0.617,0.328],[0.555,0.291],[0.474,0.263],[0.378,0.252],[0.261,0.267],[0.157,0.31],[0.075,0.379],[0.02,0.469],[0.0,0.579],[0.021,0.691],[0.079,0.788],[0.166,0.863],[0.275,0.911],[0.396,0.929],[0.534,0.908],[0.626,0.866]],[[0.863,0.426],[0.834,0.334],[0.839,0.319],[0.869,0.297],[0.871,0.275],[0.839,0.263],[0.73,0.268],[0.722,0.292],[0.76,0.329],[0.855,0.575],[0.945,0.747],[0.973,0.771],[1.037,0.77],[1.051,0.758],[1.103,0.663],[1.18,0.497],[1.247,0.324],[1.279,0.297],[1.279,0.277],[1.265,0.266],[1.244,0.263],[1.084,0.268],[1.073,0.285],[1.076,0.296],[1.101,0.313],[1.104,0.328],[1.071,0.426]],[[1.05,0.483],[1.003,0.597],[0.967,0.665],[0.884,0.483]],[[1.516,0.474],[1.519,0.322],[1.554,0.294],[1.553,0.278],[1.539,0.267],[1.378,0.263],[1.343,0.277],[1.345,0.298],[1.375,0.32],[1.38,0.351],[1.379,0.705],[1.371,0.717],[1.343,0.732],[1.343,0.754],[1.377,0.768],[1.666,0.768],[1.742,0.758],[1.788,0.736],[1.821,0.697],[1.831,0.674],[1.828,0.612],[1.786,0.554],[1.721,0.514],[1.771,0.452],[1.835,0.326],[1.875,0.295],[1.875,0.275],[1.84,0.264],[1.66,0.268],[1.649,0.287],[1.678,0.315],[1.674,0.352],[1.634,0.425],[1.589,0.485]],[[1.515,0.527],[1.606,0.542],[1.648,0.562],[1.678,0.592],[1.689,0.634],[1.683,0.666],[1.668,0.69],[1.615,0.716],[1.581,0.719],[1.531,0.709],[1.516,0.68]],[[2.268,0.656],[2.258,0.709],[2.21,0.737],[2.217,0.763],[2.25,0.769],[2.386,0.764],[2.462,0.686],[2.64,0.451],[2.639,0.696],[2.63,0.713],[2.592,0.735],[2.591,0.758],[2.609,0.767],[2.639,0.769],[2.733,0.767],[2.752,0.758],[2.752,0.735],[2.712,0.713],[2.704,0.697],[2.704,0.309],[2.7,0.273],[2.693,0.265],[2.647,0.26],[2.624,0.266],[2.331,0.639],[2.332,0.337],[2.341,0.32],[2.379,0.298],[2.38,0.276],[2.361,0.266],[2.267,0.264],[2.238,0.266],[2.219,0.275],[2.219,0.298],[2.258,0.32],[2.267,0.337]],[[3.16,0.53],[3.352,0.527],[3.369,0.516],[3.362,0.427],[3.369,0.333],[3.341,0.308],[3.283,0.283],[3.163,0.256],[3.035,0.266],[2.953,0.298],[2.888,0.35],[2.845,0.422],[2.83,0.511],[2.845,0.602],[2.89,0.677],[2.957,0.733],[3.042,0.768],[3.141,0.78],[3.244,0.766],[3.329,0.73],[3.344,0.695],[3.34,0.629],[3.327,0.619],[3.302,0.623],[3.249,0.695],[3.19,0.724],[3.154,0.727],[3.087,0.714],[3.037,0.68],[3.002,0.631],[2.981,0.573],[2.975,0.512],[2.981,0.457],[3.0,0.403],[3.032,0.357],[3.077,0.324],[3.137,0.312],[3.187,0.321],[3.216,0.338],[3.232,0.367],[3.233,0.459],[3.207,0.475],[3.134,0.483],[3.127,0.49],[3.127,0.515]],[[1.979,0.327],[1.973,0.566],[1.966,0.59],[1.938,0.617],[1.938,0.63],[1.959,0.644],[2.035,0.664],[2.085,0.665],[2.1,0.62],[2.102,0.327],[2.107,0.313],[2.13,0.293],[2.123,0.269],[1.975,0.264],[1.952,0.276],[1.953,0.297],[1.974,0.312]],[[3.432,0.755],[3.432,0.822],[3.478,0.818],[3.484,0.798],[3.466,0.785],[3.49,0.755],[3.479,0.755],[3.46,0.782],[3.441,0.785],[3.441,0.755]],[[3.441,0.792],[3.47,0.794],[3.475,0.809],[3.441,0.814]],[[3.403,0.828],[3.436,0.852],[3.457,0.855],[3.478,0.852],[3.511,0.828],[3.524,0.788],[3.511,0.749],[3.478,0.725],[3.457,0.721],[3.436,0.725],[3.403,0.749],[3.39,0.788]],[[3.403,0.77],[3.423,0.742],[3.457,0.731],[3.476,0.734],[3.504,0.754],[3.515,0.788],[3.504,0.822],[3.476,0.843],[3.457,0.846],[3.439,0.843],[3.411,0.822],[3.4,0.788]]],"red":[[[4.155,0.066],[3.965,0.237],[3.874,0.348],[3.808,0.466],[3.771,0.583],[3.768,0.692],[3.784,0.756],[3.815,0.808],[3.86,0.844],[3.918,0.859],[3.989,0.848],[4.044,0.822],[4.088,0.787],[4.124,0.744],[4.19,0.648],[4.225,0.714],[4.276,0.782],[4.34,0.833],[4.414,0.847],[4.492,0.805],[4.544,0.674],[4.503,0.516],[4.408,0.353],[4.296,0.211],[4.206,0.111]],[[2.124,0.839],[2.105,0.783],[2.059,0.749],[2.028,0.744],[1.972,0.762],[1.938,0.809],[1.933,0.839],[1.951,0.896],[1.998,0.93],[2.028,0.935],[2.059,0.93],[2.105,0.896]]],"white":[[[4.396,0.773],[4.451,0.725],[4.47,0.686],[4.472,0.636],[4.442,0.567],[4.436,0.574],[4.43,0.68],[4.386,0.769]]]},"museum":{"w":4.177,"p":[[[1.5,0.899],[1.572,0.686],[1.642,0.899],[1.737,0.899],[1.737,0.589],[1.674,0.589],[1.674,0.809],[1.597,0.589],[1.544,0.589],[1.467,0.806],[1.467,0.589],[1.404,0.589],[1.404,0.899]],[[2.038,0.613],[1.986,0.587],[1.917,0.583],[1.858,0.602],[1.831,0.626],[1.81,0.682],[1.809,0.899],[1.877,0.899],[1.88,0.677],[1.903,0.647],[1.941,0.639],[1.985,0.649],[2.003,0.681],[2.005,0.899],[2.073,0.899],[2.072,0.682],[2.061,0.642]],[[2.197,0.665],[2.224,0.641],[2.271,0.635],[2.309,0.648],[2.318,0.661],[2.32,0.678],[2.312,0.694],[2.296,0.705],[2.194,0.735],[2.155,0.76],[2.141,0.783],[2.136,0.804],[2.146,0.854],[2.179,0.888],[2.226,0.904],[2.28,0.904],[2.331,0.888],[2.365,0.852],[2.376,0.806],[2.31,0.806],[2.306,0.826],[2.294,0.842],[2.253,0.853],[2.214,0.844],[2.203,0.829],[2.202,0.812],[2.219,0.793],[2.324,0.763],[2.366,0.736],[2.379,0.717],[2.386,0.691],[2.385,0.665],[2.374,0.634],[2.347,0.605],[2.313,0.59],[2.27,0.582],[2.217,0.586],[2.181,0.599],[2.152,0.62],[2.132,0.651],[2.125,0.692],[2.191,0.692]],[[2.671,0.899],[2.671,0.842],[2.508,0.842],[2.508,0.775],[2.658,0.775],[2.658,0.722],[2.508,0.722],[2.508,0.646],[2.675,0.646],[2.675,0.589],[2.44,0.589],[2.44,0.899]],[[2.962,0.613],[2.91,0.587],[2.841,0.583],[2.782,0.602],[2.755,0.626],[2.734,0.682],[2.732,0.899],[2.801,0.899],[2.804,0.677],[2.826,0.647],[2.864,0.639],[2.908,0.649],[2.926,0.681],[2.929,0.899],[2.997,0.899],[2.995,0.682],[2.984,0.642]],[[3.164,0.899],[3.237,0.686],[3.306,0.899],[3.402,0.899],[3.402,0.589],[3.338,0.589],[3.338,0.809],[3.261,0.589],[3.209,0.589],[3.132,0.806],[3.132,0.589],[3.068,0.589],[3.068,0.899]],[[3.606,0.807],[3.621,0.84],[3.644,0.868],[3.695,0.898],[3.761,0.906],[3.823,0.888],[3.867,0.85],[3.893,0.795],[3.898,0.716],[3.88,0.657],[3.842,0.613],[3.788,0.587],[3.72,0.584],[3.672,0.6],[3.636,0.629],[3.606,0.68],[3.595,0.743]],[[3.668,0.705],[3.687,0.666],[3.715,0.645],[3.765,0.64],[3.798,0.656],[3.823,0.691],[3.831,0.735],[3.827,0.782],[3.808,0.822],[3.786,0.84],[3.756,0.849],[3.722,0.846],[3.697,0.832],[3.679,0.81],[3.668,0.782],[3.663,0.743]],[[4.177,0.899],[4.177,0.842],[4.027,0.842],[4.027,0.77],[4.157,0.77],[4.157,0.717],[4.027,0.717],[4.027,0.589],[3.959,0.589],[3.959,0.899]],[[1.483,0.463],[1.483,0.102],[1.404,0.102],[1.404,0.463]],[[1.648,0.463],[1.648,0.169],[1.824,0.169],[1.824,0.102],[1.568,0.102],[1.568,0.463]],[[1.963,0.463],[1.963,0.169],[2.139,0.169],[2.139,0.102],[1.883,0.102],[1.883,0.463]],[[2.464,0.129],[2.404,0.099],[2.323,0.095],[2.255,0.116],[2.223,0.145],[2.212,0.164],[2.199,0.21],[2.197,0.463],[2.277,0.463],[2.28,0.204],[2.29,0.184],[2.307,0.17],[2.351,0.16],[2.402,0.172],[2.415,0.187],[2.423,0.209],[2.426,0.463],[2.505,0.463],[2.504,0.21],[2.49,0.164]],[[2.649,0.191],[2.681,0.162],[2.736,0.156],[2.78,0.171],[2.791,0.185],[2.793,0.206],[2.784,0.224],[2.765,0.236],[2.646,0.272],[2.601,0.301],[2.584,0.327],[2.578,0.353],[2.58,0.383],[2.59,0.411],[2.629,0.45],[2.684,0.469],[2.746,0.469],[2.806,0.45],[2.829,0.432],[2.846,0.409],[2.858,0.355],[2.781,0.355],[2.776,0.378],[2.762,0.396],[2.715,0.41],[2.69,0.408],[2.67,0.399],[2.657,0.381],[2.656,0.361],[2.675,0.34],[2.798,0.305],[2.846,0.273],[2.862,0.251],[2.87,0.221],[2.868,0.19],[2.856,0.155],[2.824,0.12],[2.785,0.102],[2.734,0.094],[2.673,0.098],[2.631,0.113],[2.596,0.138],[2.574,0.174],[2.566,0.222],[2.643,0.222]],[[3.012,0.463],[3.012,0.102],[2.932,0.102],[2.932,0.463]],[[3.093,0.356],[3.112,0.394],[3.138,0.426],[3.198,0.462],[3.275,0.471],[3.346,0.451],[3.398,0.406],[3.429,0.342],[3.436,0.297],[3.434,0.25],[3.413,0.181],[3.369,0.129],[3.306,0.099],[3.227,0.096],[3.171,0.114],[3.128,0.148],[3.093,0.207],[3.081,0.281]],[[3.166,0.237],[3.188,0.191],[3.221,0.167],[3.279,0.162],[3.318,0.18],[3.346,0.22],[3.357,0.272],[3.352,0.327],[3.33,0.373],[3.304,0.394],[3.269,0.404],[3.229,0.401],[3.199,0.385],[3.178,0.359],[3.166,0.327],[3.161,0.281]],[[3.585,0.463],[3.735,0.221],[3.736,0.463],[3.811,0.463],[3.811,0.102],[3.731,0.102],[3.581,0.344],[3.58,0.102],[3.506,0.102],[3.506,0.463]],[[3.956,0.191],[3.988,0.162],[4.043,0.156],[4.087,0.171],[4.098,0.185],[4.1,0.206],[4.091,0.224],[4.072,0.236],[3.953,0.272],[3.908,0.301],[3.891,0.327],[3.885,0.353],[3.887,0.383],[3.897,0.411],[3.936,0.45],[3.991,0.469],[4.053,0.469],[4.113,0.45],[4.136,0.432],[4.153,0.409],[4.165,0.355],[4.088,0.355],[4.083,0.378],[4.069,0.396],[4.022,0.41],[3.997,0.408],[3.977,0.399],[3.964,0.381],[3.963,0.361],[3.982,0.34],[4.105,0.305],[4.153,0.273],[4.169,0.251],[4.176,0.221],[4.175,0.19],[4.163,0.155],[4.131,0.12],[4.092,0.102],[4.041,0.094],[3.98,0.098],[3.937,0.113],[3.903,0.138],[3.881,0.174],[3.873,0.222],[3.95,0.222]],[[1.134,0.596],[1.142,0.584],[1.143,0.099],[1.134,0.083],[0.996,0.002],[0.977,0.002],[0.831,0.091],[0.83,0.409],[0.728,0.468],[0.725,0.329],[0.581,0.243],[0.566,0.242],[0.419,0.329],[0.415,0.489],[0.313,0.548],[0.31,0.088],[0.155,0.0],[0.002,0.091],[0.0,0.905],[0.009,0.917],[0.147,0.998],[0.166,0.998],[0.433,0.842],[0.562,0.917],[0.577,0.919],[0.83,0.772],[0.833,0.912],[0.977,0.998],[0.992,0.999],[1.134,0.917],[1.143,0.901],[1.141,0.733],[1.134,0.725],[1.023,0.661]],[[1.106,0.87],[1.005,0.811],[1.005,0.692],[1.106,0.751]],[[0.867,0.751],[0.968,0.692],[0.97,0.829],[1.088,0.901],[0.987,0.961],[0.867,0.891]],[[0.277,0.57],[0.175,0.629],[0.175,0.05],[0.277,0.109]],[[0.415,0.65],[0.037,0.87],[0.037,0.109],[0.138,0.05],[0.138,0.661],[0.144,0.674],[0.166,0.677],[0.415,0.532]],[[0.553,0.73],[0.157,0.961],[0.055,0.901],[0.448,0.671],[0.452,0.35],[0.553,0.291]],[[0.968,0.489],[0.728,0.629],[0.728,0.51],[0.857,0.435],[0.866,0.424],[0.867,0.109],[0.968,0.05]],[[0.698,0.675],[0.719,0.677],[0.987,0.521],[1.088,0.58],[0.571,0.88],[0.47,0.821],[0.581,0.757],[0.589,0.745],[0.59,0.291],[0.692,0.35],[0.692,0.661]],[[1.106,0.109],[1.106,0.548],[1.005,0.489],[1.005,0.05]]]},"roof":[{"w":1.051,"p":[[[0.0,0.0],[0.0,0.058],[0.076,0.069],[0.107,0.106],[0.466,0.988],[0.566,0.988],[0.952,0.093],[0.979,0.067],[1.051,0.058],[1.051,0.0],[0.609,0.0],[0.609,0.058],[0.698,0.066],[0.716,0.083],[0.64,0.3],[0.278,0.3],[0.213,0.089],[0.233,0.067],[0.324,0.058],[0.324,0.0]],[[0.311,0.38],[0.605,0.38],[0.455,0.743]]]},{"w":1.1,"p":[[[0.0,0.06],[0.095,0.067],[0.112,0.084],[0.129,0.384],[0.122,0.88],[0.096,0.913],[0.0,0.924],[0.0,0.983],[0.298,0.983],[0.649,0.547],[0.895,0.269],[0.885,0.886],[0.864,0.915],[0.764,0.924],[0.764,0.983],[1.1,0.983],[1.1,0.924],[0.999,0.911],[0.984,0.858],[0.974,0.555],[0.983,-0.012],[0.854,0.0],[0.21,0.762],[0.221,0.095],[0.244,0.067],[0.337,0.06],[0.337,0.003],[0.0,0.0]]]},{"w":0.721,"p":[[[0.643,0.726],[0.584,0.726],[0.577,0.841],[0.554,0.865],[0.501,0.896],[0.432,0.916],[0.344,0.918],[0.256,0.889],[0.214,0.852],[0.183,0.784],[0.191,0.696],[0.238,0.638],[0.319,0.607],[0.569,0.556],[0.633,0.524],[0.683,0.474],[0.718,0.383],[0.721,0.29],[0.699,0.195],[0.644,0.108],[0.526,0.018],[0.391,-0.019],[0.176,-0.014],[0.0,0.047],[0.022,0.291],[0.082,0.291],[0.089,0.165],[0.117,0.132],[0.181,0.089],[0.262,0.061],[0.373,0.059],[0.461,0.089],[0.517,0.144],[0.539,0.218],[0.53,0.301],[0.486,0.357],[0.411,0.388],[0.158,0.451],[0.1,0.482],[0.046,0.542],[0.017,0.619],[0.012,0.715],[0.032,0.802],[0.091,0.898],[0.176,0.958],[0.308,0.994],[0.452,0.998],[0.59,0.974],[0.658,0.948],[0.664,0.931]]]},{"w":1.051,"p":[[[0.0,0.0],[0.0,0.058],[0.076,0.069],[0.107,0.106],[0.466,0.988],[0.566,0.988],[0.952,0.093],[0.979,0.067],[1.051,0.058],[1.051,0.0],[0.609,0.0],[0.609,0.058],[0.698,0.066],[0.716,0.083],[0.64,0.3],[0.278,0.3],[0.213,0.089],[0.233,0.067],[0.324,0.058],[0.324,0.0]],[[0.311,0.38],[0.605,0.38],[0.455,0.743]]]},{"w":1.112,"p":[[[0.0,0.0],[0.0,0.062],[0.082,0.066],[0.112,0.086],[0.124,0.327],[0.116,0.882],[0.093,0.914],[0.0,0.921],[0.0,0.983],[0.446,0.983],[0.446,0.921],[0.358,0.915],[0.337,0.901],[0.324,0.568],[0.536,0.564],[0.788,0.568],[0.777,0.898],[0.754,0.915],[0.666,0.921],[0.666,0.983],[1.112,0.983],[1.112,0.921],[1.031,0.917],[1.001,0.898],[0.989,0.656],[0.996,0.1],[1.02,0.069],[1.112,0.062],[1.112,0.0],[0.666,0.0],[0.666,0.062],[0.755,0.068],[0.778,0.089],[0.788,0.481],[0.583,0.486],[0.324,0.481],[0.334,0.088],[0.358,0.068],[0.446,0.062],[0.446,0.0]]]},{"w":1.065,"p":[[[0.0,0.48],[0.025,0.665],[0.056,0.741],[0.123,0.839],[0.18,0.892],[0.274,0.949],[0.446,0.994],[0.545,1.0],[0.69,0.987],[0.777,0.964],[0.864,0.923],[0.936,0.864],[1.004,0.779],[1.044,0.686],[1.064,0.578],[1.065,0.466],[1.037,0.319],[1.006,0.24],[0.947,0.15],[0.867,0.076],[0.774,0.022],[0.678,-0.008],[0.572,-0.023],[0.453,-0.022],[0.341,-0.004],[0.243,0.033],[0.16,0.087],[0.092,0.159],[0.041,0.249],[0.01,0.355]],[[0.222,0.609],[0.224,0.399],[0.261,0.251],[0.301,0.175],[0.377,0.099],[0.47,0.062],[0.61,0.062],[0.701,0.097],[0.774,0.169],[0.811,0.24],[0.836,0.327],[0.847,0.559],[0.829,0.663],[0.796,0.752],[0.751,0.824],[0.694,0.876],[0.624,0.909],[0.528,0.92],[0.416,0.903],[0.354,0.872],[0.282,0.797],[0.249,0.729]]]},{"w":0.895,"p":[[[0.221,0.0],[0.221,0.058],[0.322,0.069],[0.346,0.114],[0.349,0.892],[0.09,0.883],[0.069,0.747],[0.011,0.747],[0.0,0.976],[0.895,0.983],[0.892,0.747],[0.833,0.747],[0.813,0.883],[0.554,0.892],[0.557,0.113],[0.581,0.069],[0.681,0.058],[0.681,0.0]]]},{"w":0.773,"p":[[[0.042,0.0],[0.042,0.038],[0.111,0.079],[0.114,0.108],[0.12,0.833],[0.104,0.909],[0.0,0.923],[0.0,0.983],[0.739,0.978],[0.723,0.766],[0.668,0.766],[0.664,0.858],[0.648,0.884],[0.515,0.9],[0.333,0.896],[0.323,0.55],[0.58,0.553],[0.598,0.581],[0.604,0.658],[0.661,0.658],[0.661,0.35],[0.601,0.35],[0.594,0.44],[0.568,0.466],[0.323,0.472],[0.324,0.136],[0.325,0.088],[0.519,0.084],[0.66,0.096],[0.689,0.115],[0.715,0.243],[0.773,0.243],[0.757,0.014],[0.652,0.0]]]},{"w":0.781,"p":[[[0.046,0.0],[0.046,0.036],[0.111,0.072],[0.121,0.096],[0.124,0.831],[0.11,0.905],[0.0,0.921],[0.0,0.983],[0.446,0.983],[0.446,0.921],[0.359,0.912],[0.337,0.888],[0.331,0.091],[0.544,0.088],[0.676,0.104],[0.696,0.134],[0.723,0.256],[0.781,0.256],[0.755,0.011],[0.646,0.001]]]}],"lux1":{"w":11.995,"p":[[[0.407,0.936],[0.552,0.936],[0.955,0.0],[0.765,0.0],[0.677,0.214],[0.271,0.214],[0.187,0.0],[0.0,0.0]],[[0.619,0.357],[0.475,0.738],[0.328,0.357]],[[1.042,1.0],[1.201,1.0],[1.201,0.0],[1.042,0.0]],[[1.397,1.0],[1.555,1.0],[1.555,0.0],[1.397,0.0]],[[2.231,0.635],[2.231,0.546],[2.303,0.612],[2.406,0.65],[2.532,0.644],[2.622,0.604],[2.693,0.538],[2.741,0.451],[2.76,0.265],[2.695,0.1],[2.625,0.033],[2.558,-0.001],[2.479,-0.017],[2.374,-0.009],[2.306,0.021],[2.238,0.085],[2.238,-0.317],[2.079,-0.317],[2.079,0.635]],[[2.602,0.32],[2.586,0.408],[2.547,0.47],[2.486,0.512],[2.419,0.524],[2.341,0.505],[2.282,0.458],[2.245,0.392],[2.233,0.317],[2.251,0.23],[2.293,0.167],[2.355,0.125],[2.419,0.114],[2.486,0.126],[2.547,0.169],[2.586,0.232]],[[2.917,0.635],[3.069,0.635],[3.071,0.529],[3.165,0.631],[3.295,0.649],[3.295,0.504],[3.173,0.498],[3.115,0.454],[3.085,0.398],[3.075,0.0],[2.917,0.0]],[[3.821,0.381],[3.809,0.45],[3.778,0.496],[3.672,0.534],[3.551,0.491],[3.518,0.453],[3.496,0.381]],[[3.957,0.46],[3.979,0.267],[3.496,0.267],[3.528,0.183],[3.611,0.123],[3.742,0.119],[3.845,0.193],[3.951,0.108],[3.862,0.027],[3.679,-0.018],[3.542,0.005],[3.434,0.07],[3.363,0.174],[3.337,0.313],[3.363,0.453],[3.434,0.56],[3.54,0.629],[3.673,0.653],[3.796,0.632],[3.893,0.567]],[[4.409,0.258],[4.091,0.258],[4.091,0.393],[4.409,0.393]],[[4.559,1.0],[4.718,1.0],[4.718,0.0],[4.559,0.0]],[[4.874,0.32],[4.901,0.457],[4.975,0.562],[5.085,0.63],[5.219,0.653],[5.354,0.63],[5.464,0.562],[5.538,0.457],[5.565,0.32],[5.538,0.183],[5.464,0.076],[5.354,0.007],[5.219,-0.018],[5.085,0.007],[4.975,0.076],[4.901,0.183]],[[5.036,0.32],[5.052,0.232],[5.09,0.169],[5.152,0.126],[5.219,0.114],[5.287,0.126],[5.349,0.169],[5.387,0.232],[5.403,0.32],[5.387,0.408],[5.349,0.47],[5.287,0.512],[5.219,0.524],[5.152,0.512],[5.09,0.47],[5.052,0.408]],[[5.623,0.635],[5.796,0.635],[5.963,0.172],[6.134,0.635],[6.301,0.635],[6.049,0.0],[5.88,0.0]],[[6.844,0.381],[6.831,0.45],[6.8,0.496],[6.694,0.534],[6.573,0.491],[6.541,0.453],[6.518,0.381]],[[6.979,0.46],[7.001,0.267],[6.518,0.267],[6.55,0.183],[6.634,0.123],[6.764,0.119],[6.868,0.193],[6.973,0.108],[6.885,0.027],[6.701,-0.018],[6.565,0.005],[6.457,0.07],[6.386,0.174],[6.36,0.313],[6.386,0.453],[6.456,0.56],[6.563,0.629],[6.696,0.653],[6.818,0.632],[6.915,0.567]],[[7.801,0.0],[7.651,0.0],[7.648,0.095],[7.599,0.038],[7.508,-0.008],[7.43,-0.018],[7.323,-0.001],[7.256,0.033],[7.186,0.1],[7.121,0.265],[7.121,0.375],[7.15,0.475],[7.204,0.557],[7.279,0.617],[7.374,0.649],[7.475,0.65],[7.564,0.619],[7.643,0.554],[7.643,1.0],[7.801,1.0]],[[7.279,0.32],[7.295,0.232],[7.333,0.169],[7.395,0.126],[7.462,0.114],[7.525,0.125],[7.588,0.167],[7.63,0.23],[7.648,0.317],[7.635,0.392],[7.598,0.458],[7.54,0.505],[7.462,0.524],[7.395,0.512],[7.333,0.47],[7.295,0.408]],[[8.328,1.0],[8.487,1.0],[8.487,0.0],[8.328,0.0]],[[9.259,0.0],[9.108,0.0],[9.108,0.102],[9.032,0.018],[8.936,-0.017],[8.821,-0.005],[8.741,0.047],[8.701,0.108],[8.677,0.199],[8.674,0.635],[8.833,0.635],[8.839,0.213],[8.882,0.136],[8.952,0.114],[9.039,0.143],[9.091,0.223],[9.1,0.635],[9.259,0.635]],[[9.611,0.337],[9.382,0.635],[9.573,0.635],[9.71,0.438],[9.852,0.635],[10.034,0.635],[9.807,0.337],[10.066,0.0],[9.873,0.0],[9.707,0.231],[9.541,0.0],[9.353,0.0]],[[10.739,0.0],[10.588,0.0],[10.588,0.102],[10.512,0.018],[10.417,-0.017],[10.301,-0.005],[10.221,0.047],[10.181,0.108],[10.157,0.199],[10.155,0.635],[10.313,0.635],[10.319,0.213],[10.362,0.136],[10.432,0.114],[10.519,0.143],[10.571,0.223],[10.581,0.635],[10.739,0.635]],[[10.93,0.635],[11.082,0.635],[11.084,0.529],[11.178,0.631],[11.308,0.649],[11.308,0.504],[11.186,0.498],[11.128,0.454],[11.098,0.398],[11.088,0.0],[10.93,0.0]],[[11.316,0.635],[11.492,0.635],[11.669,0.173],[11.829,0.635],[11.995,0.635],[11.673,-0.185],[11.61,-0.27],[11.528,-0.31],[11.371,-0.308],[11.385,-0.171],[11.463,-0.179],[11.511,-0.16],[11.588,0.0]]]},"lux2":{"w":15.781,"p":[[[0.684,0.0],[0.533,0.0],[0.53,0.095],[0.481,0.038],[0.39,-0.008],[0.312,-0.018],[0.205,-0.001],[0.139,0.033],[0.069,0.1],[0.003,0.265],[0.004,0.375],[0.032,0.475],[0.086,0.557],[0.162,0.617],[0.256,0.649],[0.357,0.65],[0.446,0.619],[0.525,0.554],[0.525,1.0],[0.684,1.0]],[[0.161,0.32],[0.178,0.232],[0.216,0.169],[0.277,0.126],[0.344,0.114],[0.408,0.125],[0.471,0.167],[0.512,0.23],[0.53,0.317],[0.518,0.392],[0.481,0.458],[0.422,0.505],[0.344,0.524],[0.277,0.512],[0.216,0.47],[0.178,0.408]],[[1.324,0.381],[1.312,0.45],[1.281,0.496],[1.175,0.534],[1.054,0.491],[1.021,0.453],[0.999,0.381]],[[1.46,0.46],[1.481,0.267],[0.999,0.267],[1.03,0.183],[1.114,0.123],[1.245,0.119],[1.348,0.193],[1.454,0.108],[1.365,0.027],[1.181,-0.018],[1.045,0.005],[0.937,0.07],[0.866,0.174],[0.84,0.313],[0.866,0.453],[0.936,0.56],[1.043,0.629],[1.176,0.653],[1.298,0.632],[1.395,0.567]],[[1.984,0.466],[1.926,0.514],[1.845,0.534],[1.764,0.511],[1.743,0.466],[1.766,0.42],[1.981,0.349],[2.06,0.284],[2.083,0.228],[2.082,0.149],[2.02,0.04],[1.921,-0.007],[1.792,-0.017],[1.65,0.02],[1.561,0.086],[1.665,0.184],[1.734,0.127],[1.808,0.105],[1.89,0.118],[1.928,0.164],[1.907,0.229],[1.702,0.297],[1.619,0.364],[1.6,0.491],[1.662,0.595],[1.811,0.652],[1.983,0.63],[2.087,0.557]],[[2.671,0.381],[2.658,0.45],[2.627,0.496],[2.521,0.534],[2.4,0.491],[2.368,0.453],[2.345,0.381]],[[2.806,0.46],[2.828,0.267],[2.345,0.267],[2.377,0.183],[2.46,0.123],[2.591,0.119],[2.694,0.193],[2.8,0.108],[2.712,0.027],[2.657,0.002],[2.528,-0.018],[2.391,0.005],[2.284,0.07],[2.212,0.174],[2.186,0.313],[2.212,0.453],[2.283,0.56],[2.39,0.629],[2.522,0.653],[2.645,0.632],[2.742,0.567]],[[2.983,0.635],[3.135,0.635],[3.137,0.529],[3.231,0.631],[3.361,0.649],[3.361,0.504],[3.239,0.498],[3.181,0.454],[3.151,0.398],[3.141,0.0],[2.983,0.0]],[[3.369,0.635],[3.542,0.635],[3.709,0.172],[3.88,0.635],[4.048,0.635],[3.795,0.0],[3.626,0.0]],[[4.59,0.381],[4.577,0.45],[4.546,0.496],[4.44,0.534],[4.319,0.491],[4.287,0.453],[4.264,0.381]],[[4.725,0.46],[4.747,0.267],[4.264,0.267],[4.296,0.183],[4.38,0.123],[4.51,0.119],[4.614,0.193],[4.719,0.108],[4.631,0.027],[4.447,-0.018],[4.311,0.005],[4.203,0.07],[4.132,0.174],[4.106,0.313],[4.132,0.453],[4.202,0.56],[4.309,0.629],[4.442,0.653],[4.564,0.632],[4.661,0.567]],[[5.25,0.466],[5.192,0.514],[5.111,0.534],[5.03,0.511],[5.009,0.466],[5.032,0.42],[5.247,0.349],[5.325,0.284],[5.349,0.228],[5.348,0.149],[5.286,0.04],[5.187,-0.007],[5.058,-0.017],[4.916,0.02],[4.827,0.086],[4.931,0.184],[5.0,0.127],[5.074,0.105],[5.156,0.118],[5.194,0.164],[5.172,0.229],[4.968,0.297],[4.885,0.364],[4.866,0.491],[4.928,0.595],[5.077,0.652],[5.249,0.63],[5.353,0.557]],[[6.214,0.081],[6.133,0.011],[6.013,-0.016],[5.885,0.011],[5.808,0.073],[5.779,0.14],[5.777,0.209],[5.832,0.311],[5.972,0.375],[6.212,0.397],[6.196,0.473],[6.111,0.525],[5.988,0.516],[5.893,0.456],[5.811,0.553],[5.833,0.572],[5.936,0.628],[6.079,0.653],[6.219,0.63],[6.305,0.567],[6.36,0.424],[6.362,0.0],[6.214,0.0]],[[6.212,0.29],[6.078,0.285],[5.99,0.261],[5.942,0.221],[5.94,0.153],[6.013,0.107],[6.129,0.12],[6.196,0.188]],[[7.226,0.466],[7.168,0.514],[7.087,0.534],[7.006,0.511],[6.985,0.466],[7.008,0.42],[7.223,0.349],[7.302,0.284],[7.325,0.228],[7.324,0.149],[7.262,0.04],[7.163,-0.007],[7.034,-0.017],[6.892,0.02],[6.803,0.086],[6.907,0.184],[6.976,0.127],[7.05,0.105],[7.132,0.118],[7.17,0.164],[7.149,0.229],[6.944,0.297],[6.861,0.364],[6.842,0.491],[6.904,0.595],[7.053,0.652],[7.225,0.63],[7.329,0.557]],[[7.913,0.381],[7.9,0.45],[7.869,0.496],[7.763,0.534],[7.642,0.491],[7.609,0.453],[7.587,0.381]],[[8.048,0.46],[8.07,0.267],[7.587,0.267],[7.619,0.183],[7.702,0.123],[7.833,0.119],[7.936,0.193],[8.042,0.108],[7.954,0.027],[7.899,0.002],[7.77,-0.018],[7.633,0.005],[7.526,0.07],[7.454,0.174],[7.428,0.313],[7.454,0.453],[7.525,0.56],[7.631,0.629],[7.764,0.653],[7.887,0.632],[7.984,0.567]],[[8.659,0.459],[8.558,0.518],[8.438,0.496],[8.364,0.391],[8.36,0.259],[8.398,0.179],[8.454,0.132],[8.563,0.116],[8.667,0.171],[8.766,0.07],[8.665,0.005],[8.532,-0.018],[8.399,0.004],[8.289,0.07],[8.215,0.176],[8.189,0.286],[8.205,0.431],[8.27,0.544],[8.421,0.638],[8.61,0.644],[8.711,0.603],[8.767,0.554]],[[8.833,0.32],[8.86,0.457],[8.934,0.562],[9.044,0.63],[9.178,0.653],[9.313,0.63],[9.423,0.562],[9.497,0.457],[9.524,0.32],[9.497,0.183],[9.423,0.076],[9.313,0.007],[9.178,-0.018],[9.044,0.007],[8.934,0.076],[8.86,0.183]],[[8.995,0.32],[9.011,0.232],[9.049,0.169],[9.111,0.126],[9.178,0.114],[9.246,0.126],[9.308,0.169],[9.346,0.232],[9.362,0.32],[9.346,0.408],[9.308,0.47],[9.246,0.512],[9.178,0.524],[9.111,0.512],[9.049,0.47],[9.011,0.408]],[[9.677,0.635],[9.828,0.635],[9.828,0.533],[9.904,0.617],[10.0,0.652],[10.116,0.639],[10.195,0.588],[10.235,0.527],[10.26,0.436],[10.262,0.0],[10.103,0.0],[10.097,0.422],[10.054,0.499],[9.984,0.521],[9.897,0.492],[9.845,0.412],[9.836,0.0],[9.677,0.0]],[[11.092,0.0],[10.942,0.0],[10.939,0.095],[10.89,0.038],[10.799,-0.008],[10.721,-0.018],[10.614,-0.001],[10.547,0.033],[10.477,0.1],[10.412,0.265],[10.412,0.375],[10.441,0.475],[10.495,0.557],[10.57,0.617],[10.664,0.649],[10.766,0.65],[10.855,0.619],[10.934,0.554],[10.934,1.0],[11.092,1.0]],[[10.57,0.32],[10.586,0.232],[10.624,0.169],[10.686,0.126],[10.752,0.114],[10.816,0.125],[10.879,0.167],[10.921,0.23],[10.939,0.317],[10.926,0.392],[10.889,0.458],[10.83,0.505],[10.752,0.524],[10.686,0.512],[10.624,0.47],[10.586,0.408]],[[12.05,0.459],[11.95,0.518],[11.83,0.496],[11.755,0.391],[11.752,0.259],[11.79,0.179],[11.846,0.132],[11.954,0.116],[12.058,0.171],[12.157,0.07],[12.056,0.005],[11.923,-0.018],[11.79,0.004],[11.68,0.07],[11.606,0.176],[11.58,0.286],[11.597,0.431],[11.662,0.544],[11.812,0.638],[12.002,0.644],[12.103,0.603],[12.159,0.554]],[[12.615,0.653],[12.754,0.612],[12.83,0.51],[12.848,0.416],[12.849,0.0],[12.69,0.0],[12.684,0.418],[12.643,0.495],[12.572,0.517],[12.486,0.489],[12.432,0.409],[12.423,0.0],[12.264,0.0],[12.264,1.0],[12.423,1.0],[12.423,0.546],[12.504,0.626]],[[13.428,0.081],[13.348,0.011],[13.227,-0.016],[13.1,0.011],[13.022,0.073],[12.993,0.14],[12.991,0.209],[13.047,0.311],[13.186,0.375],[13.426,0.397],[13.41,0.473],[13.325,0.525],[13.202,0.516],[13.107,0.456],[13.025,0.553],[13.047,0.572],[13.15,0.628],[13.293,0.653],[13.433,0.63],[13.52,0.567],[13.574,0.424],[13.576,0.0],[13.428,0.0]],[[13.426,0.29],[13.293,0.285],[13.205,0.261],[13.157,0.221],[13.154,0.153],[13.227,0.107],[13.343,0.12],[13.41,0.188]],[[13.762,0.635],[13.912,0.635],[13.912,0.533],[13.989,0.617],[14.084,0.652],[14.2,0.639],[14.279,0.588],[14.32,0.527],[14.344,0.436],[14.346,0.0],[14.188,0.0],[14.182,0.422],[14.139,0.499],[14.069,0.521],[13.982,0.492],[13.93,0.412],[13.92,0.0],[13.762,0.0]],[[14.965,0.459],[14.865,0.518],[14.745,0.496],[14.67,0.391],[14.667,0.259],[14.705,0.179],[14.761,0.132],[14.869,0.116],[14.973,0.171],[15.072,0.07],[14.971,0.005],[14.838,-0.018],[14.705,0.004],[14.596,0.07],[14.522,0.176],[14.496,0.286],[14.512,0.431],[14.577,0.544],[14.728,0.638],[14.917,0.644],[15.018,0.603],[15.074,0.554]],[[15.624,0.381],[15.612,0.45],[15.581,0.496],[15.475,0.534],[15.354,0.491],[15.321,0.453],[15.299,0.381]],[[15.76,0.46],[15.781,0.267],[15.299,0.267],[15.33,0.183],[15.414,0.123],[15.545,0.119],[15.648,0.193],[15.754,0.108],[15.665,0.027],[15.611,0.002],[15.481,-0.018],[15.345,0.005],[15.237,0.07],[15.166,0.174],[15.14,0.313],[15.166,0.453],[15.236,0.56],[15.343,0.629],[15.476,0.653],[15.598,0.632],[15.695,0.567]]]},"eco":{"w":5.135,"p":[[[0.0,0.0],[0.0,0.948],[0.637,0.948],[0.637,0.754],[0.221,0.754],[0.221,0.576],[0.614,0.576],[0.614,0.392],[0.221,0.392],[0.221,0.195],[0.661,0.195],[0.661,0.0]],[[1.26,0.451],[1.157,0.504],[1.059,0.478],[0.997,0.386],[1.0,0.268],[1.04,0.205],[1.105,0.168],[1.199,0.171],[1.265,0.213],[1.387,0.064],[1.253,-0.007],[1.109,-0.02],[0.967,0.013],[0.856,0.092],[0.785,0.212],[0.768,0.365],[0.796,0.481],[0.875,0.592],[0.942,0.64],[1.049,0.679],[1.168,0.687],[1.279,0.663],[1.387,0.598]],[[2.181,0.336],[2.151,0.188],[2.071,0.076],[1.953,0.004],[1.81,-0.021],[1.667,0.004],[1.55,0.076],[1.47,0.188],[1.44,0.336],[1.47,0.483],[1.55,0.594],[1.667,0.664],[1.81,0.688],[1.953,0.664],[2.071,0.594],[2.151,0.483]],[[1.969,0.336],[1.954,0.411],[1.919,0.462],[1.866,0.497],[1.81,0.506],[1.754,0.497],[1.701,0.462],[1.668,0.411],[1.653,0.336],[1.668,0.261],[1.702,0.208],[1.755,0.173],[1.811,0.163],[1.867,0.173],[1.921,0.208],[1.955,0.261]],[[2.839,0.0],[2.635,0.376],[2.557,0.376],[2.557,0.0],[2.332,0.0],[2.332,0.948],[2.827,0.934],[2.943,0.886],[3.025,0.798],[3.055,0.693],[3.037,0.557],[2.982,0.475],[2.859,0.406],[3.107,0.0]],[[2.83,0.657],[2.816,0.711],[2.761,0.752],[2.556,0.763],[2.556,0.542],[2.765,0.559],[2.815,0.598]],[[3.446,0.88],[3.409,0.794],[3.32,0.759],[3.23,0.795],[3.194,0.88],[3.23,0.964],[3.32,1.0],[3.409,0.965]],[[3.21,0.0],[3.21,0.667],[3.43,0.667],[3.43,0.0]],[[4.042,0.0],[4.037,0.418],[4.005,0.483],[3.942,0.505],[3.867,0.477],[3.829,0.405],[3.825,0.0],[3.604,0.0],[3.604,0.667],[3.817,0.667],[3.819,0.574],[3.918,0.663],[4.069,0.682],[4.151,0.651],[4.219,0.583],[4.262,0.432],[4.262,0.0]],[[5.135,0.667],[5.125,-0.045],[5.081,-0.161],[5.028,-0.227],[4.933,-0.288],[4.811,-0.318],[4.672,-0.317],[4.525,-0.283],[4.4,-0.217],[4.51,-0.06],[4.64,-0.131],[4.768,-0.143],[4.874,-0.094],[4.918,0.009],[4.92,0.082],[4.833,0.017],[4.714,-0.007],[4.578,0.021],[4.479,0.095],[4.426,0.18],[4.396,0.308],[4.409,0.443],[4.463,0.56],[4.556,0.644],[4.655,0.681],[4.809,0.669],[4.875,0.635],[4.925,0.581],[4.928,0.667]],[[4.926,0.337],[4.882,0.456],[4.831,0.493],[4.764,0.506],[4.698,0.493],[4.649,0.457],[4.608,0.337],[4.649,0.219],[4.698,0.181],[4.764,0.167],[4.832,0.181],[4.883,0.218]]]},"jp":{"w":5.524,"p":[[[0.13,0.223],[0.165,0.149],[0.232,0.105],[0.336,0.11],[0.394,0.162],[0.425,0.295],[0.425,1.0],[0.565,1.0],[0.565,0.285],[0.523,0.109],[0.401,-0.005],[0.196,-0.016],[0.068,0.059],[0.0,0.186]],[[1.106,0.0],[0.951,0.0],[1.384,1.0],[1.511,1.0],[1.941,0.0],[1.782,0.0],[1.681,0.246],[1.206,0.246]],[[1.256,0.369],[1.63,0.369],[1.443,0.838]],[[2.352,1.0],[2.829,0.977],[2.951,0.904],[3.01,0.777],[2.996,0.616],[2.91,0.506],[2.739,0.445],[2.491,0.439],[2.491,0.0],[2.352,0.0]],[[2.491,0.558],[2.698,0.561],[2.82,0.603],[2.87,0.688],[2.848,0.809],[2.734,0.874],[2.491,0.881]],[[3.431,0.0],[3.275,0.0],[3.709,1.0],[3.836,1.0],[4.265,0.0],[4.107,0.0],[4.006,0.246],[3.531,0.246]],[[3.58,0.369],[3.955,0.369],[3.768,0.838]],[[5.381,0.201],[5.384,1.0],[5.524,1.0],[5.524,0.0],[5.347,0.0],[4.819,0.816],[4.816,0.0],[4.677,0.0],[4.677,1.0],[4.859,1.0]]]},"far":{"w":5.757,"p":[[[0.0,0.975],[0.629,0.975],[0.629,0.824],[0.174,0.824],[0.174,0.556],[0.603,0.556],[0.603,0.41],[0.174,0.41],[0.174,0.0],[0.0,0.0]],[[1.021,0.975],[1.171,0.975],[1.591,0.0],[1.392,0.0],[1.302,0.223],[0.879,0.223],[0.791,0.0],[0.596,0.0]],[[1.241,0.372],[1.091,0.769],[0.938,0.372]],[[1.687,0.975],[2.134,0.966],[2.254,0.926],[2.342,0.847],[2.384,0.725],[2.364,0.582],[2.3,0.498],[2.162,0.432],[2.423,0.0],[2.213,0.0],[1.988,0.413],[1.861,0.413],[1.861,0.0],[1.687,0.0]],[[2.003,0.555],[2.176,0.604],[2.209,0.664],[2.201,0.752],[2.1,0.821],[1.861,0.829],[1.861,0.555]],[[2.554,0.975],[2.825,0.975],[3.078,0.282],[3.333,0.975],[3.606,0.975],[3.606,0.0],[3.434,0.0],[3.434,0.784],[3.135,0.0],[3.014,0.0],[2.719,0.784],[2.719,0.0],[2.554,0.0]],[[4.127,0.975],[4.277,0.975],[4.697,0.0],[4.498,0.0],[4.408,0.223],[3.985,0.223],[3.897,0.0],[3.702,0.0]],[[4.347,0.372],[4.197,0.769],[4.044,0.372]],[[5.29,0.771],[5.193,0.84],[5.063,0.851],[4.969,0.802],[4.94,0.709],[4.991,0.625],[5.261,0.52],[5.372,0.425],[5.409,0.256],[5.355,0.106],[5.24,0.013],[5.083,-0.024],[4.906,-0.002],[4.772,0.065],[4.72,0.114],[4.844,0.23],[4.94,0.152],[5.07,0.123],[5.187,0.163],[5.233,0.252],[5.18,0.368],[4.904,0.478],[4.805,0.564],[4.763,0.713],[4.807,0.862],[4.964,0.975],[5.21,0.991],[5.403,0.895]],[[5.584,0.975],[5.757,0.975],[5.757,0.0],[5.584,0.0]]]},"pha":{"w":7.629,"p":[[[0.0,0.975],[0.496,0.953],[0.62,0.88],[0.682,0.75],[0.667,0.58],[0.574,0.468],[0.425,0.413],[0.174,0.404],[0.174,0.0],[0.0,0.0]],[[0.295,0.55],[0.477,0.601],[0.508,0.66],[0.5,0.751],[0.407,0.819],[0.174,0.829],[0.174,0.55]],[[0.84,0.975],[1.014,0.975],[1.014,0.581],[1.47,0.581],[1.47,0.975],[1.643,0.975],[1.643,0.0],[1.47,0.0],[1.47,0.432],[1.014,0.432],[1.014,0.0],[0.84,0.0]],[[2.164,0.975],[2.314,0.975],[2.734,0.0],[2.536,0.0],[2.445,0.223],[2.022,0.223],[1.934,0.0],[1.74,0.0]],[[2.384,0.372],[2.234,0.769],[2.081,0.372]],[[2.831,0.975],[3.277,0.966],[3.397,0.926],[3.486,0.847],[3.528,0.725],[3.507,0.582],[3.443,0.498],[3.306,0.432],[3.566,0.0],[3.357,0.0],[3.131,0.413],[3.004,0.413],[3.004,0.0],[2.831,0.0]],[[3.146,0.555],[3.319,0.604],[3.352,0.664],[3.344,0.752],[3.243,0.821],[3.004,0.829],[3.004,0.555]],[[3.697,0.975],[3.968,0.975],[4.222,0.282],[4.476,0.975],[4.749,0.975],[4.749,0.0],[4.577,0.0],[4.577,0.784],[4.278,0.0],[4.157,0.0],[3.862,0.784],[3.862,0.0],[3.697,0.0]],[[5.27,0.975],[5.42,0.975],[5.84,0.0],[5.642,0.0],[5.551,0.223],[5.128,0.223],[5.04,0.0],[4.846,0.0]],[[5.49,0.372],[5.34,0.769],[5.187,0.372]],[[6.616,0.747],[6.539,0.812],[6.418,0.846],[6.209,0.794],[6.08,0.631],[6.065,0.399],[6.13,0.25],[6.251,0.157],[6.475,0.142],[6.624,0.244],[6.763,0.146],[6.736,0.115],[6.566,0.004],[6.386,-0.025],[6.175,0.013],[6.011,0.119],[5.903,0.282],[5.865,0.49],[5.891,0.663],[5.99,0.835],[6.184,0.964],[6.471,0.994],[6.626,0.947],[6.748,0.851]],[[7.089,0.423],[6.723,0.975],[6.935,0.975],[7.18,0.565],[7.428,0.975],[7.629,0.975],[7.263,0.423],[7.263,0.0],[7.089,0.0]]]}};
+function ansaHotel() {
+  const b = findBuilding(ANSA); if (!b) return null;
+  // the outline as one line, left to right for someone looking at the front: up the east wall, round the bend, then
+  // west along Jalan Bukit Bintang. at(s, k, z): s metres along it, k metres out from the wall
+  const S0 = [-30.02, -87.08], ue = [.2534, .96736], ne = [ue[1], -ue[0]], R = 10, YN = -14.6, XW = -49.8;
+  const a0 = Math.atan2(ne[1], ne[0]), TH = Math.PI / 2 - a0;
+  const sE = (YN - S0[1]) / ue[1] - R * Math.tan(TH / 2), sN = sE + R * TH;
+  const tE = [S0[0] + ue[0] * sE, S0[1] + ue[1] * sE], C = [tE[0] - ne[0] * R, tE[1] - ne[1] * R], END = sN + C[0] - XW, MID = (sE + sN) / 2;
+  const nrm = s => { const a = s <= sE ? a0 : s >= sN ? Math.PI / 2 : a0 + (s - sE) / R; return [Math.cos(a), Math.sin(a)]; };
+  const at = (s, k, z) => {
+    const n = nrm(s), p = s <= sE ? [S0[0] + ue[0] * s, S0[1] + ue[1] * s] : s >= sN ? [C[0] - (s - sN), YN] : [C[0] + n[0] * R, C[1] + n[1] * R];
+    return [p[0] + n[0] * k, p[1] + n[1] * k, z];
+  };
+  const ARC = 16, cuts = [0, ...Array.from({ length: ARC + 1 }, (_, i) => sE + (sN - sE) * i / ARC), END];
+  const ringAt = k => [...cuts.map(s => at(s, k, 0).slice(0, 2)), [XW - k * .3, -86.28 - k], [S0[0], S0[1] - k]];
+  const POD = 11.4, H = 48, T = -.8, BLANK = sN + 14, WIN0 = 6;       // T: the tower stands in from the podium edge
+  const WALL = '#b9b9b8', GREY = '#a5a6a7', BLUE = '#0e7cb1', COPPER = '#8a4f2e', LIT = '#c07a50';
+  const podium = ringAt(0), tower = ringAt(T);
+  // many outlines in one path: one colour, no ink
+  const many = (rings, col) => rings.length ? fill(rings.map(r => pd(r)).join(''), col) : '';
+  const lines = (ls, col, w) => ls.length ? '<path d="' + ls.map(l => pd(l, false)).join('') + '" fill="none" stroke="' + col + '" style="stroke-width:' + w + '"/>' : '';
+  // the visible stretches of the front between s0 and s1, cut at every bend and at least every `step` metres
+  const seen = (s0, s1, step = 99) => {
+    const out = [];
+    for (let i = 0; i < cuts.length - 1; i++) {
+      const p = Math.max(s0, cuts[i]), q = Math.min(s1, cuts[i + 1]); if (q - p < .02) continue;
+      if (!vis([...nrm((cuts[i] + cuts[i + 1]) / 2), 0])) continue;
+      const n = Math.max(1, Math.round((q - p) / step));
+      for (let j = 0; j < n; j++) out.push([p + (q - p) * j / n, p + (q - p) * (j + 1) / n]);
+    }
+    return out;
+  };
+  const quad = (s0, s1, z0, z1, k) => [at(s0, k, z0), at(s1, k, z0), at(s1, k, z1), at(s0, k, z1)];
+  const strip = (s0, s1, z0, z1, k, col) => many(seen(s0, s1).map(([p, q]) => quad(p, q, z0, z1, k)), col);
+  // a band standing out from the wall: its shaded front and its top
+  const band = (s0, s1, z0, z1, k0, k, col) => {
+    const ss = seen(s0, s1), m = soft(col); let s = '';
+    s += many(ss.map(([p, q]) => [at(p, k0, z1), at(q, k0, z1), at(q, k, z1), at(p, k, z1)]), tone([0, 0, 1], m));
+    const by = {}; for (const [p, q] of ss) (by[tone([...nrm((p + q) / 2), 0], m)] ||= []).push(quad(p, q, z0, z1, k));
+    for (const c in by) s += many(by[c], c);
+    return s + lines(ss.flatMap(([p, q]) => [[at(p, k, z0), at(q, k, z0)], [at(p, k, z1), at(q, k, z1)]]), '#231e15', .25);
+  };
+  // flat art bent along the front, centred at s; hidden where the wall turns away
+  const art = (rings, w, s, z, h, k, col) => {
+    const pos = x => s + (x - w / 2) * h;
+    return many(rings.filter(r => vis([...nrm(pos(r[0][0])), 0])).map(r => r.map(([x, y]) => at(pos(x), k, z + y * h))), col);
+  };
+  // walls, near faces only (the outline is convex): the front by its bends, the two back walls with small windows
+  const body = (ring, z0, z1, k, back) => {
+    const m = soft(WALL); let s = '';
+    const N = ring.length, w = [[ring[N - 3], ring[N - 2]], [ring[N - 2], ring[N - 1]]];
+    for (const [p, q] of w) {
+      const L = Math.hypot(q[0] - p[0], q[1] - p[1]), f = { a: p, b: q, L, u: [(q[0] - p[0]) / L, (q[1] - p[1]) / L], n: [(q[1] - p[1]) / L, -(q[0] - p[0]) / L] };
+      if (!vis([...f.n, 0])) continue;
+      s += panel(f, 0, L, z0, z1, tone([...f.n, 0], m), 0, .5);
+      if (back) { const o = []; for (let z = z0 + 2.2; z < z1 - 3; z += 3.3) for (let t = 4; t < L - 3; t += 6) o.push([along(f, t, .03, z), along(f, t + 1.8, .03, z), along(f, t + 1.8, .03, z + 1.3), along(f, t, .03, z + 1.3)]); s += many(o, '#66747b'); }
+    }
+    for (const [p, q] of seen(0, END)) { const c = tone([...nrm((p + q) / 2), 0], m); s += '<path d="' + pd(quad(p, q, z0, z1, k)) + '" fill="' + c + '" stroke="' + c + '" stroke-width=".4"/>'; }
+    for (const e of [0, END]) s += edge(at(e, k, z0), at(e, k, z1), '#231e15', .4);
+    return s;
+  };
+  const A = ANSA_ART;
+  const draw = () => {
+    let s = body(podium, 0, POD, 0, false);
+    // ground floor: glazed shopfronts, the pharmacy at the bend
+    s += strip(0, END, 0, 3.5, .04, '#3a474c');
+    s += many(seen(0, END, 2.6).map(([p, q]) => quad(p + .12, q - .12, .35, 3.2, .06)), '#9fb8bd');
+    const c0 = sE - 5, c1 = sN + 3;
+    s += strip(c0, c1, 0, 3.5, .07, '#23332f');
+    s += many(seen(c0 + .3, c1 - .3, 1.3).filter(([p, q]) => Math.abs((p + q) / 2 - MID) > 2.2).map(([p, q]) => quad(p + .06, q - .06, .4, 3.1, .09)), '#d9e6d6');
+    s += many(seen(c0 + .3, c1 - .3, 1.3).filter(([p, q]) => Math.abs((p + q) / 2 - MID) > 2.2).flatMap(([p, q]) => [1, 1.75, 2.5].map(z => quad(p + .12, q - .12, z, z + .3, .1))), '#7fb08a');
+    s += strip(MID - 2, MID + 2, 0, 3.1, .09, '#f4f1dc');                                        // the lit open entrance
+    s += strip(MID - 1.9, MID - 1.5, .2, 2.7, .1, '#d8363a') + strip(MID + 1.5, MID + 1.9, .2, 2.7, .1, '#2f6fc0');
+    s += band(0, c0, 3.5, 4.7, 0, .2, '#4a4f53') + band(c1, END, 3.5, 4.7, 0, .2, '#4a4f53') + band(c0, c1, 3.35, 4.95, 0, .35, '#12403a');
+    for (const [n, x] of [['GREYHOUND CAFE', -31.3], ['STARBUCKS', -40], ['M.H. DIN', -46.6]]) if (vis([0, 1, 0])) s += wallWord(n, [x, YN], [0, 1], 3.85, .5, '#f1efe8', .1, .25);
+    s += art(A.caring.main, A.caring.w, MID, 3.72, 1.08, .38, '#ffffff') + art(A.caring.red, A.caring.w, MID, 3.72, 1.08, .39, '#db0814') + art(A.caring.white, A.caring.w, MID, 3.72, 1.08, .4, '#ffffff');
+    s += art(A.far.p, A.far.w, MID - 6.2, 3.95, .42, .38, '#ffffff') + art(A.pha.p, A.pha.w, MID + 6.2, 3.95, .42, .38, '#ffffff');
+    // first floor: dark glass over a white ledge, the white banner round the bend
+    s += strip(0, END, 5.4, 9, .04, '#2c3a40');
+    s += lines(seen(0, END, 2.6).map(([p]) => [at(p, .06, 5.4), at(p, .06, 9)]), '#87949a', .3);
+    s += band(0, END, 4.9, 5.5, 0, .5, '#e4e4e0');
+    const b0 = sE - 5, b1 = sN + 9, bm = (b0 + b1) / 2;
+    s += band(b0, b1, 5.9, 8.8, .05, .25, '#f3f3f0');
+    s += art(A.lux1.p, A.lux1.w, bm - 2, 7.55, .85, .28, '#2b4a3c') + art(A.lux2.p, A.lux2.w, bm + 1, 6.3, .85, .28, '#2b4a3c');
+    for (const x of [b0 + 2.6, b1 - 2.6]) s += art(A.eco.p, A.eco.w, x, 7.3, .75, .28, '#3f8f3a') + art(A.jp.p, A.jp.w, x, 6.65, .3, .28, '#4a4f4c');
+    // second floor: the Museum of Illusions band
+    s += band(0, END, 9, POD, 0, .3, '#cfcfcc') + band(sE - 14, BLANK, 9, POD, 0, .5, BLUE);
+    s += art(A.museum.p, A.museum.w, MID, 9.35, 1.7, .53, '#ffffff');
+    s += shape(atZ(podium, POD), '#c4c4c0', .4);
+
+    // the hotel
+    s += body(tower, POD, H, T, true);
+    const Z = 13.8, F = 3.3, N = 9, K = T + .03, sh = [], gl = [], cu = [], le = [], ln = [], mu = [];
+    for (let i = 0; i < N; i++) {
+      const z = Z + i * F, y = z + 1.55;
+      for (const [p, q] of seen(WIN0, BLANK)) {
+        gl.push(quad(p, q, z, y, K)); sh.push(quad(p, q, y - .4, y, K + .01)); le.push(quad(p, q, z, z + .22, K + .01));
+        ln.push([at(p, K, z), at(q, K, z)], [at(p, K, y), at(q, K, y)]);
+      }
+      seen(WIN0, BLANK, 1.5).forEach(([p, q], j) => { mu.push([at(p, K + .02, z + .22), at(p, K + .02, y - .4)]); if ((j * 7 + i * 5) % 11 > 3) cu.push(quad(p + .1, q - .1, z + .3, y - .4, K + .015)); });
+    }
+    s += many(gl, '#59666c') + many(cu, '#b4bfc0') + many(sh, '#3b4145') + many(le, '#d6d6d4') + lines(mu, '#e2e2df', .18) + lines(ln, '#231e15', .28);
+    // the top storey: wide openings between piers
+    const top = seen(WIN0, BLANK, 6).map(([p, q]) => [p, q]), z3 = Z + N * F + .3;
+    s += many(top.map(([p, q]) => quad(p + (p <= sE && q - p > 3 ? .5 : 0), q - (q - p > 3 ? .5 : 0), z3, z3 + 2.3, K)), '#4a5257');
+    s += many(top.map(([p, q]) => quad(p + (q - p > 3 ? .5 : 0), q - (q - p > 3 ? .5 : 0), z3 + 1.7, z3 + 2.3, K + .01)), '#33393c');
+    // the ANSA sign on the lowest band
+    const ms = 2.1, wh = 1.2, W = ms + .5 + A.word.w * wh, x0 = MID - W / 2, zs = POD + .2;
+    s += art(A.mark.sq, 1, x0 + ms / 2, zs, ms, T + .15, '#141414') + art(A.mark.gold, 1, x0 + ms / 2, zs, ms, T + .16, LIT) + art(A.mark.a, 1, x0 + ms / 2, zs, ms, T + .16, LIT);
+    { const x = x0 + ms + .5 + A.word.w * wh / 2; s += art(A.word.p, A.word.w, x, zs + .85, wh, T + .15, COPPER) + art(A.word.kl, A.word.w, x, zs + .85, wh, T + .15, COPPER); }
+
+    // the roof: parapet, lift core at the west end, plant, and the big letters on the edge
+    s += shape(atZ(tower, H), '#dcdcd8', .5) + shape(atZ(ringAt(T - .7), H), GREY, .3);
+    const box = (x0, y0, x1, y1, h, c) => block([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], H, H + h, { facade: 'plain', wall: [c], top: '#c9c9c5', shop: 'none' }).draw();
+    const parts = [
+      { p: [-44, -22], d: () => box(-49, -29, -39, -15.6, 3, '#b9b9b8') },
+      { p: [-38, -58], d: () => box(-44, -66, -32, -50, 3.2, '#c3c3c0') },
+      { p: at(MID, T, 0), d: () => {
+        const h = 3.4, gap = .32, wd = A.roof.reduce((w, l, i) => w + l.w * h + (i === 4 ? 3 : i ? gap : 0), 0); let x = MID - wd / 2, back = '', front = '', legs = [];
+        A.roof.forEach((l, i) => {
+          if (i) x += i === 4 ? 3 : gap;
+          const face = r => r.map(([px, py]) => at(x + px * h, T - .1, H + .5 + py * h)), deep = r => r.map(([px, py]) => at(x + px * h, T - .45, H + .5 + py * h));
+          const v = vis([...nrm(x + l.w * h / 2), 0]);
+          (v ? back += many(l.p.map(deep), '#6b4632') : back += many(l.p.map(face), '#6b4632'));
+          front += many(l.p.map(v ? face : deep), v ? LIT : '#8a6a58');
+          for (const t of [.2, .8]) legs.push([at(x + l.w * h * t, T - .3, H), at(x + l.w * h * t, T - .3, H + .6)]);
+          x += l.w * h;
+        });
+        return lines(legs, '#4b4f52', .5) + back + front; } },
+    ];
+    for (const q of parts.sort((p, q) => depthOf([p.p[0], p.p[1], 0]) - depthOf([q.p[0], q.p[1], 0]))) s += q.d();
+    return s;
+  };
+  return obj(podium, H + 4.5, draw);
+}
+
 const LANDMARKS = [
   ...MRT_ENTRANCES.map(id => ({ name: 'MRT entrance ' + id, ids: [id], build: () => mrtEntrance(id) })),
   { name: 'Crossings', ids: [], build: crossings },
@@ -1291,15 +2407,25 @@ const LANDMARKS = [
   { name: 'The Cube', ids: [], build: theCube },
   { name: 'Grass bed', ids: [], build: grassBed },
   { name: "McDonald's", ids: [MCD], build: mcdonalds },
+  { name: "Shops west of McDonald's", ids: MCD_WEST.map(r => r[0]), build: mcdWest },
   { name: "McDonald's row screens", ids: [], build: mcdScreens },
   { name: 'Fahrenheit88', ids: [F88, F88_TOWER], build: fahrenheit },
+  { name: 'Jalan Sultan Ismail shops', ids: SI_ROW.map(r => r[0]), build: sultanRow },
+  { name: 'ANSA Hotel', ids: [ANSA], build: ansaHotel },
+  { name: 'Street front of Fahrenheit88 and ANSA', ids: [KIOSK_F88, KIOSK_ANSA], build: streetFront },
   { name: 'The Starhill', ids: [STARHILL, STARHILL_B], build: starhill },
   { name: 'Grand Millennium', ids: [GM, ...GM_CANOPY, ...GM_PODIUM, ...GM_STEPS, GM_CORE], build: grandMillennium },
   { name: 'Grand Millennium forecourt', ids: [], build: gmForecourt },
   { name: 'WOLO Bukit Bintang', ids: [WOLO], build: wolo },
   { name: 'Shophouses east of WOLO', ids: [ROW], build: shopRow },
+  { name: 'Patent House and Public Bank', ids: [ROW_REST], build: () => shopRow(ROW_REST, REST_SHOPS) },
   { name: 'Pavilion Kuala Lumpur', ids: [PAVILION], build: pavilion },
+  { name: 'Pavilion Suites', ids: [PSUITES, PSUITES_CANOPY], build: pavilionSuites },
   { name: 'Crystal Fountain', ids: [], build: fountain },
   { name: 'KL Monorail', ids: [], build: monorail },
+  { name: 'Sultan Ismail median', ids: [], build: medians },
   { name: 'Bukit Bintang station', ids: [], build: station },
+  { name: 'Station entrances and Al-Sultan', ids: [], build: stationEntrances },
+  { name: 'Station footbridges', ids: [LINK_DECK], build: footbridges },
+  { name: 'Yayasan Selangor building', ids: [YAYASAN, PLAZA_BOX], build: yayasan },
 ];
