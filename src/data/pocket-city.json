@@ -1,0 +1,31 @@
+{
+  "siteName": "Max Chu Portfolio",
+  "author": "Max Chu",
+  "linksLabel": "More from Max Chu",
+  "portfolio": "Max Chu's portfolio",
+  "game": "The portfolio as a 3D game",
+  "cities": {
+    "shibuya": {
+      "file": "shibuya-center-gai.html",
+      "name": "Shibuya Center-gai, Tokyo",
+      "title": "Shibuya Center-gai, Tokyo: interactive 3D map | Pocket City",
+      "heading": "Pocket City: Shibuya Center-gai, Tokyo",
+      "description": "Explore an interactive miniature of Shibuya, Tokyo: the scramble crossing, Hachikō Square, Shibuya 109, QFRONT and Center-gai, with moving traffic, people and seasons.",
+      "place": "Shibuya Center-gai",
+      "locality": "Tokyo",
+      "country": "JP",
+      "keywords": ["Pocket City", "Shibuya", "Shibuya crossing", "Center-gai", "Hachikō", "Tokyo", "isometric map", "3D map", "interactive map", "city miniature"]
+    },
+    "bukit-bintang": {
+      "file": "bukit-bintang.html",
+      "name": "Bukit Bintang, Kuala Lumpur",
+      "title": "Bukit Bintang, Kuala Lumpur: interactive 3D map | Pocket City",
+      "heading": "Pocket City: Bukit Bintang, Kuala Lumpur",
+      "description": "Explore an interactive miniature of Bukit Bintang, Kuala Lumpur: the crossing, Lot 10, Pavilion and the KL Monorail, with moving traffic, people and festivals.",
+      "place": "Bukit Bintang",
+      "locality": "Kuala Lumpur",
+      "country": "MY",
+      "keywords": ["Pocket City", "Bukit Bintang", "Kuala Lumpur", "KL", "Malaysia", "Pavilion KL", "Lot 10", "KL Monorail", "isometric map", "3D map", "interactive map", "city miniature"]
+    }
+  }
+}

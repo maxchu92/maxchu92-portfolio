@@ -6,6 +6,15 @@ const nextConfig: NextConfig = {
   env: {
     version,
   },
+  async headers() {
+    return [
+      {
+        // the raw city files: search should show the page around them (/pocket-city/shibuya), not the bare file
+        source: '/pocket-city/:file(.+\\.html)',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, indexifembedded' }],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {
