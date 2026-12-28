@@ -5,7 +5,7 @@ import LocalTime from './local-time';
 import contacts from '@/data/contacts.json';
 import downloads from '@/data/downloads.json';
 import copy from '@/data/ai-page.json';
-import RichText from './rich-text';
+import Headline from './motion/headline';
 
 const c = copy.contact;
 const socialNames: Record<string, string> = c.socialNames;
@@ -16,7 +16,7 @@ export default function Contact() {
   const phone = contacts.find((x) => x.key === 'phone');
 
   return (
-    <footer id="contact" className="tone-dark bg-ink px-4 pb-8 pt-20 text-paper md:px-8 md:pt-28">
+    <footer id="contact" className="tone-dark relative z-[1] px-4 pb-8 pt-20 text-paper md:px-8 md:pt-28">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink-line pb-6 text-xs md:text-sm">
         <p className="flex items-center gap-2">
           <span className="relative flex h-2 w-2">
@@ -31,9 +31,7 @@ export default function Contact() {
       </div>
 
       <Reveal className="py-20 md:py-28">
-        <h2 className="display text-[clamp(3.5rem,11vw,11rem)]">
-          <RichText text={c.title} accentClassName="text-paper/35" />
-        </h2>
+        <Headline text={c.title} accentClassName="text-paper/35" className="display text-[clamp(3.5rem,11vw,11rem)]" />
         {email && (
           <a
             href={email.url}

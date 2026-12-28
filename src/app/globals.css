@@ -200,6 +200,223 @@ html:has(.ai-site) {
   .ai-site .reveal { opacity: 1; transform: none; transition: none; }
 }
 
+/* Lenis scrolls the page itself: the browser's own smooth scrolling would fight it */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto !important; }
+
+/* headlines: each word swings up from behind a mask */
+.ai-site .hl { perspective: 900px; }
+.ai-site .hl-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.08em 0.06em 0.16em 0;
+  margin: -0.08em -0.06em -0.16em 0;
+}
+.ai-site .hl-word {
+  display: inline-block;
+  transform: translateY(115%) rotateX(-70deg) rotate(6deg);
+  transform-origin: 0 100%;
+  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ai-site .hl.is-in .hl-word { transform: none; }
+.ai-site .marquee-outline { color: transparent; -webkit-text-stroke: 1.5px rgb(var(--ink) / 0.45); }
+
+/* hobby projects: a deck of cards, each sliding over the last */
+.ai-site .deck { display: grid; gap: 2rem; }
+.ai-site .deck-slot { container: deck / inline-size; }
+.ai-site .deck-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 1.25rem; }
+/* picture on top, as large as the text below leaves room for; 58.125% is the pictures' own shape (1600 x 930) */
+.ai-site .deck-shot { position: relative; order: -1; flex: 0 1 58.125cqw; min-height: 0; overflow: hidden; }
+.ai-site .deck-shot { display: grid; place-items: center; container: shot / size; background: #0d0d0c; }
+.ai-site .deck-glow { transform: scale(1.3); filter: blur(48px) brightness(0.55); }
+/* the largest box of the pictures' shape that fits, its edges melting into the glow */
+.ai-site .deck-picture {
+  position: relative; width: min(100cqw, 172.04cqh); aspect-ratio: 1600 / 930;
+  mask: linear-gradient(transparent, #000 5%, #000 95%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+}
+.ai-site .deck-text { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; padding: 1.25rem; }
+.ai-site .deck-title h3 { font-size: clamp(2.6rem, 6cqw, 4.5rem); }
+@container deck (min-width: 44rem) {
+  .ai-site .deck-text { display: grid; grid-template: 'title meta' auto 'title roles' 1fr / 1fr 1fr; gap: 1rem 2.5rem; padding: 1.5rem 2rem; }
+  .ai-site .deck-title { grid-area: title; }
+  .ai-site .deck-meta { grid-area: meta; }
+  .ai-site .deck-roles { grid-area: roles; align-self: end; }
+}
+/* a wide, short card: picture beside the text */
+@container deck (min-width: 44rem) and (min-aspect-ratio: 7/4) {
+  .ai-site .deck-card { flex-direction: row; }
+  .ai-site .deck-shot { order: 1; flex: 1 1 0; }
+  .ai-site .deck-text { flex: 0 0 clamp(19rem, 31cqw, 28rem); display: flex; gap: 1rem; padding: clamp(1.25rem, 5cqh, 2.5rem) clamp(1.5rem, 2.6cqw, 2.5rem); }
+  .ai-site .deck-title h3 { font-size: clamp(2.6rem, 5cqw, 4.5rem); }
+}
+.ai-site .deck:not(.is-deck) .code-cover { display: none; }
+.ai-site .deck.is-deck { display: block; }
+.ai-site .deck.is-deck::after { content: ''; display: block; height: 35vh; }
+.ai-site .is-deck .deck-slot {
+  position: sticky; top: calc(5.5rem + var(--i) * 0.6rem);
+  height: calc(100vh - 11rem); height: calc(100svh - 11rem);
+  margin-bottom: 45vh; container-type: size;
+}
+.ai-site .is-deck .deck-card { height: 100%; transform-origin: 50% 0; will-change: transform; box-shadow: 0 -20px 60px rgb(0 0 0 / 0.28); }
+.ai-site .is-deck .deck-card::after {
+  content: ''; position: absolute; inset: 0; background: rgb(var(--paper)); opacity: var(--sunk, 0); pointer-events: none;
+}
+
+/* awards: held on screen while scrolling goes through them all; without .is-pinned, a plain list */
+.ai-site .awards-stage { padding: 7rem 1rem 4rem; }
+.ai-site .awards-list { display: grid; gap: 6rem; margin-top: 2.5rem; }
+.ai-site .award { display: grid; gap: 1.5rem; align-content: center; align-items: center; }
+.ai-site .award-words { display: grid; gap: clamp(0.9rem, 3.5vh, 2.5rem); }
+.ai-site .award-year { font-size: clamp(2.25rem, min(6vw, 9vh), 5rem); }
+.ai-site .award-place { font-size: clamp(3rem, min(8vw, 15vh), 8.5rem); }
+.ai-site .award-photo { order: -1; width: 100%; perspective: 1200px; }
+.ai-site .awards-nav { display: none; }
+@media (min-width: 768px) {
+  .ai-site .awards-stage { padding: 7rem 2rem 4rem; }
+  .ai-site .award { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+  .ai-site .award-photo { order: 0; max-width: calc((100vh - 19rem) * 1.5); justify-self: end; }
+}
+.ai-site .awards.is-pinned { height: calc(100vh + var(--awards-h)); height: calc(100svh + var(--awards-h)); }
+.ai-site .is-pinned .awards-stage {
+  position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  display: flex; flex-direction: column; padding-top: 6.25rem; padding-bottom: 6rem;
+}
+/* phones: the photo takes the height the words leave */
+@media (max-width: 767px) {
+  .ai-site .is-pinned .awards-stage { padding-top: 5.5rem; padding-bottom: 5.5rem; }
+  .ai-site .is-pinned .awards-list { margin: 0.75rem 0; }
+  .ai-site .is-pinned .award { gap: 1rem; }
+  .ai-site .is-pinned .award-photo { max-width: calc((100vh - 30.5rem) * 1.5); max-width: calc((100svh - 30.5rem) * 1.5); }
+}
+.ai-site .is-pinned .awards-list { flex: 1; min-height: 0; position: relative; display: block; margin: 1rem 0; }
+.ai-site .is-pinned .award { position: absolute; inset: 0; pointer-events: none; }
+.ai-site .is-pinned .award.is-on { pointer-events: auto; }
+.ai-site .is-pinned .award [data-depth] { will-change: transform, opacity; }
+.ai-site .is-pinned .awards-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
+
+/* rolling year, letters that flip up, a photo that turns over in slats and catches the light */
+.ai-site .roll { display: inline-flex; height: 1em; line-height: 1; overflow: hidden; font-variant-numeric: tabular-nums; }
+.ai-site .roll-col { display: flex; flex-direction: column; height: max-content; transform: translateY(var(--to)); transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.ai-site .is-pinned .award:not(.is-on) .roll-col { transform: translateY(var(--from)); }
+.ai-site .roll-col > span { height: 1em; }
+.ai-site .flip-letter { display: inline-block; transform-origin: 50% 100%; }
+.ai-site .is-pinned .award.is-on .flip-letter { animation: flip-letter 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes flip-letter { from { opacity: 0; transform: translateY(0.5em) rotateX(-95deg); } }
+.ai-site .award-card {
+  position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 0.75rem;
+  transform: rotateX(calc(var(--rx, 0deg) + var(--lean, 0deg))) rotateY(var(--ry, 0deg));
+  transition: transform 250ms ease-out;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.3);
+}
+.ai-site .award-slat { position: absolute; inset: 0; visibility: hidden; }
+/* while it turns, the photo before it shows between the slats */
+.ai-site .award-card.is-turning { box-shadow: none; }
+.ai-site .award-card.is-turning .award-foil { visibility: hidden; }
+.ai-site .award-foil {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge;
+  opacity: calc(var(--foil, 0) * 0.55); transition: opacity 300ms;
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.55), transparent 45%),
+    repeating-linear-gradient(115deg, #ff5e3a55 0 6%, #ffcc0055 12%, #34c75955 18%, #007aff55 24%, #af52de55 30%, #ff5e3a55 36%);
+  background-position: 0 0, var(--mx, 50%) var(--my, 50%);
+  background-size: 100% 100%, 220% 220%;
+}
+
+/* off the clock: the rope and what it reaches */
+.ai-site .rope-slack, .ai-site .rope-core, .ai-site .rope-braid { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ai-site .rope-slack { stroke: rgb(var(--ink) / 0.18); stroke-width: 2; stroke-dasharray: 2 7; }
+.ai-site .rope-core { stroke: #f2601c; stroke-width: 8; }
+.ai-site .rope-braid { stroke: #ffd9b8; stroke-width: 6; stroke-dasharray: 3 9; stroke-linecap: butt; opacity: 0.75; }
+.ai-site .rope-clip { fill: none; stroke: rgb(var(--ink)); stroke-width: 4; stroke-linejoin: round; }
+.ai-site .rope-gate { stroke: #f2601c; stroke-width: 3; }
+.ai-site .rope-row > div { opacity: 0.22; transform: translateX(28px); transition: opacity 0.6s, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+.ai-site .rope-row.is-on > div { opacity: 1; transform: none; }
+.ai-site .polaroid {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 0.5rem; opacity: 0;
+  transform: translateY(40px) rotate(calc(var(--tilt) * -3)) scale(0.86);
+  transition: opacity 0.45s, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ai-site .polaroid.is-on { opacity: 1; transform: rotate(var(--tilt)); }
+@media (prefers-reduced-motion: reduce) {
+  .ai-site .roll-col, .ai-site .rope-row > div, .ai-site .polaroid { transition: none; }
+}
+
+/* hero: the graph paper under the hand-drawn M, the wave that turns it to glass, and the scroll cue */
+.ai-site .hero-paper {
+  background:
+    linear-gradient(rgb(var(--paper) / 0.1) 1px, transparent 1px) 0 0 / 100% 120px,
+    linear-gradient(90deg, rgb(var(--paper) / 0.1) 1px, transparent 1px) 0 0 / 120px 100%,
+    linear-gradient(rgb(var(--paper) / 0.05) 1px, transparent 1px) 0 0 / 100% 24px,
+    linear-gradient(90deg, rgb(var(--paper) / 0.05) 1px, transparent 1px) 0 0 / 24px 100%;
+  background-position: center;
+  mask-image: radial-gradient(ellipse 62% 70% at 50% 50%, #000 30%, transparent 100%);
+}
+.ai-site .hero-wave {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 0; pointer-events: none;
+}
+.ai-site .hero-wave::before {
+  content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 30vw;
+  background: linear-gradient(270deg, rgb(242 96 28 / 0.42), rgb(242 96 28 / 0.12) 30%, transparent);
+}
+.ai-site .hero-wave::after {
+  content: ''; position: absolute; top: -5%; bottom: -5%; left: -1.5px; width: 3px; background: #ffe3c9;
+  box-shadow: 0 0 10px 2px #ff9a5c, 0 0 36px 8px #f2601c, 0 0 110px 26px rgb(242 96 28 / 0.6);
+}
+.ai-site .hero-cue { position: relative; width: 1px; height: 2.75rem; overflow: hidden; background: rgb(var(--paper) / 0.2); }
+.ai-site .hero-cue::after { content: ''; position: absolute; inset: 0; background: #f2601c; animation: hero-cue 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+@keyframes hero-cue { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+
+/* the glowing rim round the circle that opens at the end of the hero, like an eclipse */
+.ai-site .hero-corona {
+  position: absolute; left: 50%; top: 50%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 2px 2px #ffd9b8, 0 0 28px 6px #f2601c, 0 0 110px 26px rgb(242 96 28 / 0.55), 0 0 260px 80px rgb(242 96 28 / 0.22);
+}
+
+/* older work: rows rise in one after another when the button opens them */
+.ai-site .more-work { overflow-anchor: none; }
+.ai-site .more-work .work-rows > li { animation: work-row 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.ai-site .more-work .work-rows > li:nth-child(2) { animation-delay: 90ms; }
+.ai-site .more-work .work-rows > li:nth-child(3) { animation-delay: 180ms; }
+.ai-site .more-work .work-rows > li:nth-child(4) { animation-delay: 270ms; }
+@keyframes work-row { from { opacity: 0; transform: translateY(60px); } }
+@media (prefers-reduced-motion: reduce) { .ai-site .more-work .work-rows > li { animation: none; } }
+
+/* project fly-through: a plain stack of cards until the script takes over (.is-flying) */
+.ai-site .flight-cards { display: grid; gap: 4rem; margin-bottom: 4rem; }
+.ai-site .flight-card { width: 100%; max-width: 62rem; }
+.ai-site .flight-lines, .ai-site .flight-hud { display: none; }
+.ai-site .flight.is-flying { height: var(--flight-h); margin-inline: -1rem; margin-bottom: 6rem; }
+.ai-site .is-flying .flight-view { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; perspective: 1100px; }
+.ai-site .is-flying .flight-cards { display: block; margin: 0; position: absolute; inset: 0; transform-style: preserve-3d; }
+.ai-site .is-flying .flight-card {
+  position: absolute; left: 50%; top: 52%;
+  width: min(88vw, 58rem, 84vh);
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.ai-site .is-flying .flight-words { opacity: var(--words, 0); }
+.ai-site .is-flying .flight-lines { display: block; position: absolute; inset: 0; }
+.ai-site .flight-lines span {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(12vw * pow(1.55, var(--i))); height: calc(12vh * pow(1.55, var(--i)));
+  translate: -50% -50%;
+  border: 1px solid rgb(var(--ink) / 0.09);
+}
+.ai-site .is-flying .flight-hud {
+  display: flex; align-items: center; gap: 1rem;
+  position: absolute; inset-inline: 1rem; top: 5.5rem; z-index: 200;
+}
+@media (min-width: 768px) {
+  .ai-site .flight.is-flying { margin-inline: -2rem; }
+  .ai-site .is-flying .flight-hud { inset-inline: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-site .hl-word { transform: none; transition: none; }
+}
+
 /* ---------- Rainbow edge glow (classic -> AI transition) ---------- */
 @property --glow-angle {
   syntax: '<angle>';
@@ -376,6 +593,15 @@ html:has(.ai-site) {
   stroke-dashoffset: 1;
   animation: bp-draw 460ms cubic-bezier(0.6, 0.05, 0.3, 1) forwards;
 }
+/* big lettering, letter by letter */
+.bp-lettering { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bp-letter {
+  fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round;
+  stroke-dasharray: var(--pen); stroke-dashoffset: var(--pen);
+  animation: bp-draw calc(1100ms * var(--pace, 1)) cubic-bezier(0.5, 0.1, 0.4, 1) forwards;
+}
+.bp-letter--loose { stroke-width: 0.75; stroke-opacity: 0.5; }
+.bp-hatch { fill: url(#bp-hatching); opacity: 0; animation: bp-in calc(600ms * var(--pace, 1)) ease-out forwards; }
 .bp-guide { stroke-width: 0.75; opacity: 0.45; }
 .bp-base { stroke-width: 1.5; }
 .bp-faint { stroke-width: 0.75; opacity: 0.3; }

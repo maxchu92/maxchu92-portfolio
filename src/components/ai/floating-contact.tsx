@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { INTRO_END } from './motion/hero-timeline';
 import copy from '@/data/ai-page.json';
 
 /**
@@ -22,7 +23,7 @@ export default function FloatingContact() {
       let pastIntro = true;
       if (hero && !reduced) {
         const total = Math.max(1, hero.offsetHeight - window.innerHeight);
-        pastIntro = -hero.getBoundingClientRect().top / total > 0.72;
+        pastIntro = -hero.getBoundingClientRect().top / total > 0.92 * INTRO_END;
       }
       const atContact = contact ? contact.getBoundingClientRect().top < window.innerHeight * 0.8 : false;
       setVisible(pastIntro && !atContact);

@@ -7,6 +7,9 @@ import { BlueprintHistory } from '@/components/blueprint-transition';
 //import profile from '@/data/profile.json';
 
 
+const description =
+  'Max Chu is Chief Technology Officer at FatHopes Energy in Malaysia. See the web and mobile apps, work experience, skills and awards of a full-stack developer turned tech leader.';
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://maxchu92-portfolio.vercel.app'),
   alternates: { canonical: '/' },
@@ -14,44 +17,24 @@ export const metadata: Metadata = {
     template: '%s | Max Chu - CTO @ FatHopes Energy | Portfolio',
     default: 'Max Chu - CTO @ FatHopes Energy | Portfolio',
   },
-  description:
-    "Explore Max Chu's portfolio showcasing expertise in software development, React, Next.js, and innovative web solutions. Let's build something amazing!",
+  description,
   keywords: [
-    'Max',
-    'Chu',
-    'head',
-    'Research',
-    'Development',
-    'Technology',
-    'Manager',
+    'Max Chu',
+    'maxchu92',
     'CTO',
-    'chief',
-    'officer',
-    'web',
-    'front-end',
-    'Lead',
-    'full-stack',
-    'Developer',
-    'software',
-    'mobile',
-    'app',
-    'website',
-    'portfolio',
-    'React.js',
+    'Chief Technology Officer',
+    'FatHopes Energy',
+    'Malaysia',
+    'Kuala Lumpur',
+    'full-stack developer',
+    'web developer',
+    'mobile app developer',
+    'software portfolio',
+    'React',
     'Next.js',
-    'dart',
-    'flutter',
-    'javascript',
-    'css',
-    'tailwind',
-    'bootstrap',
-    'asp',
-    '.net',
+    'Flutter',
+    '.NET',
     'C#',
-    'vb',
-    'winform',
-    'wpf',
-    'web solutions',
   ],
   authors: [{ name: 'Max Chu' }],
   viewport: {
@@ -68,8 +51,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: `Max Chu - CTO @ FatHopes Energy | Portfolio`,
-    description:
-      "Dive into Max Chu's world of web development, featuring cutting-edge projects in React, Next.js, Flutter, and more.",
+    description,
     url: 'https://maxchu92-portfolio.vercel.app/',
     siteName: 'Max Chu Portfolio',
     locale: 'en_US',
@@ -78,8 +60,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: `Max Chu - CTO @ FatHopes Energy | Portfolio`,
-    description:
-      "Check out Max Chu's portfolio for impressive web development projects in React and Next.js.",
+    description,
   },
 };
 
