@@ -15,19 +15,13 @@ import ActivitiesSection from './activities-section';
 import BuiltWithSection from './built-with-section';
 import DownloadsSection from './downloads-section';
 import profile from '@/data/profile.json';
-import { Person } from 'schema-dts';
+import { profilePage } from '@/lib/seo';
 
-const jsonLd: Person = {
-  '@type': 'Person',
-  name: profile.fullName,
-  disambiguatingDescription: `Malaysian ${profile.position}`,
-  description: profile.shortDescription,
-  birthDate: profile.birthDate,
-  awards: [
-    'Winner of Makeweekend Robotic Hackaton',
-    'Winner of Pertandingan Kuiz ICT, UTHM',
-  ],
-};
+const jsonLd = profilePage(
+  '/',
+  'Max Chu - Portfolio',
+  `${profile.fullName}, ${profile.position} at ${profile.company}: projects, work experience, skills and awards.`
+);
 
 export default function Page() {
   return (

@@ -10,8 +10,9 @@ const description = fill(copy.seo.description, { projects: projects.length + hob
 export const metadata: Metadata = {
   title: { absolute: copy.seo.title },
   description,
+  keywords: copy.seo.keywords,
   alternates: { canonical: '/game' },
-  openGraph: { title: copy.seo.title, description, url: '/game' },
+  openGraph: { title: copy.seo.title, description, url: '/game', siteName: 'Max Chu Portfolio', locale: 'en_US', type: 'website' },
   twitter: { card: 'summary_large_image', title: copy.seo.title, description },
 };
 

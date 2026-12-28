@@ -121,6 +121,11 @@
     }
   },
   "hero": {
+    "name": "Max Chu",
+    "role": "Chief Technology Officer",
+    "scroll": "Scroll to build it",
+    "turn": "the turn to AI",
+    "sketch": { "width": "100", "height": "100", "note": "deeper!" },
     "tagline": "From hand-written code to AI-native products",
     "title": "Max Chu, Chief Technology Officer.",
     "company": "FatHopes Energy",
@@ -134,11 +139,17 @@
     "cta": "Get in touch"
   },
   "work": {
+    "marquee": ["Built by hand", "Now with AI"],
     "labels": {
       "appStore": "App Store",
       "playStore": "Google Play",
       "webApp": "Web app",
       "website": "Website",
+      "latest": "Latest work",
+      "role": "My role",
+      "more": "View more work",
+      "less": "Show less",
+      "moreCount": "{count} earlier projects",
       "stackCount": 4,
       "stackExclude": [
         "adobeXd",
@@ -162,7 +173,7 @@
   },
   "journey": {
     "eyebrow": "03 · Journey",
-    "title": "Junior engineer\n*to the C-suite.*",
+    "title": "*Junior engineer*\n*to the* CTO.",
     "intro": "A decade at Meteorsoft, from VB.NET and WinForms to heading research and development, then a move to lead technology at FatHopes Energy.",
     "lead": {
       "title": "Lead",
@@ -195,7 +206,6 @@
   },
   "awards": {
     "eyebrow": "04 · Awards & podiums",
-    "durationMs": 7000,
     "showLabel": "Show {position}, {event}"
   },
   "stats": {

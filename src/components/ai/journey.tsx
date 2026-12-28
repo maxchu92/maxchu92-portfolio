@@ -2,20 +2,19 @@ import Reveal from './reveal';
 import work from '@/data/work-experiences.json';
 import educations from '@/data/educations.json';
 import copy from '@/data/ai-page.json';
-import RichText, { fill } from './rich-text';
+import Headline from './motion/headline';
+import { fill } from './rich-text';
 
 const j = copy.journey;
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export default function Journey() {
   return (
-    <section id="journey" className="tone-dark bg-ink px-4 pb-24 pt-28 text-paper md:px-8 md:pb-32 md:pt-40">
+    <section id="journey" className="tone-dark relative px-4 pb-24 pt-28 text-paper md:px-8 md:pb-32 md:pt-40">
       <div className="mb-16 grid gap-8 md:mb-24 md:grid-cols-12">
         <Reveal className="md:col-span-7">
           <p className="eyebrow mb-6 text-paper/50">{j.eyebrow}</p>
-          <h2 className="display text-[clamp(3rem,7vw,6.5rem)]">
-            <RichText text={j.title} accentClassName="text-paper/35" />
-          </h2>
+          <Headline text={j.title} accentClassName="text-paper/35" className="display text-[clamp(3rem,7vw,6.5rem)]" />
         </Reveal>
         <Reveal delay={120} className="self-end md:col-span-4 md:col-start-9">
           <p className="text-base leading-relaxed text-paper/70 md:text-lg">

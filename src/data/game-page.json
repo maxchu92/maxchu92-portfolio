@@ -1,7 +1,19 @@
 {
   "seo": {
     "title": "Max Chu - Walk through my work | Portfolio game",
-    "description": "Explore Max Chu's portfolio as a small 3D town: walk through {projects} projects, hobby builds, a career road, an awards plaza and an activities park."
+    "description": "Play Max Chu's portfolio as a small 3D town in your browser: walk through {projects} projects, hobby builds, a career road and a hall of fame. Free, no download.",
+    "heading": "Max Chu's portfolio as a 3D game",
+    "keywords": ["Max Chu", "maxchu92", "portfolio game", "3D portfolio", "interactive portfolio", "browser game", "three.js portfolio", "WebGL", "CTO", "FatHopes Energy"],
+    "linksLabel": "Other versions of this portfolio",
+    "shareImage": {
+      "alt": "Max Chu: Walk through my work. The portfolio as a 3D game.",
+      "byline": "Max Chu · CTO, FatHopes Energy",
+      "badge": "Portfolio game",
+      "line1": "Walk through",
+      "line2": "my work, in",
+      "highlight": "3D.",
+      "url": "maxchu92-portfolio.vercel.app/game"
+    }
   },
   "loading": "Laying out the town…",
   "noWebgl": {

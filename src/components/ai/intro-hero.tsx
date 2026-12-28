@@ -1,142 +1,45 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { GameLink } from '@/components/game-transition';
 import LocalTime from './local-time';
 import copy from '@/data/ai-page.json';
 import RichText, { fill } from './rich-text';
+import SketchM from './sketch-m';
+import FlightScreens, { type Screen } from './flight-screens';
+import GlassM from './motion/glass-m';
+import { clamp } from './motion/ticker';
+import { heroTimeline, HERO_SCREENS, INTRO_END, M_BOX, M_DEPTH, M_OUTLINE } from './motion/hero-timeline';
+import { project, turn, type V3 } from './motion/m-geometry';
 
-/* Outline of an angular "M", in a 100 x 100 box (y grows downward). */
-const OUTLINE: [number, number][] = [
-  [0, 0],
-  [24, 0],
-  [50, 38],
-  [76, 0],
-  [100, 0],
-  [100, 100],
-  [76, 100],
-  [76, 42],
-  [50, 80],
-  [24, 42],
-  [24, 100],
-  [0, 100],
-];
-const DEPTH = 24;
-const FOCAL = 300;
+const N = M_OUTLINE.length;
+const CORNERS: V3[] = [-M_DEPTH / 2, M_DEPTH / 2].flatMap((z) => M_OUTLINE.map(([x, y]): V3 => [x - 50, 50 - y, z]));
+const LINES = M_OUTLINE.flatMap((_, i) => {
+  const j = (i + 1) % N;
+  return [[i, j], [i + N, j + N], [i, i + N]];
+});
 
-type V3 = [number, number, number];
-
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const ease = (t: number) => 1 - Math.pow(1 - t, 3);
-const smooth = (t: number) => t * t * (3 - 2 * t);
-
-function buildMesh() {
-  const front: V3[] = OUTLINE.map(([x, y]) => [x - 50, 50 - y, -DEPTH / 2]);
-  const back: V3[] = OUTLINE.map(([x, y]) => [x - 50, 50 - y, DEPTH / 2]);
-  const n = OUTLINE.length;
-  const faces: { idx: number[]; kind: 'cap' | 'side' }[] = [
-    { idx: front.map((_, i) => i), kind: 'cap' },
-    { idx: back.map((_, i) => i + n), kind: 'cap' },
-  ];
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n;
-    faces.push({ idx: [i, j, j + n, i + n], kind: 'side' });
-  }
-  return { verts: [...front, ...back], faces, n };
-}
-const MESH = buildMesh();
-
-function transform(v: V3, ry: number, rx: number): V3 {
-  const [x, y, z] = v;
-  const cy = Math.cos(ry);
-  const sy = Math.sin(ry);
-  const x1 = x * cy + z * sy;
-  const z1 = -x * sy + z * cy;
-  const cx = Math.cos(rx);
-  const sx = Math.sin(rx);
-  const y2 = y * cx - z1 * sx;
-  const z2 = y * sx + z1 * cx;
-  return [x1, y2, z2];
-}
-
-function project([x, y, z]: V3): [number, number] {
-  const k = FOCAL / (FOCAL + z);
-  return [x * k, -y * k];
-}
-
-function Mark({ spin, solid, ghost }: { spin: number; solid: number; ghost: number }) {
-  let nodes: [number, number][] = [];
-  const render = (deg: number, tiltDeg: number) => {
-    const ry = (deg * Math.PI) / 180;
-    const rx = (tiltDeg * Math.PI) / 180;
-    const world = MESH.verts.map((v) => transform(v, ry, rx));
-    const screen = world.map(project);
-    nodes = screen;
-    const faces = MESH.faces
-      .map((f) => {
-        const pts = f.idx.map((i) => world[i]);
-        const depth = pts.reduce((s, p) => s + p[2], 0) / pts.length;
-        // normal from first three points
-        const a = pts[0];
-        const b = pts[1];
-        const c = pts[2];
-        const u: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-        const w: V3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-        const nrm: V3 = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
-        const len = Math.hypot(...nrm) || 1;
-        const light: V3 = [-0.35, 0.45, -0.82];
-        const lum = Math.abs((nrm[0] * light[0] + nrm[1] * light[1] + nrm[2] * light[2]) / len);
-        const d = f.idx.map((i) => screen[i].map((n) => n.toFixed(2)).join(',')).join(' ');
-        return { d, depth, lum, kind: f.kind };
-      })
-      .sort((p, q) => q.depth - p.depth);
-    return faces;
-  };
-
-  // settle into a 3/4 resting pose as the mark turns solid
-  const yaw = spin - 24 * solid;
-  const tilt = -14 * Math.sin(Math.min(1, spin / 360) * Math.PI) - 12 * solid;
-  const ghosts = ghost > 0.01 ? [render(yaw - 14, tilt), render(yaw - 28, tilt)] : [];
-  const faces = render(yaw, tilt);
-  const nodeOpacity = ghost;
-
+/** the bare outline of the M: what is left of it as you fly through */
+function WireM({ yaw, tilt, opacity, plain, thin }: { yaw: number; tilt: number; opacity: number; plain: boolean; thin: number }) {
+  const pts = CORNERS.map((v) => project(turn(v, (yaw * Math.PI) / 180, (tilt * Math.PI) / 180)));
+  const xy = (i: number) => pts[i].map((n) => n.toFixed(2)).join(' ');
   return (
-    <svg viewBox="-82 -82 164 164" className="h-full w-full overflow-visible" aria-hidden data-blueprint>
-      {ghosts.map((g, gi) =>
-        g.map((f, i) => (
-          <polygon
-            key={`g${gi}-${i}`}
-            points={f.d}
-            fill="none"
-            style={{ stroke: 'rgb(var(--paper))' }}
-            strokeOpacity={ghost * (gi === 0 ? 0.18 : 0.08)}
-            strokeWidth={0.35}
-            vectorEffect="non-scaling-stroke"
-          />
-        ))
-      )}
-      {faces.map((f, i) => {
-        const shade = Math.round(70 + f.lum * 175);
-        return (
-          <polygon
-            key={i}
-            points={f.d}
-            fill={`rgb(${shade},${shade - 3},${shade - 9})`}
-            fillOpacity={solid}
-            stroke={solid > 0.9 ? `rgba(13,13,12,${0.35 * solid})` : 'rgb(var(--paper))'}
-            strokeOpacity={solid > 0.9 ? 1 : 0.9 - solid * 0.5}
-            strokeWidth={1}
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        );
-      })}
-      {nodeOpacity > 0.01 &&
-        nodes.map(([x, y], i) => (
-          <circle key={`n${i}`} cx={x} cy={y} r={1.4} fill="#f2601c" fillOpacity={nodeOpacity}>
-            <animate attributeName="r" values="1;2;1" dur={`${1.6 + (i % 5) * 0.3}s`} repeatCount="indefinite" />
-          </circle>
-        ))}
+    <svg
+      viewBox={`${-M_BOX / 2} ${-M_BOX / 2} ${M_BOX} ${M_BOX}`}
+      className="absolute inset-0 h-full w-full overflow-visible"
+      style={{ opacity }}
+      aria-hidden
+      data-blueprint
+    >
+      {/* where WebGL is missing, the M is a plain solid shape instead of glass */}
+      {plain && <path d={`M${M_OUTLINE.map((_, i) => xy(i)).join('L')}Z`} fill="#f2601c" />}
+      <path
+        d={LINES.map(([a, b]) => `M${xy(a)}L${xy(b)}`).join('')}
+        fill="none"
+        stroke="#f2601c"
+        strokeWidth={thin}
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   );
 }
@@ -144,10 +47,15 @@ function Mark({ spin, solid, ghost }: { spin: number; solid: number; ghost: numb
 const heroCopy = copy.hero;
 const TAGLINE = heroCopy.tagline;
 
-export default function IntroHero({ projectCount, since, years }: { projectCount: number; since: number; years: number }) {
+export default function IntroHero({ projectCount, since, years, screens }: { screens: Screen[]; projectCount: number; since: number; years: number }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [p, setP] = useState(0);
   const [reduced, setReduced] = useState(false);
+  const [plain, setPlain] = useState(false);
+  const noGlass = useCallback(() => setPlain(true), []);
+  // where the right headline is on the screen: the wave uncovers it as it passes
+  const rightRef = useRef<HTMLParagraphElement>(null);
+  const [box, setBox] = useState({ vw: 1440, left: 900, width: 500 });
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -167,83 +75,128 @@ export default function IntroHero({ projectCount, since, years }: { projectCount
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
+    const measure = () => {
+      const el = rightRef.current;
+      if (!el) return;
+      // offsets, not the drawn box, which moves on the way out
+      let left = 0;
+      for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) left += n.offsetLeft;
+      setBox({ vw: document.documentElement.clientWidth, left, width: el.offsetWidth });
+    };
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
+    measure();
+    document.fonts.ready.then(measure);
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', onResize);
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
       cancelAnimationFrame(raf);
     };
   }, []);
 
-  const spinT = smooth(clamp(p / 0.6));
-  const deg = Math.round(spinT * 360);
-  const solid = ease(clamp((p - 0.5) / 0.22));
-  const hero = ease(clamp((p - 0.66) / 0.22));
-  const ghost = clamp(spinT * 4) * (1 - solid);
-  const typed = Math.round(clamp(p / 0.45) * TAGLINE.length);
-  const scale = 0.82 + 0.18 * ease(clamp((p - 0.55) / 0.3));
+  // with "reduce motion" the hero is one still screen: the end of the intro, before the exit
+  const tl = heroTimeline(reduced ? INTRO_END : p);
+  const { name, sketch, left, wave, waveX, deg, hero, scale, yaw, tilt, exit, zoom, portal } = tl;
+  const intro = clamp(1 - sketch * 5);
+  const typed = Math.round(tl.typed * TAGLINE.length);
+  // on the way out the copy parts to both sides and the M rushes past
+  const away = clamp(exit / 0.45);
+  const copyIn = hero * (1 - away);
+  // it loses its glass first, so you fly through a wireframe
+  const wire = plain ? clamp(wave * 3) : clamp((exit - 0.02) / 0.1);
+  const markOut = 1 - clamp((exit - 0.3) / 0.25);
+  const front = waveX * box.vw;
+  const waving = wave > 0 && wave < 1;
+  const uncovered = wave >= 1 ? 'none' : `inset(-20% ${Math.max(0, box.left + box.width - front)}px -20% -5%)`;
 
   return (
     <section
       ref={sectionRef}
       id="top"
-      className={reduced ? 'tone-dark relative h-dvh bg-ink' : 'tone-dark relative h-[340vh] bg-ink'}
+      className={reduced ? 'tone-dark relative h-dvh text-paper' : 'tone-dark relative text-paper'}
+      style={reduced ? undefined : { height: `${HERO_SCREENS * 100}vh` }}
     >
       <div className="sticky top-0 h-dvh overflow-hidden">
-        {/* soft glow behind the mark */}
+        {/* graph paper: everything the wave has not reached yet */}
+        {!reduced && sketch > 0 && wave < 1 && (
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ clipPath: `inset(0 0 0 ${Math.max(0, front)}px)` }}>
+            <div className="hero-paper absolute inset-0" style={{ opacity: clamp(sketch * 5) }} />
+            <div className="absolute left-1/2 top-1/2 aspect-square w-[min(64vw,40dvh)] md:w-[min(34vw,54dvh)]" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
+              <SketchM yaw={yaw} tilt={tilt} t={sketch} />
+            </div>
+          </div>
+        )}
+
+        {/* glow behind the glass */}
         <div
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[95vmin] w-[95vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{
-            background: 'radial-gradient(circle, rgba(242,96,28,0.16), transparent 62%)',
-            opacity: solid,
+            background: 'radial-gradient(circle, rgba(242,96,28,0.34), rgba(242,96,28,0.1) 38%, transparent 66%)',
+            opacity: clamp(wave * 1.6 - 0.6) * (1 - clamp(exit / 0.2)),
           }}
         />
 
-        {/* the mark */}
+        <GlassM onFail={noGlass} />
+
+        {/* the wireframe left over for the flight, and the count of the turn */}
         <div
-          className="absolute left-1/2 top-1/2 aspect-square w-[min(64vw,40vh)] md:w-[min(34vw,54vh)]"
-          style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
+          className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[min(64vw,40dvh)] md:w-[min(34vw,54dvh)]"
+          style={{ transform: `translate(-50%, -50%) scale(${scale * zoom})`, opacity: markOut, visibility: markOut ? 'visible' : 'hidden' }}
         >
-          <Mark spin={deg} solid={solid} ghost={ghost} />
+          {wire > 0 && <WireM yaw={yaw} tilt={tilt} opacity={wire} plain={plain && exit === 0} thin={1.5 / zoom ** 0.75} />}
           <div
             className="absolute -bottom-10 left-1/2 hidden -translate-x-1/2 whitespace-nowrap text-sm tabular-nums text-flame md:block"
-            style={{ opacity: hero }}
+            style={{ opacity: clamp(wave * 6) }}
           >
-            {deg}° · the turn to AI
+            {deg}° · {heroCopy.turn}
           </div>
         </div>
 
-        {/* intro chrome: counter + tagline */}
+        {/* the wave itself */}
+        {waving && (
+          <div aria-hidden className="hero-wave" style={{ transform: `translateX(${front}px)`, opacity: clamp(Math.min(wave, 1 - wave) * 14) }} />
+        )}
+
+        {/* first screen: the name. The particles behind it take its shape, and carry it off when you scroll */}
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center" style={{ visibility: intro > 0 && !reduced ? 'visible' : 'hidden' }}>
+          <h1>
+            <span className="display block whitespace-nowrap text-[23vw] leading-none md:text-[min(23vw,46vh)]" data-hero-name data-blueprint-text style={{ opacity: name }}>
+              {heroCopy.name}
+            </span>
+            <span className="mt-3 block text-sm text-paper/80 md:mt-5 md:text-xl" style={{ opacity: name }}>
+              {heroCopy.role} <span className="text-flame">·</span> {heroCopy.company}
+            </span>
+          </h1>
+        </div>
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between px-4 pb-6 md:px-8 md:pb-8"
-          style={{ opacity: 1 - hero }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between px-4 pb-6 text-xs text-paper/80 md:px-8 md:pb-8 md:text-sm"
+          style={{ opacity: reduced ? 0 : intro }}
         >
-          <div
-            className="display text-[clamp(4.5rem,13vw,11rem)] font-light tabular-nums"
-            style={{ color: deg === 360 ? '#f2601c' : undefined }}
-          >
-            {String(deg).padStart(3, '0')}°
-          </div>
-          <div className="mb-3 max-w-[11rem] text-right text-xs text-paper/80 md:max-w-none md:text-sm">
+          <span className="inline-flex items-center gap-3">
+            <span className="hero-cue" /> {heroCopy.scroll}
+          </span>
+          <span className="max-w-[11rem] text-right md:max-w-none" style={{ opacity: clamp(p * 60) }}>
             {TAGLINE.slice(0, typed)}
-            <span className="text-paper/25">{TAGLINE.slice(typed)}</span>
-          </div>
+          </span>
         </div>
 
         {/* hero copy */}
         <div
           className="absolute inset-0 flex flex-col justify-between px-4 pb-6 pt-24 md:px-8 md:pb-8 md:pt-28"
           style={{
-            opacity: hero,
-            transform: `translateY(${(1 - hero) * 30}px)`,
-            pointerEvents: hero > 0.6 ? 'auto' : 'none',
+            opacity: 1 - away,
+            pointerEvents: copyIn > 0.6 ? 'auto' : 'none',
+            visibility: left > 0 && away < 1 ? 'visible' : 'hidden',
           }}
         >
-          <div className="flex items-start justify-between text-xs text-paper/70 md:text-sm">
+          <div className="flex items-start justify-between text-xs text-paper/70 md:text-sm" style={{ opacity: hero, transform: `translateY(${(1 - hero) * -20}px)` }}>
             <div>
-              <h1 className="text-paper">{heroCopy.title}</h1>
+              <p className="text-paper">{heroCopy.title}</p>
               <p>{heroCopy.company}</p>
               <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-flame/40 bg-flame/10 px-3 py-1 text-flame">
                 <span className="relative flex h-1.5 w-1.5">
@@ -258,16 +211,16 @@ export default function IntroHero({ projectCount, since, years }: { projectCount
             </p>
           </div>
 
-          <div className="mt-4 flex flex-col justify-between gap-[30vh] md:mt-0 md:flex-row md:items-center md:gap-0">
-            <p className="display text-[clamp(2.75rem,6.5vw,6.75rem)] text-paper/40">
+          <div className="mt-4 flex flex-col justify-between gap-[26vh] md:mt-0 md:flex-row md:items-center md:gap-0">
+            <p className="display text-[clamp(2.75rem,6.5vw,6.75rem)] text-paper" style={{ opacity: left * (1 - 0.6 * wave), transform: `translateX(${-away * away * 45 - (1 - left) * 4}vw)` }}>
               <RichText text={heroCopy.headlineLeft} />
             </p>
-            <p className="display text-right text-[clamp(2.75rem,6.5vw,6.75rem)] text-paper">
+            <p ref={rightRef} className="display text-right text-[clamp(2.75rem,6.5vw,6.75rem)] text-paper" style={{ clipPath: uncovered, transform: `translateX(${away * away * 45}vw)` }}>
               <RichText text={heroCopy.headlineRight} accentClassName="text-flame" />
             </p>
           </div>
 
-          <div className="flex flex-col gap-6 pb-14 md:flex-row md:items-end md:justify-between md:pb-0">
+          <div className="flex flex-col gap-6 pb-14 md:flex-row md:items-end md:justify-between md:pb-0" style={{ opacity: hero, transform: `translateY(${(1 - hero) * 30}px)` }}>
             {/* "Get in touch" floats bottom-right: see floating-contact.tsx */}
             <div className="max-w-sm">
               <p className="text-sm leading-relaxed text-paper/80 md:text-base">
@@ -282,6 +235,21 @@ export default function IntroHero({ projectCount, since, years }: { projectCount
             </div>
           </div>
         </div>
+
+        {/* the way out: the next section's paper opens from the middle of the M */}
+        {!reduced && portal > 0 && (
+          <>
+            <div
+              aria-hidden
+              className="hero-corona"
+              style={{ width: `${portal * 150}vmax`, opacity: clamp(portal * 12) }}
+            />
+            <div aria-hidden className="tone-light absolute inset-0 bg-paper" style={{ clipPath: `circle(${portal * 75}vmax at 50% 50%)` }} />
+          </>
+        )}
+
+        {/* real projects, flying out of the M and on through the circle */}
+        {!reduced && <FlightScreens screens={screens} />}
       </div>
     </section>
   );

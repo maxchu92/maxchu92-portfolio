@@ -28,6 +28,8 @@ const OUT_SPREAD_MS = 450; // quicker stagger when drafting the page we are leav
 const ERASE_MS = 350; // the outgoing page's drawing is erased before the new one is drafted
 const DRAW_MS = 460; // one line
 const REVEAL_MS = 950;
+const LETTER_GAP_MS = 80; // big lettering: from one letter to the next
+const LETTERING_HOLD_MS = 450; // and a little longer on the sheet, to be read
 const MAX_SHAPES = 140;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -147,7 +149,7 @@ function traceLayout(sheet: HTMLElement): Shape[] {
   const lines: { x1: number; x2: number; top: number; bottom: number }[] = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) =>
-      n.textContent?.trim() && n.parentElement && !sheet.contains(n) && visible(n.parentElement)
+      n.textContent?.trim() && n.parentElement && !sheet.contains(n) && !n.parentElement.closest('[data-blueprint-text]') && visible(n.parentElement)
         ? NodeFilter.FILTER_ACCEPT
         : NodeFilter.FILTER_REJECT,
   });
@@ -174,6 +176,62 @@ function traceLayout(sheet: HTMLElement): Shape[] {
   return shapes.slice(0, MAX_SHAPES * 2);
 }
 
+/**
+ * Text marked data-blueprint-text is drawn as real lettering: guide lines, the outline of every letter, then pencil
+ * hatching. Each letter is measured on the page, so the drawing lies exactly on what the sheet uncovers.
+ * `pace` below 1 draws it faster, for the shorter transition out.
+ */
+function drawLettering(layer: HTMLElement, pace: number) {
+  const vh = window.innerHeight;
+  const pen = document.createElement('canvas').getContext('2d');
+  document.querySelectorAll<HTMLElement>('[data-blueprint-text]').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    const node = el.firstChild;
+    if (!pen || !(node instanceof Text) || r.width < 2 || r.bottom < 0 || r.top > vh || !visible(el)) return;
+    const cs = getComputedStyle(el);
+    const size = parseFloat(cs.fontSize);
+    pen.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = pen.measureText('M');
+    const base = r.top + (r.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+    const cap = base - m.actualBoundingBoxAscent;
+
+    const range = document.createRange();
+    const letters = Array.from(node.data).map((c, i) => {
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      return { c, x: range.getBoundingClientRect().left };
+    }).filter(({ c }) => c.trim());
+    const from = letters[0]?.x ?? r.left;
+    range.selectNodeContents(node);
+    const to = range.getBoundingClientRect().right;
+
+    const rules = [cap, (cap + base) / 2, base]
+      .map((y, i) => `<path d="M${r1(from - size * 0.12)} ${r1(y)} H${r1(to + size * 0.12)}" pathLength="1" class="bp-line ${i === 1 ? 'bp-faint' : 'bp-guide'}" style="animation-delay:${i * 60}ms"/>`)
+      .join('');
+    const glyphs = letters
+      .map(({ c, x }, i) => {
+        const at = (dx: number, dy: number, cls: string, wait: number) =>
+          `<text x="${r1(x + dx)}" y="${r1(base + dy)}" class="${cls}" style="animation-delay:${Math.round((120 + i * LETTER_GAP_MS + wait) * pace)}ms">${esc(c)}</text>`;
+        // hatching underneath, a second looser stroke, then the outline
+        return at(0, 0, 'bp-hatch', 480) + at(size * 0.008, -size * 0.006, 'bp-letter bp-letter--loose', 140) + at(0, 0, 'bp-letter', 0);
+      })
+      .join('');
+    const step = r1(Math.max(5, size * 0.035));
+    layer.insertAdjacentHTML(
+      'beforeend',
+      `<svg class="bp-lettering" aria-hidden="true">
+        <defs><pattern id="bp-hatching" width="${step}" height="${step}" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V${step}" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.5"/></pattern></defs>
+        ${rules}<g>${glyphs}</g></svg>`
+    );
+    const g = layer.lastElementChild!.querySelector('g')!;
+    // the dash must be longer than the longest outline of any letter
+    g.style.setProperty('--pace', String(pace));
+    g.style.setProperty('--pen', `${Math.ceil(size * 7)}px`);
+    for (const k of ['font-family', 'font-size', 'font-weight', 'font-stretch', 'font-style', 'font-variation-settings', 'font-feature-settings'])
+      g.style.setProperty(k, cs.getPropertyValue(k));
+  });
+}
+
 /** Trace the page currently on screen and draft it on the sheet, as one layer. */
 function draft(sheet: HTMLElement, spread = DRAW_SPREAD_MS) {
   const shapes = traceLayout(sheet);
@@ -192,6 +250,8 @@ function draft(sheet: HTMLElement, spread = DRAW_SPREAD_MS) {
     'beforeend',
     `<svg class="bp-svg" viewBox="0 0 ${vw} ${vh}" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>`
   );
+
+  drawLettering(layer, spread / DRAW_SPREAD_MS);
 
   // artwork marked data-blueprint is copied onto the sheet and its outlines drawn line by line
   document.querySelectorAll<SVGSVGElement>('svg[data-blueprint]').forEach((art) => {
@@ -291,7 +351,8 @@ export function BlueprintArrival({ target }: { target: string }) {
               setTimeout(() => {
                 if (cancelled) return;
                 draft(sheet);
-                timers.push(setTimeout(() => reveal(sheet), DRAW_SPREAD_MS + 120 + DRAW_MS + 250));
+                const hold = sheet.querySelector('.bp-lettering') ? LETTERING_HOLD_MS : 0;
+                timers.push(setTimeout(() => reveal(sheet), DRAW_SPREAD_MS + 120 + DRAW_MS + 250 + hold));
               }, wait)
             );
           }, 120)
