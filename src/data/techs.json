@@ -403,5 +403,20 @@
     "icon": "icons/mapLibre.svg",
     "name": "MapLibre",
     "badge": "https://img.shields.io/badge/MapLibre-396CB2?style=flat&logo=maplibre&logoColor=white"
+  },
+  "vueJs": {
+    "icon": "icons/vueJs.svg",
+    "name": "Vue.js",
+    "badge": "https://img.shields.io/badge/Vue.js-4FC08D?style=flat&logo=vuedotjs&logoColor=white"
+  },
+  "threeJs": {
+    "icon": "icons/threeJs.svg",
+    "name": "Three.js",
+    "badge": "https://img.shields.io/badge/Three.js-000000?style=flat&logo=threedotjs&logoColor=white"
+  },
+  "webHid": {
+    "icon": "icons/webHid.svg",
+    "name": "WebHID",
+    "badge": "https://img.shields.io/badge/WebHID-4285F4?style=flat&logo=googlechrome&logoColor=white"
   }
 }

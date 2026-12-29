@@ -171,7 +171,9 @@ function buildItems(): Info[] {
 
   // Hobby store: display islands inside the shop, screens facing the entrance (west)
   [...hobbyProjects].forEach((p, i) => {
-    items.push(projectInfo(p as Project, 'hobby', 26 + (i >> 1) * 6.5, -4 + (i % 2) * 8, -PI / 2, 'bench'));
+    // two rows of two, then one in the middle; there is no room for a third row
+    const [x, z] = i < 4 ? [26 + (i >> 1) * 6.5, -4 + (i % 2) * 8] : [29.25, 0];
+    items.push(projectInfo(p as Project, 'hobby', x, z, -PI / 2, 'bench'));
   });
 
   // Education lives in the library tower: reading lecterns facing the door, oldest nearest

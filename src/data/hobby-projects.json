@@ -96,5 +96,30 @@
       "shadcnUi",
       "vite"
     ]
+  },
+  {
+    "key": "gpwControlHubMax",
+    "name": "GPW Control Hub MAX",
+    "description": "Custom control hub for my GPW gaming mouse with an interactive 3D model, built because the original app lacked features, looked dated and was being phased out",
+    "type": "Web app",
+    "yearFrom": "2026",
+    "yearTo": "Present",
+    "preview": "/images/projects/gpwControlHubMax.webp",
+    "iOSAppStoreUrl": "",
+    "androidPlayStoreUrl": "",
+    "webUrl": "https://gpw-control-hub-max.vercel.app",
+    "responsibilities": [
+      "uiUxDesign",
+      "systemDesign",
+      "vibeCodeAppDev"
+    ],
+    "techUsed": [
+      "claudeAi",
+      "vueJs",
+      "threeJs",
+      "webHid",
+      "typescript",
+      "vite"
+    ]
   }
 ]
